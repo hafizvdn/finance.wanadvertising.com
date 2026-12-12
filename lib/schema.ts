@@ -15,6 +15,7 @@ export const user = pgTable("user", {
   banned: boolean("banned").default(false),
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires"),
+  joinedOn: date("joined_on"), // for leave entitlement by years of service
 });
 
 export const session = pgTable("session", {
@@ -79,4 +80,47 @@ export const claim = pgTable("claim", {
   reviewedAt: timestamp("reviewed_at"),
   paidAt: timestamp("paid_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// --- Leave (stage 2) ---
+
+export type LeaveStatus = "pending" | "approved" | "rejected";
+
+export const leave = pgTable("leave", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id),
+  type: text("type").$type<import("./leave").LeaveType>().notNull(),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  half: text("half").$type<"am" | "pm">(), // half-day, single-day leave only
+  halfDays: integer("half_days").notNull(), // length in half-days, fixed at submit time
+  reason: text("reason").notNull(),
+  docKey: text("doc_key"), // MC / medical document in R2
+  docType: text("doc_type"),
+  status: text("status").$type<LeaveStatus>().notNull().default("pending"),
+  reviewNote: text("review_note"),
+  reviewedAt: timestamp("reviewed_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/** Admin +/- days on top of the Employment Act default, e.g. "+3 baki 2026" or extra company leave. */
+export const leaveAdjustment = pgTable("leave_adjustment", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id),
+  year: integer("year").notNull(),
+  type: text("type").$type<import("./leave").LeaveType>().notNull(),
+  halfDays: integer("half_days").notNull(),
+  note: text("note").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const publicHoliday = pgTable("public_holiday", {
+  date: date("date").primaryKey(),
+  name: text("name").notNull(),
+});
+
+/** Small key/value settings editable by admin (e.g. carry_over_max_days). */
+export const setting = pgTable("setting", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
 });

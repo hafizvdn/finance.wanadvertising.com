@@ -41,7 +41,7 @@ Free-tier limits to watch:
 ## Stages
 
 1. **Claims** ✅ built 2026-12-12: login, staff list, submit claim with receipt photo, admin approve/reject, CSV export, mark "Paid".
-2. **MC / leave**: apply, attach MC photo, admin approves, leave balances.
+2. **MC / leave** ✅ built 2026-12-13: apply, attach MC photo, admin approves, leave balances, public holidays.
 3. **Payroll**: salary, EPF/SOCSO/EIS/PCB, deductions, payslip PDF, payment list, attendance import.
 4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
 
@@ -66,7 +66,7 @@ Free, no Meta setup.
 
 ## MC / Leave (stage 2)
 
-Employment Act minimums as default; admin can edit each staff's entitlement.
+Employment Act minimums as default; admin can add or remove days per staff with an adjustment.
 
 | Type | Entitlement |
 |---|---|
@@ -76,6 +76,21 @@ Employment Act minimums as default; admin can edit each staff's entitlement.
 | Maternity | 98 days |
 | Paternity | 7 days |
 | Unpaid, emergency | as approved |
+
+Decided while building (2026-12-13):
+- **Work week**: Sun–Thu full day, **Sat half day**, Fri off. Public holidays (admin enters
+  them under *Cuti Umum*) are not counted. Maternity/paternity count calendar days.
+- **Half-day leave**: allowed for a single day (pagi / petang). Stored as half-days.
+- **Emergency leave** is taken from the annual balance. Sick leave also counts against the
+  60-day hospitalisation total.
+- **Annual leave in the joining year** is pro rata; the joining month counts as a full month.
+  Needs each staff's *join date* (set on the Staf page); without it, the < 2 yrs rate is used.
+- **Carry-over**: unused annual leave carries to the next year, up to a max set by admin
+  (default **5 days**). Starts counting from 2027 — balances before that are entered by hand.
+- **Admin adjustments** (e.g. "+3, baki 2026") replace per-staff entitlement editing.
+- **Rules enforced on apply**: balance (pending requests count), no overlap with own
+  pending/approved leave, MC required for sick/hospital, no leave spanning two years.
+- Admin approves or rejects; no edit after approval (reject + reapply instead).
 
 ## Payroll (stage 3)
 

@@ -4,18 +4,15 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getAuth, requireAdmin, requireUser } from "./auth";
 import { getDb } from "./db";
 import { claim, claimCategory, user } from "./schema";
 import { parseRinggit } from "./money";
 import { getT } from "./i18n";
+import { bucket, hasFile, putFile, validFile } from "./files";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
-const bucket = () => getCloudflareContext().env.RECEIPTS;
-const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-const MAX_FILE = 3 * 1024 * 1024;
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
 // --- Session ---
@@ -61,19 +58,13 @@ export async function createClaim(_: FormState, fd: FormData): Promise<FormState
     .where(and(eq(claimCategory.id, categoryId), eq(claimCategory.active, true)));
   if (!cat) return { error: t.errRequired };
 
-  const hasFile = file instanceof File && file.size > 0;
-  if (!hasFile && cat.receiptRequired) return { error: t.errReceipt };
-  if (hasFile && (!FILE_TYPES.includes(file.type) || file.size > MAX_FILE)) return { error: t.errFile };
-
-  let receiptKey: string | null = null;
-  if (hasFile) {
-    receiptKey = `receipts/${me.id}/${crypto.randomUUID()}`;
-    await bucket().put(receiptKey, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
-  }
+  if (!hasFile(file) && cat.receiptRequired) return { error: t.errReceipt };
+  if (hasFile(file) && !validFile(file)) return { error: t.errFile };
+  const receiptKey = hasFile(file) ? await putFile("receipts", me.id, file) : null;
 
   const [row] = await db.insert(claim).values({
     userId: me.id, categoryId, amountSen, spentOn, description: description.slice(0, 500),
-    receiptKey, receiptType: hasFile ? file.type : null,
+    receiptKey, receiptType: hasFile(file) ? file.type : null,
   }).returning({ id: claim.id });
 
   redirect(`/claims/${row.id}?new=1`);

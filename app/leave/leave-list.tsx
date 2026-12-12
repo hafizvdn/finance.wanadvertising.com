@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { desc, eq, type SQL } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { leave, user, type LeaveStatus } from "@/lib/schema";
+import { halfDaysToText, type Balance, type LeaveType } from "@/lib/leave";
+import type { Dict } from "@/lib/i18n";
+
+const badgeColor: Record<LeaveStatus, string> = {
+  pending: "bg-amber-100 text-amber-800",
+  approved: "bg-emerald-100 text-emerald-800",
+  rejected: "bg-red-100 text-red-800",
+};
+
+export const typeLabel = (t: Dict, type: LeaveType) => t[`lt_${type}`];
+
+export function LeaveBadge({ status, t }: { status: LeaveStatus; t: Dict }) {
+  return <span className={`badge ${badgeColor[status]}`}>{t[status]}</span>;
+}
+
+export function selectLeave(where?: SQL) {
+  return getDb()
+    .select({
+      id: leave.id, type: leave.type, startDate: leave.startDate, endDate: leave.endDate, half: leave.half,
+      halfDays: leave.halfDays, reason: leave.reason, status: leave.status, reviewNote: leave.reviewNote,
+      docKey: leave.docKey, docType: leave.docType, userId: leave.userId, staffName: user.name,
+    })
+    .from(leave)
+    .innerJoin(user, eq(leave.userId, user.id))
+    .where(where)
+    .orderBy(desc(leave.startDate), desc(leave.id));
+}
+
+type Row = Awaited<ReturnType<typeof selectLeave>>[number];
+
+export const dateRange = (r: Pick<Row, "startDate" | "endDate">) =>
+  r.startDate === r.endDate ? r.startDate : `${r.startDate} → ${r.endDate}`;
+
+export function LeaveList({ rows, t, showStaff }: { rows: Row[]; t: Dict; showStaff?: boolean }) {
+  if (!rows.length) return <p className="card text-center text-stone-500">{t.noLeave}</p>;
+  return (
+    <div className="card divide-y divide-stone-100 p-0">
+      {rows.map((r) => (
+        <Link key={r.id} href={`/leave/${r.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50">
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-medium">
+              {showStaff && <span className="text-stone-500">{r.staffName} · </span>}
+              {typeLabel(t, r.type)}
+            </div>
+            <div className="text-xs text-stone-500">{dateRange(r)}{r.half ? ` (${r.half === "am" ? t.halfAm : t.halfPm})` : ""}</div>
+          </div>
+          <div className="text-right">
+            <div className="font-semibold tabular-nums">{halfDaysToText(r.halfDays)} {t.days.toLowerCase()}</div>
+            <LeaveBadge status={r.status} t={t} />
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** The balances staff care about; the rest show only when used. */
+export function BalanceCards({ b, t }: { b: Record<LeaveType, Balance>; t: Dict }) {
+  const shown: LeaveType[] = ["annual", "sick", ...(["hospital", "maternity", "paternity", "emergency", "unpaid"] as LeaveType[]).filter((x) => b[x].taken || b[x].pending)];
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {shown.map((type) => {
+        const x = b[type];
+        const hasBalance = x.entitled !== null;
+        return (
+          <div key={type} className="card">
+            <div className="text-xs text-stone-500">{typeLabel(t, type)}</div>
+            <div className="text-2xl font-bold tabular-nums">
+              {hasBalance ? halfDaysToText(x.remaining!) : halfDaysToText(x.taken)}
+              {hasBalance && <span className="text-sm font-normal text-stone-500"> / {halfDaysToText(x.entitled!)}</span>}
+            </div>
+            <div className="text-xs text-stone-500">
+              {hasBalance ? t.balance : t.taken}{x.pending ? ` · ${halfDaysToText(x.pending)} ${t.pending.toLowerCase()}` : ""}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

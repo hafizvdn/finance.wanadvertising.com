@@ -9,7 +9,7 @@ Stack: Next.js 16 + TypeScript, Postgres (Drizzle), Better Auth, Tailwind, Cloud
 ```powershell
 npm install
 copy .env.example .env.local     # then fill BETTER_AUTH_SECRET and ADMIN_WHATSAPP
-docker compose up -d             # local Postgres on port 5433
+docker compose up -d             # local Postgres on port 5434
 npm run db:migrate
 npm run setup -- <username> <password> "<Full Name>"   # first admin + default categories
 npm run dev                      # http://localhost:3000

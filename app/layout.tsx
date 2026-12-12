@@ -26,8 +26,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {session && (
               <nav className="flex flex-wrap gap-3 text-sm text-stone-600">
                 <Link href="/" className="hover:text-stone-900">{t.myClaims}</Link>
+                <Link href="/leave" className="hover:text-stone-900">{t.myLeave}</Link>
                 {isAdmin && <>
                   <Link href="/admin" className="hover:text-stone-900">{t.allClaims}</Link>
+                  <Link href="/admin/leave" className="hover:text-stone-900">{t.allLeave}</Link>
+                  <Link href="/admin/holidays" className="hover:text-stone-900">{t.holidays}</Link>
                   <Link href="/admin/staff" className="hover:text-stone-900">{t.staff}</Link>
                   <Link href="/admin/categories" className="hover:text-stone-900">{t.categories}</Link>
                 </>}

@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { user } from "@/lib/schema";
 import { resetPassword, toggleStaff } from "@/lib/actions";
+import { setJoinedOn } from "@/lib/leave-actions";
 import { StaffForm } from "./staff-form";
 
 export default async function StaffPage() {
@@ -26,6 +27,12 @@ export default async function StaffPage() {
               {s.banned && <span className="badge bg-stone-200 text-stone-600">{t.disabled}</span>}
             </div>
             <div className="flex flex-wrap gap-2">
+              <form action={setJoinedOn} className="flex gap-2">
+                <input type="hidden" name="userId" value={s.id} />
+                <input name="joinedOn" type="date" defaultValue={s.joinedOn ?? ""} aria-label={`${t.joinedOn}: ${s.name}`}
+                  title={t.joinedOn} className="input w-40 py-1.5 text-sm" />
+                <button className="btn-ghost py-1.5">{t.joinedOn}</button>
+              </form>
               <form action={resetPassword} className="flex gap-2">
                 <input type="hidden" name="userId" value={s.id} />
                 <input name="password" type="password" minLength={8} required placeholder={t.newPassword}
