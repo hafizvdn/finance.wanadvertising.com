@@ -1,0 +1,14 @@
+# Local development database only. Production uses Supabase.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: wan
+      POSTGRES_PASSWORD: wan
+      POSTGRES_DB: finance
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

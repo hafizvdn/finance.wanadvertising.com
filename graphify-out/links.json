@@ -1,0 +1,416 @@
+{
+  "nodes": [],
+  "edges": [
+    {
+      "source": "docs_plan_i18n",
+      "target": "lib_i18n",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_setlang",
+      "target": "docs_plan_i18n",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_i18n_gett",
+      "target": "docs_plan_i18n",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_claims_new_claim_form_compressimage",
+      "target": "docs_plan_photo_compression",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_claims_id_page_claimpage",
+      "target": "docs_plan_whatsapp_link",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_createclaim",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_reviewclaim",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_cancelclaim",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_claims_new_claim_form_claimform",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_admin_page_adminclaims",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_admin_export_route_get",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_admin_categories_page_categoriespage",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_addcategory",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_togglecategory",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_schema_claim",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_schema_claimcategory",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_money_parseringgit",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_money_csvrow",
+      "target": "docs_plan_claims",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_auth_getauth",
+      "target": "docs_plan_better_auth",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_auth_all_route",
+      "target": "docs_plan_better_auth",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_login",
+      "target": "docs_plan_better_auth",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_resetpassword",
+      "target": "docs_plan_better_auth",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_auth_requireadmin",
+      "target": "docs_plan_roles",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_auth_requireuser",
+      "target": "docs_plan_roles",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_createstaff",
+      "target": "docs_plan_roles",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_schema_user",
+      "target": "docs_plan_roles",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_db_getdb",
+      "target": "docs_plan_supabase_postgres",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_db_getdb",
+      "target": "docs_plan_drizzle_orm",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_schema",
+      "target": "docs_plan_drizzle_orm",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "drizzle_config",
+      "target": "docs_plan_drizzle_orm",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "lib_actions_bucket",
+      "target": "docs_plan_cloudflare_r2",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_receipts_id_route_get",
+      "target": "docs_plan_cloudflare_r2",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_receipts_id_route_get",
+      "target": "docs_plan_privacy_security",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "app_claims_id_page_claimpage",
+      "target": "docs_plan_privacy_security",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "open_next_config",
+      "target": "docs_plan_cloudflare_workers_hosting",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "next_config",
+      "target": "docs_plan_cloudflare_workers_hosting",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "docs/PLAN.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "readme_setup_script",
+      "target": "scripts_setup",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "readme_r2_bucket_wan_finance_receipts",
+      "target": "lib_actions_bucket",
+      "relation": "shares_data_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "readme_worker_secrets",
+      "target": "lib_db_getdb",
+      "relation": "shares_data_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "readme_worker_secrets",
+      "target": "app_claims_id_page_claimpage",
+      "relation": "shares_data_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "readme_worker_secrets",
+      "target": "lib_auth_getauth",
+      "relation": "shares_data_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": []
+}

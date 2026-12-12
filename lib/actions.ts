@@ -1,0 +1,179 @@
+"use server";
+
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { and, eq } from "drizzle-orm";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { getAuth, requireAdmin, requireUser } from "./auth";
+import { getDb } from "./db";
+import { claim, claimCategory, user } from "./schema";
+import { parseRinggit } from "./money";
+import { getT } from "./i18n";
+
+export type FormState = { error?: string; ok?: string } | undefined;
+
+const bucket = () => getCloudflareContext().env.RECEIPTS;
+const FILE_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+const MAX_FILE = 3 * 1024 * 1024;
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+
+// --- Session ---
+
+export async function login(_: FormState, fd: FormData): Promise<FormState> {
+  try {
+    await getAuth().api.signInUsername({
+      body: { username: str(fd, "username").toLowerCase(), password: String(fd.get("password") ?? "") },
+      headers: await headers(),
+    });
+  } catch {
+    return { error: (await getT()).loginFailed };
+  }
+  redirect("/");
+}
+
+export async function logout() {
+  await getAuth().api.signOut({ headers: await headers() });
+  redirect("/login");
+}
+
+export async function setLang(fd: FormData) {
+  (await cookies()).set("lang", fd.get("lang") === "en" ? "en" : "ms", { maxAge: 60 * 60 * 24 * 365 });
+  revalidatePath("/", "layout");
+}
+
+// --- Claims ---
+
+export async function createClaim(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireUser();
+  const t = await getT();
+  const db = getDb();
+
+  const categoryId = Number(fd.get("categoryId"));
+  const amountSen = parseRinggit(str(fd, "amount"));
+  const spentOn = str(fd, "spentOn");
+  const description = str(fd, "description");
+  const file = fd.get("receipt");
+
+  if (!categoryId || !description || !/^\d{4}-\d{2}-\d{2}$/.test(spentOn)) return { error: t.errRequired };
+  if (!amountSen) return { error: t.errAmount };
+  const [cat] = await db.select().from(claimCategory)
+    .where(and(eq(claimCategory.id, categoryId), eq(claimCategory.active, true)));
+  if (!cat) return { error: t.errRequired };
+
+  const hasFile = file instanceof File && file.size > 0;
+  if (!hasFile && cat.receiptRequired) return { error: t.errReceipt };
+  if (hasFile && (!FILE_TYPES.includes(file.type) || file.size > MAX_FILE)) return { error: t.errFile };
+
+  let receiptKey: string | null = null;
+  if (hasFile) {
+    receiptKey = `receipts/${me.id}/${crypto.randomUUID()}`;
+    await bucket().put(receiptKey, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+  }
+
+  const [row] = await db.insert(claim).values({
+    userId: me.id, categoryId, amountSen, spentOn, description: description.slice(0, 500),
+    receiptKey, receiptType: hasFile ? file.type : null,
+  }).returning({ id: claim.id });
+
+  redirect(`/claims/${row.id}?new=1`);
+}
+
+export async function cancelClaim(fd: FormData) {
+  const me = await requireUser();
+  const id = Number(fd.get("id"));
+  const db = getDb();
+  const [c] = await db.select().from(claim)
+    .where(and(eq(claim.id, id), eq(claim.userId, me.id), eq(claim.status, "pending")));
+  if (!c) redirect("/");
+  await db.delete(claim).where(eq(claim.id, id));
+  if (c.receiptKey) await bucket().delete(c.receiptKey);
+  redirect("/");
+}
+
+export async function reviewClaim(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const action = fd.get("action");
+  const note = str(fd, "note").slice(0, 500) || null;
+  const db = getDb();
+  const now = new Date();
+
+  // Only valid transitions: pending -> approved/rejected, approved -> paid.
+  if (action === "approve") {
+    await db.update(claim).set({ status: "approved", reviewNote: note, reviewedAt: now })
+      .where(and(eq(claim.id, id), eq(claim.status, "pending")));
+  } else if (action === "reject") {
+    await db.update(claim).set({ status: "rejected", reviewNote: note, reviewedAt: now })
+      .where(and(eq(claim.id, id), eq(claim.status, "pending")));
+  } else if (action === "paid") {
+    await db.update(claim).set({ status: "paid", paidAt: now })
+      .where(and(eq(claim.id, id), eq(claim.status, "approved")));
+  }
+  revalidatePath(`/claims/${id}`);
+}
+
+// --- Staff (admin) ---
+
+export async function createStaff(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const t = await getT();
+  const username = str(fd, "username").toLowerCase();
+  const name = str(fd, "name");
+  const password = String(fd.get("password") ?? "");
+  const role = fd.get("role") === "admin" ? "admin" : "user";
+
+  if (!name || !/^[a-z0-9._]{3,30}$/.test(username) || password.length < 8) return { error: t.errRequired };
+  const [exists] = await getDb().select({ id: user.id }).from(user).where(eq(user.username, username));
+  if (exists) return { error: t.errUserExists };
+
+  await getAuth().api.createUser({
+    body: { email: `${username}@staff.local`, password, name, role, data: { username } },
+    headers: await headers(),
+  });
+  revalidatePath("/admin/staff");
+  return { ok: t.saved };
+}
+
+export async function resetPassword(fd: FormData) {
+  await requireAdmin();
+  const newPassword = String(fd.get("password") ?? "");
+  if (newPassword.length < 8) return;
+  await getAuth().api.setUserPassword({
+    body: { userId: str(fd, "userId"), newPassword },
+    headers: await headers(),
+  });
+  revalidatePath("/admin/staff");
+}
+
+export async function toggleStaff(fd: FormData) {
+  const me = await requireAdmin();
+  const userId = str(fd, "userId");
+  if (userId === me.id) return; // never lock yourself out
+  const api = getAuth().api;
+  const h = await headers();
+  if (fd.get("banned") === "true") await api.unbanUser({ body: { userId }, headers: h });
+  else await api.banUser({ body: { userId, banReason: "disabled by admin" }, headers: h });
+  revalidatePath("/admin/staff");
+}
+
+// --- Categories (admin) ---
+
+export async function addCategory(fd: FormData) {
+  await requireAdmin();
+  const name = str(fd, "name").slice(0, 50);
+  if (!name) return;
+  await getDb().insert(claimCategory)
+    .values({ name, receiptRequired: fd.get("receiptRequired") === "on" })
+    .onConflictDoNothing();
+  revalidatePath("/admin/categories");
+}
+
+export async function toggleCategory(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const field = fd.get("field") === "receiptRequired" ? "receiptRequired" : "active";
+  const value = fd.get("value") === "true";
+  await getDb().update(claimCategory).set({ [field]: !value }).where(eq(claimCategory.id, id));
+  revalidatePath("/admin/categories");
+}

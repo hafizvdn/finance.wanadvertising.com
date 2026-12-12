@@ -1,0 +1,21 @@
+import { asc, eq } from "drizzle-orm";
+import { requireUser } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { getT } from "@/lib/i18n";
+import { claimCategory } from "@/lib/schema";
+import { ClaimForm } from "./claim-form";
+
+export default async function NewClaimPage() {
+  await requireUser();
+  const [t, categories] = await Promise.all([
+    getT(),
+    getDb().select().from(claimCategory).where(eq(claimCategory.active, true)).orderBy(asc(claimCategory.name)),
+  ]);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
+  return (
+    <div className="card">
+      <h1 className="mb-4 text-xl font-bold">{t.newClaim}</h1>
+      <ClaimForm t={t} today={today} categories={categories.map((c) => ({ id: c.id, name: c.name, receiptRequired: c.receiptRequired }))} />
+    </div>
+  );
+}

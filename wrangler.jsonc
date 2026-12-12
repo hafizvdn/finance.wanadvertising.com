@@ -1,0 +1,15 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "wan-finance",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"r2_buckets": [
+		// Private receipt / MC files. Create once: npx wrangler r2 bucket create wan-finance-receipts
+		{ "binding": "RECEIPTS", "bucket_name": "wan-finance-receipts" }
+	]
+}

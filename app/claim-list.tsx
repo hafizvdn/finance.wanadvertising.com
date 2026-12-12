@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { desc, eq, type SQL } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { claim, claimCategory, user, type ClaimStatus } from "@/lib/schema";
+import { formatRM } from "@/lib/money";
+import type { Dict } from "@/lib/i18n";
+
+const badgeColor: Record<ClaimStatus, string> = {
+  pending: "bg-amber-100 text-amber-800",
+  approved: "bg-sky-100 text-sky-800",
+  rejected: "bg-red-100 text-red-800",
+  paid: "bg-emerald-100 text-emerald-800",
+};
+
+export function StatusBadge({ status, t }: { status: ClaimStatus; t: Dict }) {
+  return <span className={`badge ${badgeColor[status]}`}>{t[status]}</span>;
+}
+
+export function selectClaims(where?: SQL) {
+  return getDb()
+    .select({
+      id: claim.id, amountSen: claim.amountSen, spentOn: claim.spentOn, description: claim.description,
+      status: claim.status, createdAt: claim.createdAt, reviewNote: claim.reviewNote,
+      receiptKey: claim.receiptKey, receiptType: claim.receiptType, userId: claim.userId,
+      category: claimCategory.name, staffName: user.name,
+    })
+    .from(claim)
+    .innerJoin(claimCategory, eq(claim.categoryId, claimCategory.id))
+    .innerJoin(user, eq(claim.userId, user.id))
+    .where(where)
+    .orderBy(desc(claim.spentOn), desc(claim.id));
+}
+
+type Row = Awaited<ReturnType<typeof selectClaims>>[number];
+
+export function ClaimList({ rows, t, showStaff }: { rows: Row[]; t: Dict; showStaff?: boolean }) {
+  if (!rows.length) return <p className="card text-center text-stone-500">{t.noClaims}</p>;
+  const total = rows.reduce((s, r) => s + (r.status === "rejected" ? 0 : r.amountSen), 0);
+  return (
+    <div className="card divide-y divide-stone-100 p-0">
+      {rows.map((r) => (
+        <Link key={r.id} href={`/claims/${r.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50">
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-medium">
+              {showStaff && <span className="text-stone-500">{r.staffName} · </span>}
+              {r.category} — {r.description}
+            </div>
+            <div className="text-xs text-stone-500">#{r.id} · {r.spentOn}</div>
+          </div>
+          <div className="text-right">
+            <div className="font-semibold tabular-nums">{formatRM(r.amountSen)}</div>
+            <StatusBadge status={r.status} t={t} />
+          </div>
+        </Link>
+      ))}
+      <div className="flex justify-between px-4 py-3 text-sm font-semibold">
+        <span>{t.total}</span>
+        <span className="tabular-nums">{formatRM(total)}</span>
+      </div>
+    </div>
+  );
+}

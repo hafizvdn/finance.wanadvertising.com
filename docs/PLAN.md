@@ -1,0 +1,166 @@
+# finance.wanadvertising.com — Plan
+
+Internal web app for Wan Advertising: claims + receipts, MC/leave, payroll, payslips.
+Decided 2026-12-12. Built by Hafizuddin (developer) with Claude Code.
+
+## People and roles
+
+| Person | Role in app |
+|---|---|
+| Mom (handles finance) | **admin**: approves claims/leave, runs payroll |
+| Hafizuddin (developer) | **admin** |
+| Father (boss) | no account |
+| Staff (< 20) | **staff**: sees only own claims, leave, payslips |
+
+Only two roles: `staff`, `admin`.
+
+## Stack
+
+- TypeScript + Next.js (one app, front + back)
+- Postgres on **Supabase free tier** (Singapore region)
+- Files (receipts, MC) on **Cloudflare R2** (10 GB free, private, native to Workers) — changed from
+  Supabase Storage during stage 1: 10× the free space and no extra service key.
+- Drizzle ORM
+- Better Auth, username + password. Roles stored as `user` (shown "Staf") and `admin`.
+- Tailwind, mobile-first (staff use phones)
+- **Bahasa Melayu default**, English toggle — a small dictionary in `lib/i18n.ts` (no i18n library)
+- Hosting: **Cloudflare Workers** (via OpenNext), domain finance.wanadvertising.com
+  - Not Vercel free: Hobby plan is non-commercial only.
+- Budget: free tier.
+
+Free-tier limits to watch:
+- Supabase free pauses after 7 days of no activity (slow first load after).
+- Photos compressed in the browser to ~1600px JPEG (~20–300 KB) before upload.
+- Monthly backup of DB + files to Google Drive (LHDN wants records kept **7 years**).
+
+## Login
+
+- Username + password. Admin creates accounts.
+- Forgot password → admin resets it in admin page. No email reset.
+
+## Stages
+
+1. **Claims** ✅ built 2026-12-12: login, staff list, submit claim with receipt photo, admin approve/reject, CSV export, mark "Paid".
+2. **MC / leave**: apply, attach MC photo, admin approves, leave balances.
+3. **Payroll**: salary, EPF/SOCSO/EIS/PCB, deductions, payslip PDF, payment list, attendance import.
+4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
+
+**Target: payroll live for January 2027 salary** (paid 1–7 Feb 2027).
+
+## WhatsApp
+
+No WhatsApp API. After submitting a claim/leave, staff tap a button → opens WhatsApp
+(`wa.me` link) with a pre-filled message to Mom's number → staff press send themselves.
+Free, no Meta setup.
+
+## Claims (stage 1)
+
+- Categories (admin can edit): **Tol, Makan, Minyak, Barang Syarikat**.
+- Receipt photo **compulsory**, except Tol (TNG statement screenshot or a note is OK).
+- No limits per category in v1. Admin approves every claim.
+- Future idea: company TNG card for tolls.
+- Before payroll exists: admin marks claim "Paid" after manual transfer.
+- After payroll exists: approved claims paid **with salary** as line "Tuntutan / Reimbursement",
+  **outside gross pay** → no EPF/SOCSO/EIS/PCB on it (genuine business expense with receipt).
+- OCR: later, as "suggest amount/date/merchant, staff confirms".
+
+## MC / Leave (stage 2)
+
+Employment Act minimums as default; admin can edit each staff's entitlement.
+
+| Type | Entitlement |
+|---|---|
+| Annual | 8 / 12 / 16 days (< 2 yrs / 2–5 yrs / 5+ yrs service) |
+| Sick (MC) | 14 / 18 / 22 days |
+| Hospitalisation | 60 days |
+| Maternity | 98 days |
+| Paternity | 7 days |
+| Unpaid, emergency | as approved |
+
+## Payroll (stage 3)
+
+### Pay calendar
+- Wage period = calendar month. Payday = **1st–7th of next month**
+  (Employment Act: wages paid within 7 days after the wage period ends).
+- **Cut-off = last day of the month**: claims, leave, advances approved by then go into
+  that month's salary. Anything later → next month.
+- Mom runs payroll on the 1st–3rd, transfers by the 7th.
+
+### Staff types
+- Monthly-rated and daily-rated staff.
+
+### Earnings
+- Basic (monthly salary, or days worked × daily rate)
+- Tuntutan / claims (non-taxable, outside gross)
+- OT: **KIV**, not in first payroll.
+
+### Deductions (Employment Act, private sector)
+
+| Item | Monthly-rated | Daily-rated |
+|---|---|---|
+| Daily rate | salary ÷ 26 | agreed daily rate |
+| Absent / unpaid leave | days × daily rate | not paid for that day |
+| Lateness | minutes late × (daily rate ÷ daily hours ÷ 60), proportional only, no fines | same |
+| Salary advance | admin records advance + monthly repayment; app tracks balance; no interest | same |
+
+- Lateness grace period: one setting (e.g. first 10 minutes free).
+
+### Statutory (all mandatory)
+
+| | Notes |
+|---|---|
+| EPF (KWSP) | Malaysians 11% employee / 13% employer (12% if wage > RM5,000). Foreign workers 2% + 2%. |
+| SOCSO (PERKESO) | Table by wage band, ceiling RM6,000. Age 60+: employment injury only. |
+| EIS (SIP) | 0.2% + 0.2%, ceiling RM6,000, Malaysians/PR 18–60 only. |
+| PCB / MTD | Monthly income tax. App calculates; admin can override. Uses YTD figures. |
+| HRD Corp | Only if 10+ Malaysian staff. Check. |
+
+**Rates above are from memory: verify against KWSP / PERKESO / LHDN before payroll goes live.**
+
+PCB inputs on staff profile (staff fill, admin verifies): IC, marital status, spouse working
+or not, number of children, income tax number. Also: EPF no, SOCSO no, bank + account no.
+
+### Attendance
+- Fingerprint machine exists (brand: TBD). It exports → app **imports the file monthly**.
+- Admin fixes "forgot to clock in" cases on screen (staff tell Mom when absent).
+
+### Outputs each month
+- **Payslip PDF** (professional): company logo, name, SSM no, address, employer EPF/SOCSO no;
+  staff name, IC, EPF no, position; month; earnings and deductions side by side; employer
+  contributions; net pay bold; YTD totals; BM/English labels. Staff view + download in app.
+- **Payment list** for Mom: name, bank, account no, net pay (manual online transfer).
+- **Statutory summary table** for keying into each portal (stage 3).
+  Official upload files per portal later (stage 4).
+
+### Deadlines the app must remind about
+
+| What | Where | Due |
+|---|---|---|
+| EPF | KWSP i-Akaun | 15th of next month |
+| SOCSO + EIS | PERKESO ASSIST | 15th of next month |
+| PCB | LHDN e-PCB Plus | 15th of next month |
+| Borang EA to each staff | — | 28 Feb yearly |
+| Borang E | LHDN | 31 Mar yearly |
+
+## Privacy / security
+
+- Receipt, MC, payslip files in **private** storage; only owner + admin can open.
+- IC and salary visible only to that staff member and admins.
+
+## Open items (for Hafizuddin / Mom)
+
+- [ ] Ask Mom: does the company have an LHDN employer "E" number, and is PCB paid monthly?
+      If PCB was owed and not deducted, the company is liable → may need back payments.
+- [ ] Confirm EPF/SOCSO/EIS are paid monthly, and get employer numbers.
+- [ ] Fingerprint machine brand + a sample export file.
+- [ ] Company logo, SSM number, address for payslip.
+- [ ] Verify statutory rates, deadlines, reimbursement tax treatment with LHDN or a tax agent once.
+- [ ] Mom's WhatsApp number for the button.
+
+## Risks
+
+- **No accountant**: the app is the payroll compliance tool. A wrong PCB/EPF number costs real money.
+  First payroll month: check each staff's PCB against LHDN's online PCB calculator.
+- **Timeline**: Jan 2027 payroll is ~7 weeks away from this plan, with stages 1–3 to build.
+  Fallback: run January payroll the old way, start in-app payroll later, and admin enters
+  each staff's YTD totals once.
