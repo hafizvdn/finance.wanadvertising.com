@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n";
 import { leave, user } from "@/lib/schema";
 import { getBalances, thisYear } from "@/lib/leave-data";
 import { BalanceCards, LeaveList, selectLeave } from "./leave-list";
+import { Icon } from "../icons";
 
 export default async function MyLeavePage() {
   const me = await requireUser();
@@ -16,7 +17,7 @@ export default async function MyLeavePage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">{t.myLeave} {year}</h1>
-        <Link href="/leave/new" className="btn-primary">+ {t.applyLeave}</Link>
+        <Link href="/leave/new" className="btn-primary"><Icon name="plus" className="size-4" />{t.applyLeave}</Link>
       </div>
       {!joinedOn && <p className="text-xs text-stone-500">{t.joinedMissing}</p>}
       <BalanceCards b={balances} t={t} />

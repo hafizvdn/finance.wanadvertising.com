@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { count, eq } from "drizzle-orm";
+import { requireAdmin } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { getT } from "@/lib/i18n";
+import { claim, leave, payrun } from "@/lib/schema";
+import { lastMonth } from "@/lib/payroll-data";
+import { Icon, type IconName } from "../icons";
+
+export default async function ManagePage() {
+  await requireAdmin();
+  const db = getDb();
+  const month = lastMonth();
+  const [t, [claims], [leaves], [run]] = await Promise.all([
+    getT(),
+    db.select({ n: count() }).from(claim).where(eq(claim.status, "pending")),
+    db.select({ n: count() }).from(leave).where(eq(leave.status, "pending")),
+    db.select({ status: payrun.status }).from(payrun).where(eq(payrun.month, month)),
+  ]);
+
+  const items: { href: string; label: string; icon: IconName; note?: string; alert?: boolean }[] = [
+    { href: "/admin", label: t.allClaims, icon: "receipt", note: claims.n ? `${claims.n} ${t.pending.toLowerCase()}` : undefined, alert: claims.n > 0 },
+    { href: "/admin/leave", label: t.allLeave, icon: "calendar", note: leaves.n ? `${leaves.n} ${t.pending.toLowerCase()}` : undefined, alert: leaves.n > 0 },
+    { href: "/admin/payroll", label: t.payroll, icon: "wallet", note: `${month}: ${run ? (run.status === "final" ? t.final : t.draft) : t.notStarted}`, alert: run?.status !== "final" },
+    { href: "/admin/staff", label: t.staff, icon: "users" },
+    { href: "/admin/holidays", label: t.holidays, icon: "sun" },
+    { href: "/admin/categories", label: t.categories, icon: "tag" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-bold">{t.tabManage}</h1>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {items.map((i) => (
+          <li key={i.href}>
+            <Link href={i.href} className="card flex min-h-16 items-center gap-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-700"><Icon name={i.icon} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{i.label}</span>
+                {i.note && <span className={`block text-sm ${i.alert ? "font-medium text-amber-700" : "text-stone-500"}`}>{i.note}</span>}
+              </span>
+              <Icon name="chevronRight" className="size-4 text-stone-400" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

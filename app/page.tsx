@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { claim } from "@/lib/schema";
 import { ClaimList, selectClaims } from "./claim-list";
+import { Icon } from "./icons";
 
 export default async function Home() {
   const me = await requireUser();
@@ -12,9 +13,9 @@ export default async function Home() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">{t.myClaims}</h1>
-        <Link href="/claims/new" className="btn-primary">+ {t.newClaim}</Link>
+        {rows.length > 0 && <Link href="/claims/new" className="btn-primary"><Icon name="plus" className="size-4" />{t.newClaim}</Link>}
       </div>
-      <ClaimList rows={rows} t={t} />
+      <ClaimList rows={rows} t={t} emptyAction={{ href: "/claims/new", label: t.newClaim }} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { claim, claimCategory, user, type ClaimStatus } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import type { Dict } from "@/lib/i18n";
+import { EmptyState } from "./ui";
 
 const badgeColor: Record<ClaimStatus, string> = {
   pending: "bg-amber-100 text-amber-800",
@@ -33,13 +34,13 @@ export function selectClaims(where?: SQL) {
 
 type Row = Awaited<ReturnType<typeof selectClaims>>[number];
 
-export function ClaimList({ rows, t, showStaff }: { rows: Row[]; t: Dict; showStaff?: boolean }) {
-  if (!rows.length) return <p className="card text-center text-stone-500">{t.noClaims}</p>;
+export function ClaimList({ rows, t, showStaff, emptyAction }: { rows: Row[]; t: Dict; showStaff?: boolean; emptyAction?: { href: string; label: string } }) {
+  if (!rows.length) return <EmptyState icon="receipt" text={t.noClaims} action={emptyAction} />;
   const total = rows.reduce((s, r) => s + (r.status === "rejected" ? 0 : r.amountSen), 0);
   return (
     <div className="card divide-y divide-stone-100 p-0">
       {rows.map((r) => (
-        <Link key={r.id} href={`/claims/${r.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50">
+        <Link key={r.id} href={`/claims/${r.id}`} className="row-link">
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">
               {showStaff && <span className="text-stone-500">{r.staffName} · </span>}

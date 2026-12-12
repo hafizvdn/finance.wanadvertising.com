@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { leave, user, type LeaveStatus } from "@/lib/schema";
 import { halfDaysToText, type Balance, type LeaveType } from "@/lib/leave";
 import type { Dict } from "@/lib/i18n";
+import { EmptyState } from "../ui";
 
 const badgeColor: Record<LeaveStatus, string> = {
   pending: "bg-amber-100 text-amber-800",
@@ -35,12 +36,12 @@ type Row = Awaited<ReturnType<typeof selectLeave>>[number];
 export const dateRange = (r: Pick<Row, "startDate" | "endDate">) =>
   r.startDate === r.endDate ? r.startDate : `${r.startDate} → ${r.endDate}`;
 
-export function LeaveList({ rows, t, showStaff }: { rows: Row[]; t: Dict; showStaff?: boolean }) {
-  if (!rows.length) return <p className="card text-center text-stone-500">{t.noLeave}</p>;
+export function LeaveList({ rows, t, showStaff, emptyAction }: { rows: Row[]; t: Dict; showStaff?: boolean; emptyAction?: { href: string; label: string } }) {
+  if (!rows.length) return <EmptyState icon="calendar" text={t.noLeave} action={emptyAction} />;
   return (
     <div className="card divide-y divide-stone-100 p-0">
       {rows.map((r) => (
-        <Link key={r.id} href={`/leave/${r.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-stone-50">
+        <Link key={r.id} href={`/leave/${r.id}`} className="row-link">
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">
               {showStaff && <span className="text-stone-500">{r.staffName} · </span>}

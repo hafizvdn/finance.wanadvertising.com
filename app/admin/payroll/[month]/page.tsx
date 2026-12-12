@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n";
 import { payrun, payslip, user } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import { finalisePayrun, restartPayrun, updatePayslip } from "@/lib/payroll-actions";
+import { BackLink } from "../../../ui";
 
 const days = (half: number) => (half ? String(half / 2) : "");
 const rm = (sen: number) => (sen ? (sen / 100).toFixed(2) : "");
@@ -29,7 +30,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
 
   return (
     <div className="space-y-4">
-      <Link href="/admin/payroll" className="text-sm text-stone-500 hover:text-stone-900">← {t.back}</Link>
+      <BackLink href="/admin/payroll" label={t.back} />
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">{t.payroll} {month}</h1>
         <span className={`badge ${draft ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>{draft ? t.draft : t.final}</span>
@@ -56,7 +57,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
             <span>PERKESO: {formatRM(p.socsoEe + p.skbbkEe)}</span>
             <span>SIP: {formatRM(p.eisEe)}</span>
             {p.claimsSen > 0 && <span>{t.claimsLabel}: +{formatRM(p.claimsSen)}</span>}
-            {p.unpaidDeductSen + p.lateDeductSen > 0 && <span>Potongan: −{formatRM(p.unpaidDeductSen + p.lateDeductSen)}</span>}
+            {p.unpaidDeductSen + p.lateDeductSen > 0 && <span>{t.deductions}: −{formatRM(p.unpaidDeductSen + p.lateDeductSen)}</span>}
           </div>
           {!birthDate && <p className="text-xs text-amber-700">{t.missingBirth}</p>}
           {draft && (
@@ -80,40 +81,44 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
       {slips.length > 0 && (
         <section className="card space-y-2 text-sm">
           <h2 className="font-semibold">{t.statutorySummary}</h2>
-          <table className="w-full tabular-nums">
-            <thead className="text-left text-xs text-stone-500">
-              <tr><th></th><th>Pekerja</th><th>{t.employer}</th><th>{t.total}</th></tr>
-            </thead>
-            <tbody>
-              {([
-                ["KWSP (EPF)", sum("epfEe"), sum("epfEr")],
-                ["PERKESO (SOCSO)", sum("socsoEe"), sum("socsoEr")],
-                ["Lindung 24 Jam (SKBBK)", sum("skbbkEe"), 0],
-                ["SIP (EIS)", sum("eisEe"), sum("eisEr")],
-                ["PCB (LHDN)", sum("pcbSen"), 0],
-              ] as const).map(([label, ee, er]) => (
-                <tr key={label}><td>{label}</td><td>{formatRM(ee)}</td><td>{formatRM(er)}</td><td className="font-semibold">{formatRM(ee + er)}</td></tr>
-              ))}
-              <tr className="border-t border-stone-200"><td>{t.net}</td><td colSpan={3} className="font-semibold">{formatRM(sum("netSen"))}</td></tr>
-            </tbody>
-          </table>
+          {/* Stacked rows instead of a 4-column table, so amounts never squeeze on a phone. */}
+          <ul className="divide-y divide-stone-100 tabular-nums">
+            {([
+              ["KWSP (EPF)", sum("epfEe"), sum("epfEr")],
+              ["PERKESO (SOCSO)", sum("socsoEe"), sum("socsoEr")],
+              ["Lindung 24 Jam (SKBBK)", sum("skbbkEe"), 0],
+              ["SIP (EIS)", sum("eisEe"), sum("eisEr")],
+              ["PCB (LHDN)", sum("pcbSen"), 0],
+            ] as const).map(([label, ee, er]) => (
+              <li key={label} className="flex items-baseline justify-between gap-3 py-2">
+                <span>
+                  <span className="block font-medium">{label}</span>
+                  <span className="text-xs text-stone-500">{t.employee} {formatRM(ee)} · {t.employer} {formatRM(er)}</span>
+                </span>
+                <span className="font-semibold">{formatRM(ee + er)}</span>
+              </li>
+            ))}
+            <li className="flex justify-between py-2 font-semibold"><span>{t.net}</span><span>{formatRM(sum("netSen"))}</span></li>
+          </ul>
           <p className="text-xs text-stone-500">{t.dueBy15}</p>
         </section>
       )}
 
       {slips.length > 0 && (
-        <section className="card overflow-x-auto text-sm">
+        <section className="card text-sm">
           <h2 className="mb-2 font-semibold">{t.bankList}</h2>
-          <table className="w-full tabular-nums">
-            <thead className="text-left text-xs text-stone-500">
-              <tr><th>{t.name}</th><th>{t.bankName}</th><th>{t.bankAccount}</th><th className="text-right">{t.net}</th></tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100">
-              {slips.map(({ p, name, bankName, bankAccount }) => (
-                <tr key={p.id}><td className="py-1">{name}</td><td>{bankName ?? "—"}</td><td className="select-all">{bankAccount ?? "—"}</td><td className="text-right">{formatRM(p.netSen)}</td></tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="divide-y divide-stone-100 tabular-nums">
+            {slips.map(({ p, name, bankName, bankAccount }) => (
+              <li key={p.id} className="flex items-baseline justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="block font-medium">{name}</span>
+                  {/* select-all: one tap selects the whole account number for copying into online banking */}
+                  <span className="text-xs text-stone-500">{bankName ?? "—"} · <span className="select-all">{bankAccount ?? "—"}</span></span>
+                </span>
+                <span className="font-semibold">{formatRM(p.netSen)}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

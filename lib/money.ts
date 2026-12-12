@@ -10,7 +10,8 @@ export function parseRinggit(input: string): number | null {
 }
 
 export function formatRM(sen: number): string {
-  return "RM " + (sen / 100).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Non-breaking space: "RM" never wraps away from the amount.
+  return "RM " + (sen / 100).toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /** One CSV line. Quotes every cell and defuses spreadsheet formulas (=, +, -, @) typed by staff. */

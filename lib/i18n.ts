@@ -166,6 +166,15 @@ const ms = {
   noPayslips: "Tiada slip gaji lagi.",
   print: "Cetak / Simpan PDF",
   recalc: "Kira & Simpan",
+  skipToContent: "Langkau ke kandungan",
+  tabClaims: "Tuntutan",
+  tabLeave: "Cuti",
+  tabPay: "Slip Gaji",
+  tabManage: "Urus",
+  notStarted: "belum mula",
+  employee: "Pekerja",
+  deductions: "Potongan",
+  perMonth: "/bln",
 };
 
 const en: typeof ms = {
@@ -334,6 +343,15 @@ const en: typeof ms = {
   noPayslips: "No payslips yet.",
   print: "Print / Save PDF",
   recalc: "Calculate & Save",
+  skipToContent: "Skip to content",
+  tabClaims: "Claims",
+  tabLeave: "Leave",
+  tabPay: "Payslips",
+  tabManage: "Manage",
+  notStarted: "not started",
+  employee: "Employee",
+  deductions: "Deductions",
+  perMonth: "/mo",
 };
 
 export type Dict = typeof ms;

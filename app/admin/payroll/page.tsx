@@ -29,7 +29,7 @@ export default async function PayrollPage() {
       <div className="card divide-y divide-stone-100 p-0">
         {runs.length === 0 && <p className="px-4 py-3 text-center text-stone-500">{t.noPayroll}</p>}
         {runs.map((r) => (
-          <Link key={r.month} href={`/admin/payroll/${r.month}`} className="flex items-center justify-between px-4 py-3 hover:bg-stone-50">
+          <Link key={r.month} href={`/admin/payroll/${r.month}`} className="row-link justify-between">
             <span className="font-medium">{r.month}</span>
             <span className={`badge ${r.status === "final" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
               {r.status === "final" ? t.final : t.draft}

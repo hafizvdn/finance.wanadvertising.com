@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "../../ui";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
@@ -27,7 +27,7 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/cl
 
   return (
     <div className="space-y-4">
-      <Link href={isAdmin && !isOwner ? "/admin" : "/"} className="text-sm text-stone-500 hover:text-stone-900">← {t.back}</Link>
+      <BackLink href={isAdmin && !isOwner ? "/admin" : "/"} label={t.back} />
 
       {isOwner && c.status === "pending" && (
         <div className={`card space-y-3 ${isNew ? "border-emerald-300 bg-emerald-50" : ""}`}>

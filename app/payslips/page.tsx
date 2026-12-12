@@ -5,6 +5,8 @@ import { getDb } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { payrun, payslip } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
+import { EmptyState } from "../ui";
+import { Icon } from "../icons";
 
 export default async function MyPayslipsPage() {
   const me = await requireUser();
@@ -18,15 +20,17 @@ export default async function MyPayslipsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">{t.myPayslips}</h1>
-      <div className="card divide-y divide-stone-100 p-0">
-        {rows.length === 0 && <p className="px-4 py-3 text-center text-stone-500">{t.noPayslips}</p>}
-        {rows.map((r) => (
-          <Link key={r.id} href={`/payslips/${r.id}`} className="flex justify-between px-4 py-3 hover:bg-stone-50">
-            <span className="font-medium">{r.month}</span>
-            <span className="tabular-nums">{formatRM(r.net)}</span>
-          </Link>
-        ))}
-      </div>
+      {rows.length === 0 ? <EmptyState icon="wallet" text={t.noPayslips} /> : (
+        <div className="card divide-y divide-stone-100 p-0">
+          {rows.map((r) => (
+            <Link key={r.id} href={`/payslips/${r.id}`} className="row-link">
+              <span className="flex-1 font-medium">{r.month}</span>
+              <span className="font-semibold tabular-nums">{formatRM(r.net)}</span>
+              <Icon name="chevronRight" className="size-4 text-stone-400" />
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
