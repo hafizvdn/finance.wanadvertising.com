@@ -15,6 +15,13 @@
       "when": 1797092307727,
       "tag": "0001_leave",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797094406517,
+      "tag": "0002_payroll",
+      "breakpoints": true
     }
   ]
 }

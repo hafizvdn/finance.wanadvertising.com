@@ -42,7 +42,9 @@ Free-tier limits to watch:
 
 1. **Claims** ✅ built 2026-12-12: login, staff list, submit claim with receipt photo, admin approve/reject, CSV export, mark "Paid".
 2. **MC / leave** ✅ built 2026-12-13: apply, attach MC photo, admin approves, leave balances, public holidays.
-3. **Payroll**: salary, EPF/SOCSO/EIS/PCB, deductions, payslip PDF, payment list, attendance import.
+3. **Payroll** 🟡 core built 2026-12-13: salary, EPF/SOCSO/EIS/SKBBK, unpaid leave/absence/lateness,
+   advances, claims with salary, payslip (print → PDF), payment list, statutory summary.
+   Still to do: PCB auto-calculation, attendance import, deadline reminders.
 4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
 
 **Target: payroll live for January 2027 salary** (paid 1–7 Feb 2027).
@@ -130,7 +132,25 @@ Decided while building (2026-12-13):
 | PCB / MTD | Monthly income tax. App calculates; admin can override. Uses YTD figures. |
 | HRD Corp | Only if 10+ Malaysian staff. Check. |
 
-**Rates above are from memory: verify against KWSP / PERKESO / LHDN before payroll goes live.**
+**Checked 2026-12-13** (built into `lib/statutory.ts`, tests in `lib/statutory.test.mjs`):
+- SOCSO, EIS, SKBBK: matched row by row against PERKESO's official PDFs.
+- EPF: Third Schedule as published by three payroll sites (they agree); kwsp.gov.my blocks
+  automated reads → **check a few rows on KWSP's site once**.
+- **New since the plan: SKBBK / Lindung 24 Jam** (from 1 June 2026), employee-only 0.75% on
+  SOCSO bands, max RM44.65. Default on for every staff; untick on the profile only if the staff
+  formally opted out. Rate steps to 1.00% in June 2028 → table must be updated then.
+- Foreign workers: EPF 2% + 2%, SOCSO employer-only (Category 2), no EIS.
+- Age 60+: EPF citizen 0% / employer 4%, SOCSO employer-only, no EIS.
+
+Built decisions:
+- **PCB is entered by admin** each month from LHDN's PCB calculator (not auto-calculated yet).
+- Days worked (daily-rated), absence and late minutes are typed in on the payroll screen
+  until the fingerprint import exists. Unpaid leave comes from approved leave automatically.
+- Lateness uses 8 working hours per day (`HOURS_PER_DAY` in `lib/payroll.ts`).
+- Flow: Start (draft, from current leave/claims/advances) → edit rows → Finalise (locks;
+  claims marked paid) or Start Over. Staff only see finalised payslips.
+- Payslip PDF = browser "Save as PDF". Bank list is an on-screen table (CSV breaks long
+  account numbers in Excel).
 
 PCB inputs on staff profile (staff fill, admin verifies): IC, marital status, spouse working
 or not, number of children, income tax number. Also: EPF no, SOCSO no, bank + account no.

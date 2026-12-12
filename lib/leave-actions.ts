@@ -80,13 +80,6 @@ export async function reviewLeave(fd: FormData) {
 
 // --- Admin settings ---
 
-export async function setJoinedOn(fd: FormData) {
-  await requireAdmin();
-  const d = str(fd, "joinedOn");
-  await getDb().update(user).set({ joinedOn: isDate(d) ? d : null }).where(eq(user.id, str(fd, "userId")));
-  revalidatePath("/admin/staff");
-}
-
 export async function addAdjustment(fd: FormData) {
   await requireAdmin();
   const type = LEAVE_TYPES.find((x) => x === fd.get("type")) as LeaveType | undefined;

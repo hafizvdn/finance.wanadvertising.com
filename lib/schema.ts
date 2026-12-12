@@ -1,4 +1,4 @@
-import { boolean, date, integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, date, integer, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 // --- Better Auth tables (core + username + admin plugins) ---
 
@@ -16,6 +16,19 @@ export const user = pgTable("user", {
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires"),
   joinedOn: date("joined_on"), // for leave entitlement by years of service
+  // Payroll profile (stage 3). Private: shown only to admins and the staff member.
+  position: text("position"),
+  payType: text("pay_type").$type<"monthly" | "daily">(),
+  rateSen: integer("rate_sen"), // monthly salary or daily rate
+  citizenship: text("citizenship").$type<"citizen" | "pr" | "foreign">().default("citizen"),
+  birthDate: date("birth_date"),
+  icNo: text("ic_no"),
+  epfNo: text("epf_no"),
+  socsoNo: text("socso_no"),
+  taxNo: text("tax_no"),
+  bankName: text("bank_name"),
+  bankAccount: text("bank_account"),
+  skbbk: boolean("skbbk").notNull().default(true), // Lindung 24 Jam; false only if the staff opted out
 });
 
 export const session = pgTable("session", {
@@ -79,6 +92,7 @@ export const claim = pgTable("claim", {
   reviewNote: text("review_note"),
   reviewedAt: timestamp("reviewed_at"),
   paidAt: timestamp("paid_at"),
+  payMonth: text("pay_month"), // "2027-01" when reimbursed with that month's salary
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -118,6 +132,53 @@ export const publicHoliday = pgTable("public_holiday", {
   date: date("date").primaryKey(),
   name: text("name").notNull(),
 });
+
+// --- Payroll (stage 3) ---
+
+/** Salary advance; repaid through payslip.advanceSen, so balance = amount − repayments on final payslips. */
+export const advance = pgTable("advance", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id),
+  amountSen: integer("amount_sen").notNull(),
+  monthlySen: integer("monthly_sen").notNull(), // planned repayment per month
+  givenOn: date("given_on").notNull(),
+  note: text("note"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const payrun = pgTable("payrun", {
+  month: text("month").primaryKey(), // "2027-01"
+  status: text("status").$type<"draft" | "final">().notNull().default("draft"),
+  finalisedAt: timestamp("finalised_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/** One staff's pay for one month. All figures stored, so a final payslip never changes when rates or profiles do. */
+export const payslip = pgTable("payslip", {
+  id: serial("id").primaryKey(),
+  month: text("month").notNull().references(() => payrun.month, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id),
+  // inputs
+  payType: text("pay_type").$type<"monthly" | "daily">().notNull(),
+  rateSen: integer("rate_sen").notNull(),
+  workedHalfDays: integer("worked_half_days").notNull().default(0),
+  unpaidHalfDays: integer("unpaid_half_days").notNull().default(0),
+  absentHalfDays: integer("absent_half_days").notNull().default(0),
+  lateMinutes: integer("late_minutes").notNull().default(0),
+  claimsSen: integer("claims_sen").notNull().default(0),
+  advanceSen: integer("advance_sen").notNull().default(0),
+  pcbSen: integer("pcb_sen").notNull().default(0),
+  // results
+  basicSen: integer("basic_sen").notNull(),
+  unpaidDeductSen: integer("unpaid_deduct_sen").notNull(),
+  lateDeductSen: integer("late_deduct_sen").notNull(),
+  grossSen: integer("gross_sen").notNull(),
+  epfEe: integer("epf_ee").notNull(), epfEr: integer("epf_er").notNull(),
+  socsoEe: integer("socso_ee").notNull(), socsoEr: integer("socso_er").notNull(),
+  eisEe: integer("eis_ee").notNull(), eisEr: integer("eis_er").notNull(),
+  skbbkEe: integer("skbbk_ee").notNull(),
+  netSen: integer("net_sen").notNull(),
+}, (t) => [uniqueIndex("payslip_month_user").on(t.month, t.userId)]);
 
 /** Small key/value settings editable by admin (e.g. carry_over_max_days). */
 export const setting = pgTable("setting", {
