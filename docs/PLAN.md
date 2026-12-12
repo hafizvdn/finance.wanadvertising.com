@@ -45,6 +45,7 @@ Free-tier limits to watch:
 3. **Payroll** 🟡 core built 2026-12-13: salary, EPF/SOCSO/EIS/SKBBK, unpaid leave/absence/lateness,
    advances, claims with salary, payslip (print → PDF), payment list, statutory summary.
    Still to do: PCB auto-calculation, attendance import, deadline reminders.
+   - **UI/UX pass** ✅ 2026-12-13: phone bottom tab bar, admin "Urus" hub (`/manage`), 44px touch targets, focus rings.
 4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
 
 **Target: payroll live for January 2027 salary** (paid 1–7 Feb 2027).

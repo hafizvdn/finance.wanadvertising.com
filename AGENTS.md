@@ -15,3 +15,63 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# Project guide (read before changing anything)
+
+Internal finance app for **Wan Advertising** (Malaysia, ~20 staff): receipt claims, MC/leave, payroll and payslips.
+Staff use it on phones; one admin uses phone + desktop. UI is **Bahasa Melayu by default** with an EN toggle.
+
+- **Why things are the way they are:** [docs/PLAN.md](docs/PLAN.md) (decisions, statutory rules, open items, risks). Read the section for the area you touch.
+- **How to run / deploy:** [README.md](README.md).
+- **Status (2026-12-13):** stages 1 claims ✅, 2 MC/leave ✅, 3 payroll core 🟡 (PCB auto-calc, attendance import, deadline reminders still to do), UI/UX pass ✅. Stage 4 (Borang EA/E, filing) not started. Target: January 2027 payroll.
+
+## Stack
+
+Next.js 16.5 App Router (React 19, Server Components + Server Actions with `useActionState`), TypeScript, Tailwind v4,
+Drizzle ORM + Postgres (postgres.js), Better Auth (username + admin plugins), Cloudflare Workers via OpenNext, R2 for files.
+Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). Prod: Supabase (transaction pooler) + Cloudflare.
+
+## Where things live
+
+| Area | Files |
+|---|---|
+| DB schema / migrations | `lib/schema.ts`, `drizzle/*.sql` (generated: `npm run db:generate`, then `npm run db:migrate`) |
+| Auth | `lib/auth.ts` (`getSession`, `requireUser`, `requireAdmin`); roles `user` / `admin`; synthetic email `<username>@staff.local` |
+| DB connection | `lib/db.ts` `getDb()`: one connection per request (Workers), `max:1, prepare:false` |
+| Strings | `lib/i18n.ts`: `ms` dict is the source of truth, `en` must have the same keys; `getT()` server-side; `msDict` for WhatsApp text |
+| Money | `lib/money.ts`: integers in **sen** everywhere; `formatRM`, `parseRinggit`, `csvRow` |
+| Files (receipts, MC) | `lib/files.ts`: R2 binding `RECEIPTS`, keys `prefix/userId/uuid`, served only via owner-or-admin routes |
+| Claims | `lib/actions.ts`, `app/claims/*`, `app/claim-list.tsx`, `app/admin/page.tsx`, `app/admin/export` (CSV) |
+| Leave | `lib/leave.ts` (pure: `countHalfDays`, balances), `lib/leave-data.ts`, `lib/leave-actions.ts`, `app/leave/*`, `app/admin/leave`, `app/admin/holidays` |
+| Payroll | `lib/statutory.ts` (EPF/SOCSO/EIS/SKBBK tables), `lib/payroll.ts` (pure `computePay`), `lib/payroll-data.ts`, `lib/payroll-actions.ts`, `app/admin/payroll/*`, `app/admin/staff/[id]` (pay profile, advances), `app/payslips/*` |
+| Layout / UI kit | `app/layout.tsx`, `app/nav.tsx` (phone bottom tabs, header nav on md+), `app/manage/page.tsx` (admin hub), `app/ui.tsx` (`BackLink`, `EmptyState`), `app/icons.tsx` (inline Lucide paths), `app/globals.css` (`card`, `input`, `btn-*`, `icon-btn`, `badge`, `row-link`, `back-link` utilities) |
+| First admin + categories | `scripts/setup.mjs` → `npm run setup -- <user> <pass> "<Full Name>"` |
+
+## Rules that are easy to break
+
+- **Money is integer sen, leave is integer half-days.** Never store floats.
+- **Every server action and file route checks auth itself** (`requireUser` / `requireAdmin`, and owner-or-admin for single records). Staff must never see another staff's claim, leave, MC, payslip, IC or salary. Wrong owner → `notFound()`, not 403.
+- A `"use server"` file may export **only async actions**; shared constants and helpers go in `*-data.ts` or pure modules.
+- Pure logic (`leave.ts`, `payroll.ts`, `statutory.ts`, `money.ts`) has no DB or Next imports and has tests next to it (`*.test.mjs`, run with `npm test` = `node --test lib/`). Imports between `.ts` files in `lib/` that tests load use the explicit `.ts` extension.
+- Statutory tables were checked row by row against official PERKESO PDFs; change them only with a source, and add a test row. EPF was checked only against third-party calculators.
+- Payroll runs: `draft` can be edited or restarted; `final` is locked, marks included claims paid and counts advance repayments. Don't add edits to final runs.
+- Add every new UI string to both `ms` and `en` in `lib/i18n.ts`.
+- Phone-first: touch targets ≥ 44px (use the `btn`, `input`, `icon-btn`, `row-link` utilities), no wide tables on phone (use stacked rows), check at 375px width.
+- Route types: after adding or renaming routes run `npx next typegen` before `npx tsc --noEmit`.
+
+## Before you finish a change
+
+```powershell
+npm test
+npx tsc --noEmit
+npx eslint .
+```
+
+Then look at the page in a browser at phone width. Local test logins (local DB only): admin `testadmin` / `testpass123`, staff `ali` / `alipass123`.
+
+## Windows / PowerShell gotchas (this machine)
+
+- Paths with `[month]` or `[id]` are wildcards in PowerShell: use `-LiteralPath`, or `git --literal-pathspecs`.
+- Pass SQL to psql through stdin: `'select 1;' | docker compose exec -T db psql -U wan -d finance`.
+- Write commit messages to a file and use `git commit -F <file>`.
+- Commit only when the user asks. There is no git remote yet.
