@@ -65,7 +65,7 @@ export function LeaveList({ rows, t, showStaff, emptyAction }: { rows: Row[]; t:
 export function BalanceCards({ b, t }: { b: Record<LeaveType, Balance>; t: Dict }) {
   const shown: LeaveType[] = ["annual", "sick", ...(["hospital", "maternity", "paternity", "emergency", "unpaid"] as LeaveType[]).filter((x) => b[x].taken || b[x].pending)];
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
       {shown.map((type) => {
         const x = b[type];
         const hasBalance = x.entitled !== null;

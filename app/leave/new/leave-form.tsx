@@ -26,7 +26,7 @@ export function LeaveForm({ t, today, holidays }: { t: Dict; today: string; holi
   const needsDoc = NEEDS_DOC.includes(type);
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="grid gap-4 lg:grid-cols-2">
       <div>
         <Label className="mb-2" htmlFor="type">{t.leaveType}</Label>
         <NativeSelect id="type" name="type" className="w-full" value={type} onChange={(e) => setType(e.target.value as LeaveType)}>
@@ -69,11 +69,11 @@ export function LeaveForm({ t, today, holidays }: { t: Dict; today: string; holi
           onChange={async (e) => { setBusy(true); await shrinkPhotoInput(e.currentTarget); setBusy(false); }}
           className="file:mr-3 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-1" />
       </div>
-      <p className="text-sm" aria-live="polite">
+      <p className="text-sm lg:col-span-2" aria-live="polite">
         {t.days}: <strong className="tabular-nums">{halfDaysToText(days)}</strong>
       </p>
-      {state?.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
-      <Button className="w-full" disabled={pending || busy || days === 0}>{pending ? t.submitting : t.submit}</Button>
+      {state?.error && <p role="alert" className="text-sm text-red-700 lg:col-span-2">{state.error}</p>}
+      <Button className="w-full lg:col-span-2" disabled={pending || busy || days === 0}>{pending ? t.submitting : t.submit}</Button>
     </form>
   );
 }

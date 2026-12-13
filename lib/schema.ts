@@ -199,3 +199,19 @@ export const attendance = pgTable("attendance", {
   outMin: integer("out_min"),
   edited: boolean("edited").notNull().default(false), // admin changed it by hand; a re-import won't overwrite it
 }, (t) => [uniqueIndex("attendance_user_date").on(t.userId, t.date)]);
+
+// --- Year end (stage 4) ---
+
+/**
+ * Yearly totals for months NOT run in the app (e.g. all of 2026, or Jan-Mar if in-app payroll starts in April).
+ * Added to final payslips for Borang EA / CP8D and to PCB's year-to-date. Employee shares only, in sen.
+ */
+export const yearTotal = pgTable("year_total", {
+  userId: text("user_id").notNull().references(() => user.id),
+  year: integer("year").notNull(),
+  grossSen: integer("gross_sen").notNull().default(0),
+  epfSen: integer("epf_sen").notNull().default(0),
+  socsoSen: integer("socso_sen").notNull().default(0), // SOCSO + SKBBK, as on the payslip's YTD
+  eisSen: integer("eis_sen").notNull().default(0),
+  pcbSen: integer("pcb_sen").notNull().default(0),
+}, (t) => [uniqueIndex("year_total_user_year").on(t.userId, t.year)]);

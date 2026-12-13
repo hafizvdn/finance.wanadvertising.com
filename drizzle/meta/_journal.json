@@ -36,6 +36,13 @@
       "when": 1797132450648,
       "tag": "0004_salty_rictor",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797138645772,
+      "tag": "0005_fat_kitty_pryde",
+      "breakpoints": true
     }
   ]
 }

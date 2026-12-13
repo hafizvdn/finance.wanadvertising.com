@@ -20,7 +20,7 @@ export default async function PayrollPage() {
     getDb().select().from(payrun).orderBy(desc(payrun.month)),
     getCompany(),
   ]);
-  const labels = { company_name: t.companyName, company_ssm: t.companySsm, company_address: t.companyAddress, company_epf: t.companyEpf, company_socso: t.companySocso };
+  const labels = { company_name: t.companyName, company_ssm: t.companySsm, company_address: t.companyAddress, company_epf: t.companyEpf, company_socso: t.companySocso, company_e_no: t.companyENo, company_signer: t.companySigner, company_signer_position: t.companySignerPos };
 
   return (
     <div className="space-y-4">

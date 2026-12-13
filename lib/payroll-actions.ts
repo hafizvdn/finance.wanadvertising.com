@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, gte, inArray, isNull, lt, lte, sum } from "drizzle-orm";
 import { requireAdmin } from "./auth";
 import { getDb } from "./db";
-import { advance, claim, leave, payrun, payslip, setting, user } from "./schema";
+import { advance, claim, leave, payrun, payslip, setting, user, yearTotal } from "./schema";
 import { parseRinggit } from "./money";
 import { countHalfDays } from "./leave";
 import { getHolidaySet } from "./leave-data";
@@ -66,14 +66,23 @@ function payInput(s: Staff, month: string, edits: Omit<PayInput, "payType" | "ra
   };
 }
 
-/** Year-to-date totals per staff from finalised payslips earlier in the same year (PCB's Y, K, X). */
+/**
+ * Year-to-date totals per staff (PCB's Y, K, X): finalised payslips earlier in the same year,
+ * plus admin-entered totals for months run outside the app (year_total).
+ */
 async function ytdBefore(month: string) {
+  const manual = await getDb().select().from(yearTotal).where(eq(yearTotal.year, Number(month.slice(0, 4))));
   const rows = await getDb()
     .select({ userId: payslip.userId, gross: sum(payslip.grossSen), epf: sum(payslip.epfEe), pcb: sum(payslip.pcbSen) })
     .from(payslip).innerJoin(payrun, eq(payrun.month, payslip.month))
     .where(and(eq(payrun.status, "final"), gte(payslip.month, `${month.slice(0, 4)}-01`), lt(payslip.month, month)))
     .groupBy(payslip.userId);
-  return new Map(rows.map((r) => [r.userId, { gross: Number(r.gross), epf: Number(r.epf), pcb: Number(r.pcb) } as Ytd]));
+  const ytd = new Map(rows.map((r) => [r.userId, { gross: Number(r.gross), epf: Number(r.epf), pcb: Number(r.pcb) } as Ytd]));
+  for (const m of manual) {
+    const y = ytd.get(m.userId) ?? { gross: 0, epf: 0, pcb: 0 };
+    ytd.set(m.userId, { gross: y.gross + m.grossSen, epf: y.epf + m.epfSen, pcb: y.pcb + m.pcbSen });
+  }
+  return ytd;
 }
 
 /** Works out pay, then PCB from this month's gross and EPF unless the admin typed one (manualSen). */

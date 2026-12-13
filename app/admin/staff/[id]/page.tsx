@@ -14,6 +14,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { AvatarForm } from "../../../avatar-form";
 
 const rm = (sen: number | null) => (sen ? (sen / 100).toFixed(2) : "");
 
@@ -41,7 +42,8 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
       <BackLink href="/admin/staff" label={t.back} />
       <h1 className="text-xl font-bold">{s.name} <span className="text-base font-normal text-stone-500">@{s.username}</span></h1>
 
-      <Split aside={
+      <Split aside={<>
+      <Card className="px-4 text-base"><AvatarForm user={s} t={t} /></Card>
       <Card className="px-4 text-base gap-3">
         <div className="flex items-baseline justify-between">
           <h2 className="font-semibold">{t.advances}</h2>
@@ -78,6 +80,7 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
           <Button variant="outline" className="@sm:col-span-2">{t.addAdvance}</Button>
         </form>
       </Card>
+      </>
       }>
       <Card className="px-4 text-base"><form action={saveProfile} className="grid gap-3 sm:grid-cols-2">
         <h2 className="font-semibold sm:col-span-2">{t.payProfile}</h2>

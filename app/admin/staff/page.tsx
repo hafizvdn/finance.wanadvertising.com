@@ -6,6 +6,7 @@ import { user } from "@/lib/schema";
 import { resetPassword, toggleStaff } from "@/lib/actions";
 import Link from "next/link";
 import { StaffForm } from "./staff-form";
+import { UserAvatar } from "../../avatar";
 import { Split } from "../../ui";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ export default async function StaffPage() {
           <div key={s.id} className="space-y-2 px-4 py-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="mr-auto flex flex-wrap items-center gap-2">
+                <UserAvatar user={s} className="size-9" />
                 <span className="font-medium">{s.name}</span>
                 <span className="text-sm text-stone-500">@{s.username}</span>
                 {s.role === "admin" && <Badge className="bg-sky-100 text-sky-800">{t.roleAdmin}</Badge>}

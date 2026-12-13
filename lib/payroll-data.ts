@@ -2,7 +2,7 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "./db";
 import { advance, payrun, payslip, setting } from "./schema";
 
-export const COMPANY_KEYS = ["company_name", "company_ssm", "company_address", "company_epf", "company_socso"] as const;
+export const COMPANY_KEYS = ["company_name", "company_ssm", "company_address", "company_epf", "company_socso", "company_e_no", "company_signer", "company_signer_position"] as const;
 export type Company = Record<(typeof COMPANY_KEYS)[number], string>;
 
 export async function getCompany(): Promise<Company> {

@@ -14,14 +14,14 @@ export async function putFile(prefix: string, userId: string, file: File): Promi
   return key;
 }
 
-/** Stream a stored file back with safe headers. */
-export async function serveFile(key: string): Promise<Response> {
+/** Stream a stored file back with safe headers. `cacheable`: for URLs that change when the file does (avatars). */
+export async function serveFile(key: string, cacheable = false): Promise<Response> {
   const obj = await bucket().get(key);
   if (!obj) return new Response("Not found", { status: 404 });
   return new Response(obj.body, {
     headers: {
       "Content-Type": obj.httpMetadata?.contentType ?? "application/octet-stream",
-      "Cache-Control": "private, no-store",
+      "Cache-Control": cacheable ? "private, max-age=604800, immutable" : "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },
   });

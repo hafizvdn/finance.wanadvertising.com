@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { payrun, payslip, user } from "@/lib/schema";
+import { payrun, payslip, user, yearTotal } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import { getCompany } from "@/lib/payroll-data";
 import { PrintButton } from "./print-button";
@@ -41,6 +41,11 @@ export default async function PayslipPage({ params }: PageProps<"/payslips/[id]"
     // Include this payslip even while draft, so admin previews show the right YTD.
     sql`(${payrun.status} = 'final' or ${payslip.id} = ${p.id})`,
   ));
+  // Months run outside the app (admin-entered) count towards YTD too, as they do for PCB.
+  const [manual] = await db.select().from(yearTotal).where(and(eq(yearTotal.userId, p.userId), eq(yearTotal.year, Number(y))));
+  if (manual) {
+    ytd.gross += manual.grossSen; ytd.epf += manual.epfSen; ytd.socso += manual.socsoSen; ytd.eis += manual.eisSen; ytd.pcb += manual.pcbSen;
+  }
   const c = await getCompany();
 
   const earnings: [string, number][] = [

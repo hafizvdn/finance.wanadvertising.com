@@ -14,6 +14,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState, Split } from "../../ui";
 import { Icon } from "../../icons";
 import { ImportForm } from "./import-form";
+import { UserAvatar } from "../../avatar";
 
 const isMonth = (s: string | undefined): s is string => !!s && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 
@@ -24,7 +25,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
   const month = isMonth(m) ? m : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).slice(0, 7);
   const [t, att, grace, staff] = await Promise.all([
     getT(), monthAttendance(month), getGrace(),
-    getDb().select({ id: user.id, name: user.name }).from(user).where(eq(user.banned, false)).orderBy(user.name),
+    getDb().select({ id: user.id, name: user.name, image: user.image }).from(user).where(eq(user.banned, false)).orderBy(user.name),
   ]);
   const rows = staff.filter((s) => att.has(s.id));
   const days = (h: number) => halfDaysToText(h);
@@ -56,6 +57,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
               const a = att.get(s.id)!;
               return (
                 <Link key={s.id} href={`/admin/attendance/${s.id}?month=${month}`} className="row-link">
+                  <UserAvatar user={s} className="size-10" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{s.name}</span>
                     <span className="block text-sm text-stone-500">

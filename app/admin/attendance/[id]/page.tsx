@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { BackLink } from "../../../ui";
 import { DayBadge } from "../status";
+import { UserAvatar } from "../../../avatar";
 
 /** One staff's month, day by day. Admin fixes missing clock-ins here; edited days survive a re-import. */
 export default async function StaffAttendancePage({ params, searchParams }: PageProps<"/admin/attendance/[id]">) {
@@ -22,7 +23,7 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
   if (!month) notFound();
   const [t, lang, [s], att] = await Promise.all([
     getT(), getLang(),
-    getDb().select({ id: user.id, name: user.name }).from(user).where(eq(user.id, id)),
+    getDb().select({ id: user.id, name: user.name, image: user.image }).from(user).where(eq(user.id, id)),
     monthAttendance(month, id),
   ]);
   if (!s) notFound();
@@ -32,9 +33,12 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
   return (
     <div className="space-y-4">
       <BackLink href={`/admin/attendance?month=${month}`} label={t.back} />
-      <div>
-        <h1 className="text-xl font-bold">{s.name}</h1>
-        <p className="text-sm text-stone-500">{t.attendance} · {month}</p>
+      <div className="flex items-center gap-3">
+        <UserAvatar user={s} className="size-12" />
+        <div>
+          <h1 className="text-xl font-bold">{s.name}</h1>
+          <p className="text-sm text-stone-500">{t.attendance} · {month}</p>
+        </div>
       </div>
       {a && (
         <dl className="grid grid-cols-3 gap-3 text-center">

@@ -25,13 +25,14 @@ export default async function ManagePage() {
     { href: "/admin/leave", label: t.allLeave, icon: "calendar", note: leaves.n ? `${leaves.n} ${t.pending.toLowerCase()}` : undefined, alert: leaves.n > 0 },
     { href: "/admin/attendance", label: t.attendance, icon: "clock" },
     { href: "/admin/payroll", label: t.payroll, icon: "wallet", note: `${month}: ${run ? (run.status === "final" ? t.final : t.draft) : t.notStarted}`, alert: run?.status !== "final" },
+    { href: "/admin/ea", label: t.yearEnd, icon: "receipt" },
     { href: "/admin/staff", label: t.staff, icon: "users" },
     { href: "/admin/holidays", label: t.holidays, icon: "sun" },
     { href: "/admin/categories", label: t.categories, icon: "tag" },
   ];
 
   return (
-    <div data-wide className="space-y-4">
+    <div className="space-y-4">
       <h1 className="text-xl font-bold">{t.tabManage}</h1>
       <DeadlineBanner />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

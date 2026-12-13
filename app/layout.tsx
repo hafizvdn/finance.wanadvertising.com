@@ -7,6 +7,7 @@ import { logout, setLang, setTheme } from "@/lib/actions";
 import { Nav } from "./nav";
 import { Sidebar } from "./sidebar";
 import { Breadcrumbs } from "./breadcrumbs";
+import { UserAvatar } from "./avatar";
 import { Icon } from "./icons";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
@@ -37,6 +38,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   );
   const controls = (
     <>
+      {session && (
+        <Link href="/profile" aria-label={t.myProfile} title={t.myProfile} className="grid size-11 place-items-center rounded-full">
+          <UserAvatar user={session.user} />
+        </Link>
+      )}
       <form action={setTheme}>
         <input type="hidden" name="theme" value={nextTheme} />
         <Button variant="ghost" size="icon" className="text-muted-foreground"
@@ -63,7 +69,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang={lang} data-theme={theme} className={`${geistSans.variable} h-full antialiased ${theme === "light" || theme === "meadow" || theme === "brutal" ? "" : "dark"}`}>
-      <body className="group/body min-h-full font-sans">
+      <body className="min-h-full font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-card focus:px-3 focus:py-2">
           {t.skipToContent}
         </a>
@@ -80,6 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               { href: "/admin/leave", label: t.allLeave, icon: "calendar" },
               { href: "/admin/attendance", label: t.attendance, icon: "clock" },
               { href: "/admin/payroll", label: t.payroll, icon: "wallet" },
+              { href: "/admin/ea", label: t.yearEnd, icon: "receipt" },
               { href: "/admin/staff", label: t.staff, icon: "users" },
               { href: "/admin/holidays", label: t.holidays, icon: "sun" },
               { href: "/admin/categories", label: t.categories, icon: "tag" },
@@ -102,13 +109,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           )}
           {/* Bottom padding keeps content clear of the phone tab bar. */}
-          {/* Wide (admin) pages fill the space beside the sidebar; reading pages stay narrow and centred. */}
-          <main id="main" className={`mx-auto max-w-3xl px-4 py-5 md:px-8 md:py-8 group-has-[[data-wide]]/body:max-w-none ${session ? "pb-28 md:pb-8" : ""}`}>
+          {/* Signed in: pages fill the space beside the sidebar from md up (phones stay one narrow column). */}
+          <main id="main" className={`mx-auto max-w-3xl px-4 py-5 md:px-8 md:py-8 ${session ? "pb-28 md:max-w-none md:pb-8" : ""}`}>
             {session && <Breadcrumbs labels={{
               "/claims": t.tabClaims, "/claims/new": t.newClaim, "/leave": t.tabLeave, "/leave/new": t.applyLeave,
               "/payslips": t.tabPay, "/manage": t.tabManage, "/admin": t.allClaims, "/admin/leave": t.allLeave,
               "/admin/payroll": t.payroll, "/admin/staff": t.staff, "/admin/holidays": t.holidays,
-              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "*": t.crumbDetail,
+              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "/profile": t.myProfile, "/admin/ea": t.yearEnd, "/payslips/ea": t.borangEa, "*": t.crumbDetail,
             }} />}
             {children}
           </main>

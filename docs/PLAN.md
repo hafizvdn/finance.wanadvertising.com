@@ -47,6 +47,13 @@ Free-tier limits to watch:
    PCB auto-calculation ✅ 2026-12-13. Deadline reminders ✅ 2026-12-13. Attendance (generic CSV import) ✅ 2026-12-13.
    - **UI/UX pass** ✅ 2026-12-13: phone bottom tab bar, admin "Urus" hub (`/manage`), 44px touch targets, focus rings.
 4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
+   Built 2026-12-13: **Borang EA** (`/payslips/ea/[year]`, staff see their own after the year ends; admin any time,
+   marked draft) and **Borang E summary + CP8D CSV** (`/admin/ea`). Totals = final payslips + `year_total` rows that
+   admin types for months run outside the app (all of 2026, or months before in-app payroll starts); those rows also
+   count in PCB year-to-date and the payslip's YTD. Claims (reimbursements) are not income. Benefits in kind,
+   accommodation and zakat aren't tracked (0). CP8D is a table for keying in, not LHDN's fixed-format file.
+   Still to do: monthly portal upload files (need each portal's official file spec), check the EA layout and
+   CP8D columns against that year's official LHDN forms.
 
 **Target: payroll live for January 2027 salary** (paid 1–7 Feb 2027).
 

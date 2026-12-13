@@ -24,7 +24,7 @@ export function ClaimForm({ t, today, categories }: { t: Dict; today: string; ca
   }
 
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="grid gap-4 lg:grid-cols-2">
       <div>
         <Label className="mb-2" htmlFor="categoryId">{t.category}</Label>
         <NativeSelect id="categoryId" name="categoryId" className="w-full" value={catId} onChange={(e) => setCatId(Number(e.target.value))}>
@@ -51,8 +51,8 @@ export function ClaimForm({ t, today, categories }: { t: Dict; today: string; ca
           required={receiptRequired} className="file:mr-3 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-1" />
         <p className="mt-1 text-xs text-stone-500">{t.receiptHint}</p>
       </div>
-      {state?.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
-      <Button className="w-full" disabled={pending || busy}>{pending ? t.submitting : t.submit}</Button>
+      {state?.error && <p role="alert" className="text-sm text-red-700 lg:col-span-2">{state.error}</p>}
+      <Button className="w-full lg:col-span-2" disabled={pending || busy}>{pending ? t.submitting : t.submit}</Button>
     </form>
   );
 }

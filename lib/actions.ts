@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { getAuth, requireAdmin, requireUser } from "./auth";
@@ -173,4 +173,23 @@ export async function toggleCategory(fd: FormData) {
   const value = fd.get("value") === "true";
   await getDb().update(claimCategory).set({ [field]: !value }).where(eq(claimCategory.id, id));
   revalidatePath("/admin/categories");
+}
+
+/** Profile picture: staff set their own; admins can set anyone's. Images only; "remove" clears it. */
+export async function setAvatar(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireUser();
+  const t = await getT();
+  const userId = String(fd.get("userId") || me.id);
+  if (userId !== me.id && me.role !== "admin") notFound();
+  const db = getDb();
+  const [u] = await db.select({ image: user.image }).from(user).where(eq(user.id, userId));
+  if (!u) notFound();
+  const file = fd.get("photo");
+  const remove = fd.get("remove") === "1";
+  if (!remove && (!hasFile(file) || !file.type.startsWith("image/") || !validFile(file))) return { error: t.errPhoto };
+  const image = remove ? null : await putFile("avatars", userId, file as File);
+  await db.update(user).set({ image }).where(eq(user.id, userId));
+  if (u.image) await bucket().delete(u.image);
+  revalidatePath("/", "layout");
+  return { ok: remove ? t.photoRemoved : t.photoSaved };
 }
