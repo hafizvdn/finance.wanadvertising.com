@@ -23,7 +23,7 @@ Staff use it on phones; one admin uses phone + desktop. UI is **Bahasa Melayu by
 
 - **Why things are the way they are:** [docs/PLAN.md](docs/PLAN.md) (decisions, statutory rules, open items, risks). Read the section for the area you touch.
 - **How to run / deploy:** [README.md](README.md).
-- **Status (2026-12-13):** stages 1 claims ✅, 2 MC/leave ✅, 3 payroll core 🟡 (PCB auto-calc ✅; attendance import, deadline reminders still to do), UI/UX pass ✅. Stage 4 (Borang EA/E, filing) not started. Target: January 2027 payroll.
+- **Status (2026-12-13):** stages 1 claims ✅, 2 MC/leave ✅, 3 payroll core 🟡 (PCB auto-calc ✅, deadline reminders ✅; attendance import still to do), UI/UX pass ✅. Stage 4 (Borang EA/E, filing) not started. Target: January 2027 payroll.
 
 ## Stack
 
@@ -45,6 +45,7 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 | Leave | `lib/leave.ts` (pure: `countHalfDays`, balances), `lib/leave-data.ts`, `lib/leave-actions.ts`, `app/leave/*`, `app/admin/leave`, `app/admin/holidays` |
 | Payroll | `lib/statutory.ts` (EPF/SOCSO/EIS/SKBBK tables), `lib/pcb.ts` (LHDN 2026 MTD formula), `lib/payroll.ts` (pure `computePay`), `lib/payroll-data.ts`, `lib/payroll-actions.ts`, `app/admin/payroll/*`, `app/admin/staff/[id]` (pay profile, advances), `app/payslips/*` |
 | Layout / UI kit | **shadcn/ui** (radix-nova style) in `components/ui/*` — Button, Input, Label, Card, Badge, Textarea, NativeSelect, Checkbox, Alert. Add more with `npx shadcn@latest add <name>`. Theme tokens (stone + emerald, light only) in `app/globals.css`; `row-link` utility for list rows. `app/layout.tsx`, `app/nav.tsx` (phone bottom tabs, header nav on md+), `app/manage/page.tsx` (admin hub), `app/ui.tsx` (`BackLink`, `EmptyState`), `app/icons.tsx` (inline Lucide paths) |
+| Deadline reminders | `lib/deadlines.ts` (pure dates + window), `lib/deadline-data.ts`, `lib/deadline-actions.ts`, `app/deadline-banner.tsx` (on `/` for admins and `/manage`); done marks are `setting` rows `done:<kind>:<period>` |
 | First admin + categories | `scripts/setup.mjs` → `npm run setup -- <user> <pass> "<Full Name>"` |
 
 ## Rules that are easy to break
