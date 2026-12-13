@@ -12,6 +12,7 @@ import { getHolidaySet } from "./leave-data";
 import { ageAt, computePay, monthEnd, type PayInput } from "./payroll";
 import { advanceBalances, COMPANY_KEYS } from "./payroll-data";
 import { pcb } from "./pcb";
+import { monthAttendance } from "./attendance-data";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -99,7 +100,7 @@ export async function startPayrun(fd: FormData) {
   const [inserted] = await db.insert(payrun).values({ month }).onConflictDoNothing().returning();
   if (!inserted) redirect(`/admin/payroll/${month}`); // already exists
 
-  const [staff, holidays, balances, unpaid, claims, ytd] = await Promise.all([
+  const [staff, holidays, balances, unpaid, claims, ytd, att] = await Promise.all([
     db.select().from(user).where(eq(user.banned, false)),
     getHolidaySet(),
     advanceBalances(),
@@ -107,6 +108,7 @@ export async function startPayrun(fd: FormData) {
     db.select({ id: claim.id, userId: claim.userId, amountSen: claim.amountSen }).from(claim)
       .where(and(eq(claim.status, "approved"), isNull(claim.payMonth), lte(claim.reviewedAt, cutoff))),
     ytdBefore(month),
+    monthAttendance(month),
   ]);
 
   const rows = staff.filter((s) => s.payType && s.rateSen).map((s) => {
@@ -117,7 +119,13 @@ export async function startPayrun(fd: FormData) {
     const adv = balances.get(s.id);
     // shortcut: repays the sum of monthly amounts across all advances, capped at the balance; admin can edit.
     const advanceSen = adv && adv.balance > 0 ? Math.min(adv.monthly, adv.balance) : 0;
-    const input = payInput(s, month, { workedHalfDays: 0, unpaidHalfDays, absentHalfDays: 0, lateMinutes: 0, claimsSen, advanceSen, pcbSen: 0 });
+    // From the attendance import when this staff has records; otherwise admin types them in, as before.
+    // Absence excludes days on any approved leave, so unpaid leave isn't deducted twice.
+    const a = att.get(s.id);
+    const input = payInput(s, month, {
+      workedHalfDays: a ? a.workedHalfDays + a.paidLeaveHalfDays : 0, unpaidHalfDays, absentHalfDays: a?.absentHalfDays ?? 0, lateMinutes: a?.lateMinutes ?? 0,
+      claimsSen, advanceSen, pcbSen: 0,
+    });
     return { month, userId: s.id, ...payWithPcb(input, s, month, ytd.get(s.id), null) };
   });
   if (rows.length) await db.insert(payslip).values(rows);

@@ -179,6 +179,8 @@ const ms = {
   theme_light: "Cerah",
   theme_dark: "Gelap",
   theme_grass: "Grass",
+  theme_meadow: "Grass Cerah",
+  theme_brutal: "Neubrutalisme",
   tabClaims: "Tuntutan",
   tabLeave: "Cuti",
   tabPay: "Slip Gaji",
@@ -206,6 +208,31 @@ const ms = {
   dlLate: "Lewat {n} hari",
   dlMarkDone: "Dah selesai",
   dlOpenPayroll: "Buka gaji",
+  attendance: "Kehadiran",
+  show: "Papar",
+  crumbDetail: "Butiran",
+  attImport: "Import fail CSV",
+  attCsvHelp: "Lajur: username, tarikh, masuk, keluar. Contoh: ali,2027-01-04,08:58,18:02",
+  attImportBtn: "Import",
+  attImported: "{n} rekod diimport.",
+  attSkippedEdited: "{n} hari yang admin dah betulkan tidak ditukar.",
+  attUnknown: "Username tak dijumpai: {list}",
+  attBadLines: "Baris tak sah: {list}",
+  attNoFile: "Pilih fail CSV.",
+  attGrace: "Tempoh tangguh lewat (minit)",
+  attIn: "Masuk",
+  attOut: "Keluar",
+  attPrefillNote: "Mula gaji mengambil hari bekerja, tidak hadir dan lewat dari sini (untuk staf yang ada rekod).",
+  attNoRecords: "Tiada rekod kehadiran bulan ini.",
+  att_rest: "Cuti rehat",
+  att_holiday: "Cuti umum",
+  att_leave: "Bercuti",
+  att_present: "Hadir",
+  att_late: "Lewat",
+  att_absent: "Tidak hadir",
+  att_missing: "Tiada masa masuk/keluar",
+  attEdited: "diubah",
+  attLateMin: "lewat {n} min",
 };
 
 const en: typeof ms = {
@@ -387,6 +414,8 @@ const en: typeof ms = {
   theme_light: "Light",
   theme_dark: "Dark",
   theme_grass: "Grass",
+  theme_meadow: "Grass Light",
+  theme_brutal: "Neubrutalism",
   tabClaims: "Claims",
   tabLeave: "Leave",
   tabPay: "Payslips",
@@ -414,6 +443,31 @@ const en: typeof ms = {
   dlLate: "{n} days late",
   dlMarkDone: "Mark done",
   dlOpenPayroll: "Open payroll",
+  attendance: "Attendance",
+  show: "Show",
+  crumbDetail: "Details",
+  attImport: "Import CSV file",
+  attCsvHelp: "Columns: username, date, in, out. Example: ali,2027-01-04,08:58,18:02",
+  attImportBtn: "Import",
+  attImported: "{n} records imported.",
+  attSkippedEdited: "{n} days already fixed by admin were left unchanged.",
+  attUnknown: "Username not found: {list}",
+  attBadLines: "Invalid lines: {list}",
+  attNoFile: "Choose a CSV file.",
+  attGrace: "Late grace period (minutes)",
+  attIn: "In",
+  attOut: "Out",
+  attPrefillNote: "Starting payroll takes days worked, absences and lateness from here (for staff who have records).",
+  attNoRecords: "No attendance records this month.",
+  att_rest: "Rest day",
+  att_holiday: "Public holiday",
+  att_leave: "On leave",
+  att_present: "Present",
+  att_late: "Late",
+  att_absent: "Absent",
+  att_missing: "Missing in/out time",
+  attEdited: "edited",
+  attLateMin: "{n} min late",
 };
 
 export type Dict = typeof ms;
@@ -424,7 +478,7 @@ export async function getLang(): Promise<Lang> {
   return (await cookies()).get("lang")?.value === "en" ? "en" : "ms";
 }
 
-export const THEMES = ["light", "dark", "grass"] as const;
+export const THEMES = ["light", "meadow", "brutal", "dark", "grass"] as const;
 export type Theme = (typeof THEMES)[number];
 
 export async function getTheme(): Promise<Theme> {

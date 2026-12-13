@@ -5,6 +5,8 @@ import { getSession } from "@/lib/auth";
 import { getLang, getT, getTheme, THEMES, type Theme } from "@/lib/i18n";
 import { logout, setLang, setTheme } from "@/lib/actions";
 import { Nav } from "./nav";
+import { Sidebar } from "./sidebar";
+import { Breadcrumbs } from "./breadcrumbs";
 import { Icon } from "./icons";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
   robots: { index: false }, // internal app
 };
 
-const BAR: Record<Theme, string> = { light: "#ffffff", dark: "#1c1917", grass: "#141414" }; // phone browser bar = header colour
+const BAR: Record<Theme, string> = { light: "#ffffff", dark: "#1c1917", grass: "#141414", meadow: "#ffffff", brutal: "#ffffff" }; // phone browser bar = header colour
 
 export async function generateViewport(): Promise<Viewport> {
   return { themeColor: BAR[await getTheme()], viewportFit: "cover" };
@@ -27,53 +29,90 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
   const isAdmin = session?.user.role === "admin";
 
+  const brand = (
+    <Link href="/" className="flex min-h-11 items-center gap-2 font-bold text-stone-900">
+      <span className="grid size-8 place-items-center rounded-lg bg-primary text-sm text-primary-foreground" aria-hidden="true">W</span>
+      <span className="leading-tight">{t.appName}</span>
+    </Link>
+  );
+  const controls = (
+    <>
+      <form action={setTheme}>
+        <input type="hidden" name="theme" value={nextTheme} />
+        <Button variant="ghost" size="icon" className="text-muted-foreground"
+          aria-label={`${t.switchTheme}: ${t[`theme_${nextTheme}`]}`} title={`${t.switchTheme}: ${t[`theme_${nextTheme}`]}`}>
+          <Icon name="palette" className="size-5" />
+        </Button>
+      </form>
+      <form action={setLang}>
+        <input type="hidden" name="lang" value={lang === "ms" ? "en" : "ms"} />
+        <Button variant="ghost" className="gap-1 px-2 text-muted-foreground" aria-label={lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu"}>
+          <Icon name="globe" className="size-4" />
+          <span className="text-xs font-semibold">{lang === "ms" ? "EN" : "BM"}</span>
+        </Button>
+      </form>
+      {session && (
+        <form action={logout} className="ml-auto">
+          <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t.logout} title={t.logout}>
+            <Icon name="logout" className="size-5" />
+          </Button>
+        </form>
+      )}
+    </>
+  );
+
   return (
-    <html lang={lang} data-theme={theme} className={`${geistSans.variable} h-full antialiased ${theme === "light" ? "" : "dark"}`}>
+    <html lang={lang} data-theme={theme} className={`${geistSans.variable} h-full antialiased ${theme === "light" || theme === "meadow" || theme === "brutal" ? "" : "dark"}`}>
       <body className="group/body min-h-full font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-card focus:px-3 focus:py-2">
           {t.skipToContent}
         </a>
-        <header className="sticky top-0 z-10 border-b border-stone-200 bg-card/95 backdrop-blur print:hidden">
-          <div className="mx-auto flex max-w-3xl items-center group-has-[[data-wide]]/body:max-w-6xl gap-2 px-4 py-2">
-            <Link href="/" className="mr-auto flex min-h-11 items-center gap-2 font-bold text-stone-900">
-              <span className="grid size-8 place-items-center rounded-lg bg-primary text-sm text-primary-foreground" aria-hidden="true">W</span>
-              <span className="leading-tight">{t.appName}</span>
-            </Link>
-            {session && (
-              <div className="hidden md:block">
-                <Nav isAdmin={isAdmin} labels={{ claims: t.tabClaims, leave: t.tabLeave, pay: t.tabPay, manage: t.tabManage }} />
-              </div>
-            )}
-            <form action={setTheme}>
-              <input type="hidden" name="theme" value={nextTheme} />
-              <Button variant="ghost" size="icon" className="text-muted-foreground"
-                aria-label={`${t.switchTheme}: ${t[`theme_${nextTheme}`]}`} title={`${t.switchTheme}: ${t[`theme_${nextTheme}`]}`}>
-                <Icon name="palette" className="size-5" />
-              </Button>
-            </form>
-            <form action={setLang}>
-              <input type="hidden" name="lang" value={lang === "ms" ? "en" : "ms"} />
-              <Button variant="ghost" className="gap-1 px-2 text-muted-foreground" aria-label={lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu"}>
-                <Icon name="globe" className="size-4" />
-                <span className="text-xs font-semibold">{lang === "ms" ? "EN" : "BM"}</span>
-              </Button>
-            </form>
-            {session && (
-              <form action={logout}>
-                <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t.logout} title={t.logout}>
-                  <Icon name="logout" className="size-5" />
-                </Button>
-              </form>
-            )}
-          </div>
-        </header>
         {session && (
-          <div className="md:hidden">
-            <Nav isAdmin={isAdmin} labels={{ claims: t.tabClaims, leave: t.tabLeave, pay: t.tabPay, manage: t.tabManage }} />
-          </div>
+          <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-stone-200 bg-card md:flex print:hidden">
+            <div className="border-b border-stone-200 px-4 py-2">{brand}</div>
+            <Sidebar adminLabel={t.tabManage} main={[
+              { href: "/", label: t.tabClaims, icon: "receipt" },
+              { href: "/leave", label: t.tabLeave, icon: "calendar" },
+              { href: "/payslips", label: t.tabPay, icon: "wallet" },
+            ]} admin={isAdmin ? [
+              { href: "/manage", label: t.tabManage, icon: "grid" },
+              { href: "/admin", label: t.allClaims, icon: "receipt" },
+              { href: "/admin/leave", label: t.allLeave, icon: "calendar" },
+              { href: "/admin/attendance", label: t.attendance, icon: "clock" },
+              { href: "/admin/payroll", label: t.payroll, icon: "wallet" },
+              { href: "/admin/staff", label: t.staff, icon: "users" },
+              { href: "/admin/holidays", label: t.holidays, icon: "sun" },
+              { href: "/admin/categories", label: t.categories, icon: "tag" },
+            ] : []}>
+              {controls}
+            </Sidebar>
+          </aside>
         )}
-        {/* Bottom padding keeps content clear of the phone tab bar. */}
-        <main id="main" className={`mx-auto max-w-3xl px-4 py-5 group-has-[[data-wide]]/body:max-w-6xl ${session ? "pb-28 md:pb-8" : ""}`}>{children}</main>
+        <div className={session ? "md:pl-60" : ""}>
+          {/* With a session the header is phone-only; the sidebar carries brand and controls from md up. */}
+          <header className={`sticky top-0 z-10 border-b border-stone-200 bg-card/95 backdrop-blur print:hidden ${session ? "md:hidden" : ""}`}>
+            <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2">
+              <div className="mr-auto">{brand}</div>
+              {controls}
+            </div>
+          </header>
+          {session && (
+            <div className="md:hidden">
+              <Nav isAdmin={isAdmin} labels={{ claims: t.tabClaims, leave: t.tabLeave, pay: t.tabPay, manage: t.tabManage }} />
+            </div>
+          )}
+          {/* Bottom padding keeps content clear of the phone tab bar. */}
+          {/* Wide (admin) pages fill the space beside the sidebar; reading pages stay narrow and centred. */}
+          <main id="main" className={`mx-auto max-w-3xl px-4 py-5 md:px-8 md:py-8 group-has-[[data-wide]]/body:max-w-none ${session ? "pb-28 md:pb-8" : ""}`}>
+            {session && <Breadcrumbs labels={{
+              "/claims": t.tabClaims, "/claims/new": t.newClaim, "/leave": t.tabLeave, "/leave/new": t.applyLeave,
+              "/payslips": t.tabPay, "/manage": t.tabManage, "/admin": t.allClaims, "/admin/leave": t.allLeave,
+              "/admin/payroll": t.payroll, "/admin/staff": t.staff, "/admin/holidays": t.holidays,
+              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "*": t.crumbDetail,
+            }} />}
+            {children}
+          </main>
+        </div>
       </body>
     </html>
   );

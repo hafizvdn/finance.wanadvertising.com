@@ -1,0 +1,69 @@
+import { notFound } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { requireAdmin } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+import { getLang, getT } from "@/lib/i18n";
+import { user } from "@/lib/schema";
+import { monthAttendance } from "@/lib/attendance-data";
+import { saveDay } from "@/lib/attendance-actions";
+import { fmtMin } from "@/lib/attendance";
+import { halfDaysToText } from "@/lib/leave";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { BackLink } from "../../../ui";
+import { DayBadge } from "../status";
+
+/** One staff's month, day by day. Admin fixes missing clock-ins here; edited days survive a re-import. */
+export default async function StaffAttendancePage({ params, searchParams }: PageProps<"/admin/attendance/[id]">) {
+  await requireAdmin();
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const month = typeof sp.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.month) ? sp.month : null;
+  if (!month) notFound();
+  const [t, lang, [s], att] = await Promise.all([
+    getT(), getLang(),
+    getDb().select({ id: user.id, name: user.name }).from(user).where(eq(user.id, id)),
+    monthAttendance(month, id),
+  ]);
+  if (!s) notFound();
+  const a = att.get(id);
+  const dayName = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(lang === "ms" ? "ms-MY" : "en-MY", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+  return (
+    <div className="space-y-4">
+      <BackLink href={`/admin/attendance?month=${month}`} label={t.back} />
+      <div>
+        <h1 className="text-xl font-bold">{s.name}</h1>
+        <p className="text-sm text-stone-500">{t.attendance} · {month}</p>
+      </div>
+      {a && (
+        <dl className="grid grid-cols-3 gap-3 text-center">
+          {[[t.workedDays, halfDaysToText(a.workedHalfDays)], [t.absentDays, halfDaysToText(a.absentHalfDays)], [t.lateMinutes, String(a.lateMinutes)]].map(([k, v]) => (
+            <Card key={k} className="gap-1 px-2 py-3"><dt className="text-xs text-stone-500">{k}</dt><dd className="text-lg font-bold">{v}</dd></Card>
+          ))}
+        </dl>
+      )}
+      <Card className="gap-0 divide-y divide-border py-0 text-base">
+        {(a?.days ?? []).map((d) => (
+          <div key={d.date} className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 ${d.expected || d.record ? "" : "bg-stone-50"}`}>
+            <span className="w-28 font-medium">{dayName(d.date)}</span>
+            <span className="flex flex-1 flex-wrap items-center gap-2">
+              <DayBadge status={d.status} t={t} />
+              {d.late > 0 && <span className="text-sm text-amber-700">{t.attLateMin.replace("{n}", String(d.late))}</span>}
+              {a?.edited.has(d.date) && <span className="text-xs text-stone-500">({t.attEdited})</span>}
+            </span>
+            {(d.expected > 0 || d.record) && (
+              <form action={saveDay} className="flex w-full items-center gap-2 sm:w-auto">
+                <input type="hidden" name="userId" value={id} />
+                <input type="hidden" name="date" value={d.date} />
+                <Input name="in" type="time" aria-label={`${t.attIn} ${d.date}`} defaultValue={fmtMin(d.record?.inMin ?? null)} className="min-w-0 flex-1 px-2 text-sm sm:w-32" />
+                <Input name="out" type="time" aria-label={`${t.attOut} ${d.date}`} defaultValue={fmtMin(d.record?.outMin ?? null)} className="min-w-0 flex-1 px-2 text-sm sm:w-32" />
+                <Button variant="outline">{t.save}</Button>
+              </form>
+            )}
+          </div>
+        ))}
+      </Card>
+    </div>
+  );
+}

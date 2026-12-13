@@ -6,7 +6,7 @@ import { Icon, type IconName } from "./icons";
 
 type Tab = { href: string; label: string; icon: IconName; match: (p: string) => boolean };
 
-/** Bottom tab bar on phones, inline in the header from md up. Admin pages live under "Urus". */
+/** Bottom tab bar on phones (md+ uses the sidebar in sidebar.tsx). Admin pages live under "Urus". */
 export function Nav({ labels, isAdmin }: { labels: { claims: string; leave: string; pay: string; manage: string }; isAdmin: boolean }) {
   const path = usePathname();
   const tabs: Tab[] = [

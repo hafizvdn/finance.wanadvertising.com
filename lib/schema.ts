@@ -188,3 +188,14 @@ export const setting = pgTable("setting", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
+
+// --- Attendance (stage 3) ---
+
+/** One staff's clock-in/out for one day, imported from the fingerprint machine or fixed by admin. Times in minutes after midnight. */
+export const attendance = pgTable("attendance", {
+  userId: text("user_id").notNull().references(() => user.id),
+  date: date("date").notNull(),
+  inMin: integer("in_min"),
+  outMin: integer("out_min"),
+  edited: boolean("edited").notNull().default(false), // admin changed it by hand; a re-import won't overwrite it
+}, (t) => [uniqueIndex("attendance_user_date").on(t.userId, t.date)]);

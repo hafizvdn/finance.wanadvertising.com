@@ -23,6 +23,7 @@ export default async function ManagePage() {
   const items: { href: string; label: string; icon: IconName; note?: string; alert?: boolean }[] = [
     { href: "/admin", label: t.allClaims, icon: "receipt", note: claims.n ? `${claims.n} ${t.pending.toLowerCase()}` : undefined, alert: claims.n > 0 },
     { href: "/admin/leave", label: t.allLeave, icon: "calendar", note: leaves.n ? `${leaves.n} ${t.pending.toLowerCase()}` : undefined, alert: leaves.n > 0 },
+    { href: "/admin/attendance", label: t.attendance, icon: "clock" },
     { href: "/admin/payroll", label: t.payroll, icon: "wallet", note: `${month}: ${run ? (run.status === "final" ? t.final : t.draft) : t.notStarted}`, alert: run?.status !== "final" },
     { href: "/admin/staff", label: t.staff, icon: "users" },
     { href: "/admin/holidays", label: t.holidays, icon: "sun" },

@@ -13,7 +13,7 @@ const CALENDAR_DAYS: LeaveType[] = ["maternity", "paternity"];
  * Half-days a weekday is worth. Company week: Sun-Thu full, Sat half, Fri off.
  * Indexed by JS getUTCDay(): 0 = Sunday ... 6 = Saturday.
  */
-const WEEK_HALF_DAYS = [2, 2, 2, 2, 2, 0, 1];
+export const WEEK_HALF_DAYS = [2, 2, 2, 2, 2, 0, 1];
 
 const parse = (d: string) => {
   const [y, m, day] = d.split("-").map(Number);

@@ -133,6 +133,75 @@
     --color-emerald-800: oklch(0.93 0.23 125);
     --color-emerald-900: oklch(0.96 0.15 125);
   }
+
+  /* Meadow (grass.io look): light, pale lime-cream page, black text, #abf600 lime pills.
+     Lime is too light for text, so brand text (emerald-700/800) maps to a dark olive. */
+  [data-theme="meadow"] {
+    --background: oklch(0.975 0.018 118);
+    --foreground: oklch(0.15 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.15 0 0);
+    --popover-foreground: oklch(0.15 0 0);
+    --primary: oklch(0.89 0.22 128); /* #abf600 */
+    --primary-foreground: oklch(0.15 0 0);
+    --secondary: oklch(0.95 0.025 118);
+    --muted: oklch(0.95 0.025 118);
+    --accent: oklch(0.95 0.025 118);
+    --border: oklch(0.9 0.02 118);
+    --input: oklch(0.85 0.02 118);
+    --ring: oklch(0.6 0.17 128);
+    --radius: 1rem;
+    --color-stone-50: oklch(0.975 0.018 118);
+    --color-stone-100: oklch(0.95 0.025 118);
+    --color-stone-900: oklch(0.15 0 0);
+    --color-emerald-50: oklch(0.89 0.22 128 / 22%);
+    --color-emerald-100: oklch(0.89 0.22 128 / 35%);
+    --color-emerald-300: oklch(0.7 0.19 128);
+    --color-emerald-700: oklch(0.45 0.12 128);
+    --color-emerald-800: oklch(0.38 0.1 128);
+    --color-emerald-900: oklch(0.3 0.08 128);
+  }
+
+  /* Neubrutalism: flat bright colours, thick black outlines, hard offset shadows, no blur.
+     Unlayered on purpose so it beats the components' Tailwind ring/border utilities. */
+  [data-theme="brutal"] {
+    --background: oklch(0.95 0.08 95); /* butter yellow */
+    --foreground: oklch(0 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0 0 0);
+    --popover-foreground: oklch(0 0 0);
+    --primary: oklch(0.72 0.18 20); /* coral */
+    --primary-foreground: oklch(0 0 0);
+    --secondary: oklch(0.88 0.1 230); /* sky */
+    --secondary-foreground: oklch(0 0 0);
+    --muted: oklch(0.93 0.06 95);
+    --muted-foreground: oklch(0.35 0 0);
+    --accent: oklch(0.88 0.1 230);
+    --border: oklch(0 0 0);
+    --input: oklch(0 0 0);
+    --ring: oklch(0 0 0);
+    --radius: 0.375rem;
+    --color-stone-50: oklch(0.95 0.08 95);
+    --color-stone-200: oklch(0 0 0);
+    --color-stone-500: oklch(0.35 0 0);
+    --color-stone-600: oklch(0.25 0 0);
+    --color-emerald-50: oklch(0.88 0.1 230);
+    --color-emerald-700: oklch(0 0 0);
+    --color-emerald-800: oklch(0 0 0);
+    --brutal-shadow: 4px 4px 0 0 #000;
+  }
+  [data-theme="brutal"] :is([data-slot="card"], [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"])) {
+    border: 2px solid #000;
+    box-shadow: var(--brutal-shadow);
+  }
+  [data-theme="brutal"] [data-slot="card"] { --tw-ring-shadow: 0 0 #0000; }
+  [data-theme="brutal"] [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]) { font-weight: 700; }
+  [data-theme="brutal"] [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]):hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 #000; }
+  [data-theme="brutal"] [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]):active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 0 #000; }
+  [data-theme="brutal"] :is([data-slot="input"], [data-slot="native-select"], [data-slot="textarea"], [data-slot="badge"]) { border: 2px solid #000; }
+  [data-theme="brutal"] :is(header, aside) { border-width: 0 0 3px; backdrop-filter: none; }
+  [data-theme="brutal"] aside { border-width: 0 3px 0 0; }
+  [data-theme="brutal"] nav a[aria-current="page"] { outline: 2px solid #000; font-weight: 700; }
 }
 
 @layer base {

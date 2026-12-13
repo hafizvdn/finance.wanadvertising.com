@@ -44,7 +44,7 @@ Free-tier limits to watch:
 2. **MC / leave** ✅ built 2026-12-13: apply, attach MC photo, admin approves, leave balances, public holidays.
 3. **Payroll** 🟡 core built 2026-12-13: salary, EPF/SOCSO/EIS/SKBBK, unpaid leave/absence/lateness,
    advances, claims with salary, payslip (print → PDF), payment list, statutory summary.
-   PCB auto-calculation ✅ 2026-12-13. Deadline reminders ✅ 2026-12-13. Still to do: attendance import.
+   PCB auto-calculation ✅ 2026-12-13. Deadline reminders ✅ 2026-12-13. Attendance (generic CSV import) ✅ 2026-12-13.
    - **UI/UX pass** ✅ 2026-12-13: phone bottom tab bar, admin "Urus" hub (`/manage`), 44px touch targets, focus rings.
 4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
 
@@ -167,6 +167,13 @@ or not, number of children, income tax number. Also: EPF no, SOCSO no, bank + ac
 ### Attendance
 - Fingerprint machine exists (brand: TBD). It exports → app **imports the file monthly**.
 - Admin fixes "forgot to clock in" cases on screen (staff tell Mom when absent).
+- Built 2026-12-13 (`lib/attendance.ts`, tests next to it; `/admin/attendance`): **generic CSV** for now
+  (`username,date,in,out`, date as YYYY-MM-DD or DD/MM/YYYY) until the machine's own export is known; then add a converter.
+- Hours: Sun-Thu 9:00-18:00, Sat 8:30-14:00, Fri rest (`START_MIN`). Lateness = minutes after start beyond the
+  grace setting (`late_grace_min`, default 10), not counted on days with leave. No record on a working day
+  that isn't covered by approved leave = absent. Days fixed by admin are marked edited and a re-import keeps them.
+- *Mula Gaji* takes days worked (+ paid leave, for daily-rated), absence and late minutes from attendance for
+  staff who have records that month; others stay 0 for the admin to type, as before.
 
 ### Outputs each month
 - **Payslip PDF** (professional): company logo, name, SSM no, address, employer EPF/SOCSO no;
