@@ -1,4 +1,8 @@
-import { boolean, date, index, integer, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, check, date, index, integer, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+
+// Every table has Row Level Security on with no policies. The app connects as the table owner, which RLS doesn't apply to,
+// so nothing changes for it; Supabase's public Data API (anon/authenticated roles) is denied every row. Add .enableRLS() to new tables.
 
 // --- Better Auth tables (core + username + admin plugins) ---
 
@@ -31,7 +35,10 @@ export const user = pgTable("user", {
   skbbk: boolean("skbbk").notNull().default(true), // Lindung 24 Jam; false only if the staff opted out
   pcbCategory: integer("pcb_category").$type<1 | 2 | 3>().notNull().default(1), // see lib/pcb.ts
   children: integer("children").notNull().default(0), // qualifying children for PCB relief
-});
+}, (t) => [
+  check("user_role", sql`${t.role} in ('user', 'admin')`),
+  check("user_rate", sql`${t.rateSen} >= 0`),
+]).enableRLS();
 
 export const session = pgTable("session", {
   id: text("id").primaryKey(),
@@ -43,7 +50,7 @@ export const session = pgTable("session", {
   userAgent: text("user_agent"),
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   impersonatedBy: text("impersonated_by"),
-});
+}).enableRLS();
 
 export const account = pgTable("account", {
   id: text("id").primaryKey(),
@@ -59,7 +66,7 @@ export const account = pgTable("account", {
   password: text("password"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const verification = pgTable("verification", {
   id: text("id").primaryKey(),
@@ -68,7 +75,7 @@ export const verification = pgTable("verification", {
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
+}).enableRLS();
 
 // --- App tables ---
 
@@ -77,7 +84,7 @@ export const claimCategory = pgTable("claim_category", {
   name: text("name").notNull().unique(),
   receiptRequired: boolean("receipt_required").notNull().default(true),
   active: boolean("active").notNull().default(true),
-});
+}).enableRLS();
 
 export type ClaimStatus = "pending" | "approved" | "rejected" | "paid";
 
@@ -96,7 +103,10 @@ export const claim = pgTable("claim", {
   paidAt: timestamp("paid_at"),
   payMonth: text("pay_month"), // "2027-01" when reimbursed with that month's salary
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (t) => [
+  check("claim_amount", sql`${t.amountSen} > 0`),
+  check("claim_status", sql`${t.status} in ('pending', 'approved', 'rejected', 'paid')`),
+]).enableRLS();
 
 // --- Leave (stage 2) ---
 
@@ -117,7 +127,12 @@ export const leave = pgTable("leave", {
   reviewNote: text("review_note"),
   reviewedAt: timestamp("reviewed_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (t) => [
+  check("leave_dates", sql`${t.endDate} >= ${t.startDate}`),
+  check("leave_half_days", sql`${t.halfDays} > 0`),
+  check("leave_half", sql`${t.half} in ('am', 'pm')`),
+  check("leave_status", sql`${t.status} in ('pending', 'approved', 'rejected')`),
+]).enableRLS();
 
 /** Admin +/- days on top of the Employment Act default, e.g. "+3 baki 2026" or extra company leave. */
 export const leaveAdjustment = pgTable("leave_adjustment", {
@@ -128,12 +143,12 @@ export const leaveAdjustment = pgTable("leave_adjustment", {
   halfDays: integer("half_days").notNull(),
   note: text("note").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const publicHoliday = pgTable("public_holiday", {
   date: date("date").primaryKey(),
   name: text("name").notNull(),
-});
+}).enableRLS();
 
 // --- Payroll (stage 3) ---
 
@@ -146,14 +161,16 @@ export const advance = pgTable("advance", {
   givenOn: date("given_on").notNull(),
   note: text("note"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (t) => [
+  check("advance_amounts", sql`${t.amountSen} > 0 and ${t.monthlySen} > 0`),
+]).enableRLS();
 
 export const payrun = pgTable("payrun", {
   month: text("month").primaryKey(), // "2027-01"
   status: text("status").$type<"draft" | "final">().notNull().default("draft"),
   finalisedAt: timestamp("finalised_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+}, (t) => [check("payrun_status", sql`${t.status} in ('draft', 'final')`)]).enableRLS();
 
 /** One staff's pay for one month. All figures stored, so a final payslip never changes when rates or profiles do. */
 export const payslip = pgTable("payslip", {
@@ -181,13 +198,13 @@ export const payslip = pgTable("payslip", {
   eisEe: integer("eis_ee").notNull(), eisEr: integer("eis_er").notNull(),
   skbbkEe: integer("skbbk_ee").notNull(),
   netSen: integer("net_sen").notNull(),
-}, (t) => [uniqueIndex("payslip_month_user").on(t.month, t.userId)]);
+}, (t) => [uniqueIndex("payslip_month_user").on(t.month, t.userId)]).enableRLS();
 
 /** Small key/value settings editable by admin (e.g. carry_over_max_days). */
 export const setting = pgTable("setting", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
-});
+}).enableRLS();
 
 // --- Attendance (stage 3) ---
 
@@ -198,7 +215,7 @@ export const attendance = pgTable("attendance", {
   inMin: integer("in_min"),
   outMin: integer("out_min"),
   edited: boolean("edited").notNull().default(false), // admin changed it by hand; a re-import won't overwrite it
-}, (t) => [uniqueIndex("attendance_user_date").on(t.userId, t.date)]);
+}, (t) => [uniqueIndex("attendance_user_date").on(t.userId, t.date)]).enableRLS();
 
 // --- Year end (stage 4) ---
 
@@ -214,11 +231,11 @@ export const yearTotal = pgTable("year_total", {
   socsoSen: integer("socso_sen").notNull().default(0), // SOCSO + SKBBK, as on the payslip's YTD
   eisSen: integer("eis_sen").notNull().default(0),
   pcbSen: integer("pcb_sen").notNull().default(0),
-}, (t) => [uniqueIndex("year_total_user_year").on(t.userId, t.year)]);
+}, (t) => [uniqueIndex("year_total_user_year").on(t.userId, t.year)]).enableRLS();
 
 // Failed sign-ins, for the login limit in lib/login-limit.ts. key = "ip|username" or "ip". Rows older than a day are deleted.
 export const loginFailure = pgTable("login_failure", {
   id: serial("id").primaryKey(),
   key: text("key").notNull(),
   at: timestamp("at").notNull().defaultNow(),
-}, (t) => [index("login_failure_key_at").on(t.key, t.at)]);
+}, (t) => [index("login_failure_key_at").on(t.key, t.at)]).enableRLS();

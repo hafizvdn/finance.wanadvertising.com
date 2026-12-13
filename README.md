@@ -1,6 +1,7 @@
 # finance.wanadvertising.com
 
 Internal claims / MC / payroll app for Wan Advertising. Plan and decisions: [docs/PLAN.md](docs/PLAN.md).
+Deploy: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Database and ERD: [docs/DATABASE.md](docs/DATABASE.md).
 
 Stack: Next.js 16 + TypeScript, Postgres (Drizzle), Better Auth, Tailwind, Cloudflare Workers (OpenNext) + R2.
 
@@ -19,23 +20,10 @@ Receipts go to a local emulated R2 bucket (`.wrangler/state`), no Cloudflare acc
 
 Tests: `npm test`. After changing `lib/schema.ts`: `npm run db:generate`, then `npm run db:migrate`.
 
-## Production (one-time)
+## Production
 
-1. **Supabase** (free): create a project in region Singapore. Copy the **transaction pooler** connection string (port 6543).
-2. Run migrations + first admin against it:
-   set `DATABASE_URL` in `.env.local` to the Supabase string, then `npm run db:migrate` and `npm run setup -- ...`.
-3. **Cloudflare** (free): `npx wrangler login`, then `npx wrangler r2 bucket create wan-finance-receipts`.
-4. Secrets on the Worker:
-   ```powershell
-   npx wrangler secret put DATABASE_URL
-   npx wrangler secret put BETTER_AUTH_SECRET   # long random value: openssl rand -base64 32
-   npx wrangler secret put BETTER_AUTH_URL      # exactly https://finance.wanadvertising.com (used for origin checks)
-   npx wrangler secret put ADMIN_WHATSAPP       # 60xxxxxxxxx
-   ```
-5. `npm run deploy`
-6. Cloudflare dashboard → Worker `wan-finance` → Settings → Domains → add `finance.wanadvertising.com`.
-7. Sign in as the first admin and **change its password** (Staff → Reset password): the setup argument stays in your shell history.
-8. Optional: Cloudflare dashboard → Security → WAF → rate limiting rule on `/login` (the app already limits failed sign-ins itself).
+Step-by-step first deploy, updates, rollback and restore: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
+Tables, ERD and database rules: **[docs/DATABASE.md](docs/DATABASE.md)**.
 
 ## Security notes
 

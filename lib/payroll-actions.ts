@@ -106,9 +106,6 @@ export async function startPayrun(fd: FormData) {
   // Cut-off: approved by the end of the wage month, Malaysia time.
   const cutoff = new Date(new Date(`${end}T00:00:00+08:00`).getTime() + 86_400_000);
 
-  const [inserted] = await db.insert(payrun).values({ month }).onConflictDoNothing().returning();
-  if (!inserted) redirect(`/admin/payroll/${month}`); // already exists
-
   const [staff, holidays, balances, unpaid, claims, ytd, att] = await Promise.all([
     db.select().from(user).where(eq(user.banned, false)),
     getHolidaySet(),
@@ -137,10 +134,16 @@ export async function startPayrun(fd: FormData) {
     });
     return { month, userId: s.id, ...payWithPcb(input, s, month, ytd.get(s.id), null) };
   });
-  if (rows.length) await db.insert(payslip).values(rows);
   // Reserve the claims for this month so they aren't counted twice; cleared on restart, paid on finalise.
   const ids = claims.filter((c) => rows.some((r) => r.userId === c.userId)).map((c) => c.id);
-  if (ids.length) await db.update(claim).set({ payMonth: month }).where(inArray(claim.id, ids));
+  // One transaction: a failure part-way never leaves a run without payslips or payslips without reserved claims.
+  // The payrun insert doubles as the lock: a second click or a second admin finds the month taken and writes nothing.
+  await db.transaction(async (tx) => {
+    const [inserted] = await tx.insert(payrun).values({ month }).onConflictDoNothing().returning();
+    if (!inserted) return; // already exists
+    if (rows.length) await tx.insert(payslip).values(rows);
+    if (ids.length) await tx.update(claim).set({ payMonth: month }).where(inArray(claim.id, ids));
+  });
   redirect(`/admin/payroll/${month}`);
 }
 
@@ -177,9 +180,10 @@ export async function restartPayrun(fd: FormData) {
   await requireAdmin();
   const month = str(fd, "month");
   if (!(await draftMonth(month))) return;
-  const db = getDb();
-  await db.update(claim).set({ payMonth: null }).where(and(eq(claim.payMonth, month), eq(claim.status, "approved")));
-  await db.delete(payrun).where(eq(payrun.month, month)); // payslips cascade
+  await getDb().transaction(async (tx) => {
+    await tx.update(claim).set({ payMonth: null }).where(and(eq(claim.payMonth, month), eq(claim.status, "approved")));
+    await tx.delete(payrun).where(and(eq(payrun.month, month), eq(payrun.status, "draft"))); // payslips cascade
+  });
   redirect("/admin/payroll");
 }
 
@@ -187,9 +191,13 @@ export async function finalisePayrun(fd: FormData) {
   await requireAdmin();
   const month = str(fd, "month");
   if (!(await draftMonth(month))) return;
-  const db = getDb();
-  await db.update(payrun).set({ status: "final", finalisedAt: new Date() }).where(eq(payrun.month, month));
-  await db.update(claim).set({ status: "paid", paidAt: new Date() }).where(and(eq(claim.payMonth, month), eq(claim.status, "approved")));
+  // Both or neither: a final run whose claims are still "approved" could not be fixed, since final runs are locked.
+  await getDb().transaction(async (tx) => {
+    const [run] = await tx.update(payrun).set({ status: "final", finalisedAt: new Date() })
+      .where(and(eq(payrun.month, month), eq(payrun.status, "draft"))).returning();
+    if (!run) return; // finalised meanwhile
+    await tx.update(claim).set({ status: "paid", paidAt: new Date() }).where(and(eq(claim.payMonth, month), eq(claim.status, "approved")));
+  });
   revalidatePath(`/admin/payroll/${month}`);
 }
 

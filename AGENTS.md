@@ -22,7 +22,7 @@ Internal finance app for **Wan Advertising** (Malaysia, ~20 staff): receipt clai
 Staff use it on phones; one admin uses phone + desktop. UI is **Bahasa Melayu by default** with an EN toggle.
 
 - **Why things are the way they are:** [docs/PLAN.md](docs/PLAN.md) (decisions, statutory rules, open items, risks). Read the section for the area you touch.
-- **How to run / deploy:** [README.md](README.md).
+- **How to run:** [README.md](README.md). **Deploy:** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). **Tables, ERD, DB rules:** [docs/DATABASE.md](docs/DATABASE.md).
 - **Status (2026-12-13):** stages 1 claims ✅, 2 MC/leave ✅, 3 payroll core ✅ (PCB auto-calc, deadline reminders, attendance CSV import; machine-specific import waits for a sample file), UI/UX pass ✅. Stage 4: Borang EA, Borang E summary + CP8D CSV ✅, PERKESO upload file ✅; KWSP and e-PCB Plus files need official specs. Deploy waits until all stages are done. Target: January 2027 payroll.
 
 ## Stack
@@ -58,6 +58,7 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 ## Rules that are easy to break
 
 - **Money is integer sen, leave is integer half-days.** Never store floats.
+- **New tables get `.enableRLS()`** in `lib/schema.ts` (Supabase's public API must see no rows), and status columns get a `check()`. Multi-step writes that must all happen go in `db.transaction` (see docs/DATABASE.md).
 - **No public auth route.** Better Auth is called only server-side (`getAuth().api.*` in server actions). Don't add `app/api/auth/[...all]`: it would let staff edit their own name, username and image.
 - Uploads go through `validFile` (async; checks the real first bytes, `lib/file-type.ts`). Avatar keys are served only under `avatars/<id>/`.
 - `proxy.ts` sets the CSP only; it does not check auth.
