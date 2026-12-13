@@ -3,7 +3,9 @@ import { requireUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { user } from "@/lib/schema";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { AvatarForm } from "../avatar-form";
 
 export default async function ProfilePage() {
@@ -22,6 +24,7 @@ export default async function ProfilePage() {
         </div>
         <AvatarForm user={u} t={t} />
       </Card>
+      <Button asChild variant="outline" className="w-full sm:w-auto"><Link href="/guide">{t.guide}</Link></Button>
     </div>
   );
 }

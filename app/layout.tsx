@@ -80,6 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               { href: "/", label: t.tabClaims, icon: "receipt" },
               { href: "/leave", label: t.tabLeave, icon: "calendar" },
               { href: "/payslips", label: t.tabPay, icon: "wallet" },
+              { href: "/guide", label: t.guide, icon: "book" },
             ]} admin={isAdmin ? [
               { href: "/manage", label: t.tabManage, icon: "grid" },
               { href: "/admin", label: t.allClaims, icon: "receipt" },
@@ -115,7 +116,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               "/claims": t.tabClaims, "/claims/new": t.newClaim, "/leave": t.tabLeave, "/leave/new": t.applyLeave,
               "/payslips": t.tabPay, "/manage": t.tabManage, "/admin": t.allClaims, "/admin/leave": t.allLeave,
               "/admin/payroll": t.payroll, "/admin/staff": t.staff, "/admin/holidays": t.holidays,
-              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "/profile": t.myProfile, "/admin/ea": t.yearEnd, "/payslips/ea": t.borangEa, "*": t.crumbDetail,
+              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "/profile": t.myProfile, "/guide": t.guide, "/admin/ea": t.yearEnd, "/payslips/ea": t.borangEa, "*": t.crumbDetail,
             }} />}
             {children}
           </main>

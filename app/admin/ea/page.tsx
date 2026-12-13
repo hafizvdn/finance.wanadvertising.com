@@ -77,17 +77,18 @@ export default async function YearEndPage({ searchParams }: PageProps<"/admin/ea
                 </div>
                 <details className="rounded-lg border border-stone-200 px-3 py-2" open={!!x?.manual}>
                   <summary className="min-h-11 content-center text-sm font-medium">{t.manualTotals}</summary>
-                  <form action={saveYearTotal} className="grid gap-3 pt-2 sm:grid-cols-3 lg:grid-cols-6">
+                  <form action={saveYearTotal} className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 pt-2">
                     <input type="hidden" name="userId" value={s.id} />
                     <input type="hidden" name="year" value={year} />
                     {fields.map(([k, label, key]) => (
-                      <div key={k}>
-                        <Label className="mb-2 text-xs" htmlFor={`${k}-${s.id}`}>{label} (RM)</Label>
+                      <div key={k} className="flex flex-col justify-end">
+                        {/* Columns follow the card width, not the screen; labels that wrap are bottom-aligned so inputs line up. */}
+                        <Label className="mb-2 min-h-8 items-end text-xs" htmlFor={`${k}-${s.id}`}>{label} (RM)</Label>
                         <Input id={`${k}-${s.id}`} name={k} inputMode="decimal" defaultValue={rm(manual[key])} className="tabular-nums" />
                       </div>
                     ))}
                     <Button variant="outline" className="self-end">{t.save}</Button>
-                    <p className="text-xs text-stone-500 sm:col-span-3 lg:col-span-6">{t.manualHint}{x?.manual ? ` ${t.fromPayslips}: ${formatRM(x.fromSlips.grossSen)}.` : ""}</p>
+                    <p className="col-span-full text-xs text-stone-500">{t.manualHint}{x?.manual ? ` ${t.fromPayslips}: ${formatRM(x.fromSlips.grossSen)}.` : ""}</p>
                   </form>
                 </details>
               </div>

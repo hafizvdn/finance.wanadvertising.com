@@ -7,6 +7,8 @@ import { getT } from "@/lib/i18n";
 import { payrun, payslip, user } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import { finalisePayrun, restartPayrun, updatePayslip } from "@/lib/payroll-actions";
+import { getCompany } from "@/lib/payroll-data";
+import { perkesoRows } from "@/lib/perkeso-data";
 import { BackLink } from "../../../ui";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -21,13 +23,16 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
   await requireAdmin();
   const { month } = await params;
   const db = getDb();
-  const [t, [run], slips, staff] = await Promise.all([
+  const [t, [run], slips, staff, company, perkeso] = await Promise.all([
     getT(),
     db.select().from(payrun).where(eq(payrun.month, month)),
     db.select({ p: payslip, name: user.name, birthDate: user.birthDate, bankName: user.bankName, bankAccount: user.bankAccount }).from(payslip)
       .innerJoin(user, eq(payslip.userId, user.id)).where(eq(payslip.month, month)).orderBy(asc(user.name)),
     db.select({ id: user.id, name: user.name, payType: user.payType, rateSen: user.rateSen }).from(user).where(and(eq(user.banned, false))),
+    getCompany(),
+    perkesoRows(month),
   ]);
+  const perkesoBlocked = !company.company_socso.trim() || perkeso.problems.length > 0;
   if (!run) notFound();
   const draft = run.status === "draft";
   const missing = staff.filter((s) => !slips.some((x) => x.p.userId === s.id) && !(s.payType && s.rateSen));
@@ -111,6 +116,18 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
             <li className="flex justify-between py-2 font-semibold"><span>{t.net}</span><span>{formatRM(sum("netSen"))}</span></li>
           </ul>
           <p className="text-xs text-stone-500">{t.dueBy15}</p>
+          <div className="space-y-2 border-t border-stone-200 pt-3">
+            <h3 className="font-medium">{t.portalFiles}</h3>
+            {draft ? <p className="text-xs text-stone-500">{t.portalFinalOnly}</p> : perkesoBlocked ? (
+              <p className="text-xs text-amber-700">
+                {!company.company_socso.trim() && <>{t.perkesoNeedsEmployer} </>}
+                {perkeso.problems.length > 0 && <>{t.perkesoNeedsIc} {perkeso.problems.join(", ")}</>}
+              </p>
+            ) : (
+              <Button asChild variant="outline" className="w-full"><a href={`/admin/payroll/${month}/perkeso`} download>{t.downloadPerkeso}</a></Button>
+            )}
+            <p className="text-xs text-stone-500">{t.perkesoHint}</p>
+          </div>
         </Card>
 
         <Card className="px-4 text-sm">

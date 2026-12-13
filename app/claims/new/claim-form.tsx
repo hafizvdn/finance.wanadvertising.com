@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { createClaim } from "@/lib/actions";
 import type { Dict } from "@/lib/i18n";
 import { shrinkPhotoInput } from "../../shrink-photo";
@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
+import { Icon } from "../../icons";
 
 type Cat = { id: number; name: string; receiptRequired: boolean };
 
@@ -15,11 +16,27 @@ export function ClaimForm({ t, today, categories }: { t: Dict; today: string; ca
   const [state, action, pending] = useActionState(createClaim, undefined);
   const [catId, setCatId] = useState(categories[0]?.id);
   const [busy, setBusy] = useState(false);
+  const receiptRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const receiptRequired = categories.find((c) => c.id === catId)?.receiptRequired ?? true;
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     setBusy(true);
     await shrinkPhotoInput(e.currentTarget);
+    setBusy(false);
+  }
+
+  // The camera input has no name, so it isn't submitted: its shrunk photo is moved into the real receipt field.
+  async function onSnap(e: React.ChangeEvent<HTMLInputElement>) {
+    const cam = e.currentTarget;
+    if (!cam.files?.length || !receiptRef.current) return;
+    setBusy(true);
+    await shrinkPhotoInput(cam);
+    // Copy into a fresh list: sharing cam.files would be emptied by the reset below.
+    const dt = new DataTransfer();
+    for (const f of cam.files) dt.items.add(f);
+    receiptRef.current.files = dt.files;
+    cam.value = "";
     setBusy(false);
   }
 
@@ -47,7 +64,12 @@ export function ClaimForm({ t, today, categories }: { t: Dict; today: string; ca
       </div>
       <div>
         <Label className="mb-2" htmlFor="receipt">{receiptRequired ? t.receipt : t.receiptOptional}</Label>
-        <Input id="receipt" name="receipt" type="file" accept="image/*,application/pdf" onChange={onFile}
+        {/* capture opens the rear camera straight away on phones; desktops just show a file picker. */}
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={onSnap} />
+        <Button type="button" variant="outline" className="mb-2 w-full" onClick={() => cameraRef.current?.click()} disabled={busy}>
+          <Icon name="camera" /> {t.snapReceipt}
+        </Button>
+        <Input ref={receiptRef} id="receipt" name="receipt" type="file" accept="image/*,application/pdf" onChange={onFile}
           required={receiptRequired} className="file:mr-3 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-1" />
         <p className="mt-1 text-xs text-stone-500">{t.receiptHint}</p>
       </div>
