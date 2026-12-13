@@ -44,7 +44,7 @@ Free-tier limits to watch:
 2. **MC / leave** ✅ built 2026-12-13: apply, attach MC photo, admin approves, leave balances, public holidays.
 3. **Payroll** 🟡 core built 2026-12-13: salary, EPF/SOCSO/EIS/SKBBK, unpaid leave/absence/lateness,
    advances, claims with salary, payslip (print → PDF), payment list, statutory summary.
-   PCB auto-calculation ✅ 2026-12-13. Still to do: attendance import, deadline reminders.
+   PCB auto-calculation ✅ 2026-12-13. Deadline reminders ✅ 2026-12-13. Still to do: attendance import.
    - **UI/UX pass** ✅ 2026-12-13: phone bottom tab bar, admin "Urus" hub (`/manage`), 44px touch targets, focus rings.
 4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
 
@@ -185,6 +185,15 @@ or not, number of children, income tax number. Also: EPF no, SOCSO no, bank + ac
 | PCB | LHDN e-PCB Plus | 15th of next month |
 | Borang EA to each staff | — | 28 Feb yearly |
 | Borang E | LHDN | 31 Mar yearly |
+
+Built 2026-12-13 (`lib/deadlines.ts`, tests in `lib/deadlines.test.mjs`): a *Tarikh Akhir* card for admins
+on the home page and on *Urus*. Also reminds to **pay wages by the 7th** (Employment Act).
+- Months count from the first payroll run in the app, so nothing shows before payroll starts in the app.
+- Shows 7 days before (wages), 14 days before (EPF, SOCSO + EIS, PCB), 30 days before (EA, Borang E).
+- Late items stay, in red, until the admin taps *Dah selesai*. Wages also clear when that month's run is finalised.
+- Done marks are rows in `setting` with key `done:<kind>:<period>` (e.g. `done:epf:2027-01`), value = time + admin id.
+  No new table, so no migration. No undo button yet (delete the row to bring a reminder back).
+- In-app only: no email or WhatsApp push. Due dates are not moved for weekends or public holidays.
 
 ## Privacy / security
 

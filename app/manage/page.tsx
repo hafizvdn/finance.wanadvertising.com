@@ -7,6 +7,7 @@ import { claim, leave, payrun } from "@/lib/schema";
 import { lastMonth } from "@/lib/payroll-data";
 import { Icon, type IconName } from "../icons";
 import { Card } from "@/components/ui/card";
+import { DeadlineBanner } from "../deadline-banner";
 
 export default async function ManagePage() {
   await requireAdmin();
@@ -31,6 +32,7 @@ export default async function ManagePage() {
   return (
     <div data-wide className="space-y-4">
       <h1 className="text-xl font-bold">{t.tabManage}</h1>
+      <DeadlineBanner />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((i) => (
           <li key={i.href}>
