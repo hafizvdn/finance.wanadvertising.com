@@ -6,6 +6,7 @@ import { payrun, payslip, user } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import { getCompany } from "@/lib/payroll-data";
 import { PrintButton } from "./print-button";
+import { Card } from "@/components/ui/card";
 
 function Row({ label, sen, bold }: { label: string; sen: number; bold?: boolean }) {
   return <div className={`flex justify-between gap-4 py-0.5 ${bold ? "font-semibold" : ""}`}><span>{label}</span><span className="tabular-nums">{formatRM(sen)}</span></div>;
@@ -56,7 +57,7 @@ export default async function PayslipPage({ params }: PageProps<"/payslips/[id]"
   return (
     <div className="space-y-3">
       <div className="flex justify-end print:hidden"><PrintButton /></div>
-      <article className="card space-y-4 text-sm print:border-0 print:shadow-none">
+      <Card className="px-4 gap-4 text-sm print:border-0 print:shadow-none">
         {row.status !== "final" && <p className="rounded bg-amber-100 px-2 py-1 text-center font-semibold text-amber-800">DRAF / DRAFT</p>}
         <header className="flex flex-wrap justify-between gap-2 border-b border-stone-200 pb-3">
           <div>
@@ -123,7 +124,7 @@ export default async function PayslipPage({ params }: PageProps<"/payslips/[id]"
           </section>
         </div>
         <p className="text-center text-xs text-stone-400">Slip ini dijana oleh komputer. / This payslip is computer generated.</p>
-      </article>
+      </Card>
     </div>
   );
 }

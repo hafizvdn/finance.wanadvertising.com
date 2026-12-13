@@ -3,6 +3,9 @@ import { requireAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { ClaimList, selectClaims } from "../claim-list";
 import { claimFilters } from "./filters";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export default async function AdminClaims({ searchParams }: PageProps<"/admin">) {
   await requireAdmin();
@@ -19,20 +22,19 @@ export default async function AdminClaims({ searchParams }: PageProps<"/admin">)
       <h1 className="text-xl font-bold">{t.allClaims}</h1>
       <div className="flex flex-wrap gap-2">
         {tabs.map(([s, label]) => (
-          <Link key={label} href={qs(s)}
-            className={`badge px-3 py-1.5 text-sm ${status === s ? "bg-emerald-700 text-white" : "bg-white border border-stone-300"}`}>
-            {label}
-          </Link>
+          <Button key={label} asChild variant={status === s ? "default" : "outline"} className="rounded-full">
+            <Link href={qs(s)} aria-current={status === s ? "page" : undefined}>{label}</Link>
+          </Button>
         ))}
       </div>
       <form className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="status" value={status ?? "all"} />
         <div>
-          <label className="label" htmlFor="month">{t.month}</label>
-          <input id="month" name="month" type="month" defaultValue={month} className="input" />
+          <Label className="mb-2" htmlFor="month">{t.month}</Label>
+          <Input id="month" name="month" type="month" defaultValue={month} />
         </div>
-        <button className="btn-ghost">OK</button>
-        <a href={`/admin/export?${exportQs}`} className="btn-ghost ml-auto">{t.exportCsv}</a>
+        <Button variant="outline">OK</Button>
+        <Button asChild variant="outline" className="ml-auto"><a href={`/admin/export?${exportQs}`}>{t.exportCsv}</a></Button>
       </form>
       <ClaimList rows={rows} t={t} showStaff />
     </div>

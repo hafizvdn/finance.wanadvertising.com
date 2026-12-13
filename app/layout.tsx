@@ -6,6 +6,7 @@ import { getLang, getT } from "@/lib/i18n";
 import { logout, setLang } from "@/lib/actions";
 import { Nav } from "./nav";
 import { Icon } from "./icons";
+import { Button } from "@/components/ui/button";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -40,16 +41,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             )}
             <form action={setLang}>
               <input type="hidden" name="lang" value={lang === "ms" ? "en" : "ms"} />
-              <button className="icon-btn" aria-label={lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu"}>
+              <Button variant="ghost" className="gap-1 px-2 text-muted-foreground" aria-label={lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu"}>
                 <Icon name="globe" className="size-4" />
                 <span className="text-xs font-semibold">{lang === "ms" ? "EN" : "BM"}</span>
-              </button>
+              </Button>
             </form>
             {session && (
               <form action={logout}>
-                <button className="icon-btn" aria-label={t.logout} title={t.logout}>
+                <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t.logout} title={t.logout}>
                   <Icon name="logout" className="size-5" />
-                </button>
+                </Button>
               </form>
             )}
           </div>

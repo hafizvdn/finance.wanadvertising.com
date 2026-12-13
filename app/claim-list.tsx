@@ -4,6 +4,8 @@ import { getDb } from "@/lib/db";
 import { claim, claimCategory, user, type ClaimStatus } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import type { Dict } from "@/lib/i18n";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "./ui";
 
 const badgeColor: Record<ClaimStatus, string> = {
@@ -14,7 +16,7 @@ const badgeColor: Record<ClaimStatus, string> = {
 };
 
 export function StatusBadge({ status, t }: { status: ClaimStatus; t: Dict }) {
-  return <span className={`badge ${badgeColor[status]}`}>{t[status]}</span>;
+  return <Badge className={badgeColor[status]}>{t[status]}</Badge>;
 }
 
 export function selectClaims(where?: SQL) {
@@ -38,7 +40,7 @@ export function ClaimList({ rows, t, showStaff, emptyAction }: { rows: Row[]; t:
   if (!rows.length) return <EmptyState icon="receipt" text={t.noClaims} action={emptyAction} />;
   const total = rows.reduce((s, r) => s + (r.status === "rejected" ? 0 : r.amountSen), 0);
   return (
-    <div className="card divide-y divide-stone-100 p-0">
+    <Card className="gap-0 divide-y divide-border py-0 text-base">
       {rows.map((r) => (
         <Link key={r.id} href={`/claims/${r.id}`} className="row-link">
           <div className="min-w-0 flex-1">
@@ -58,6 +60,6 @@ export function ClaimList({ rows, t, showStaff, emptyAction }: { rows: Row[]; t:
         <span>{t.total}</span>
         <span className="tabular-nums">{formatRM(total)}</span>
       </div>
-    </div>
+    </Card>
   );
 }

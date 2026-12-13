@@ -4,6 +4,11 @@ import { getDb } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { claimCategory } from "@/lib/schema";
 import { addCategory, toggleCategory } from "@/lib/actions";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default async function CategoriesPage() {
   await requireAdmin();
@@ -17,15 +22,15 @@ export default async function CategoriesPage() {
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="field" value={field} />
       <input type="hidden" name="value" value={String(value)} />
-      <button className={`badge px-3 py-1 ${value ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-500 line-through"}`}
-        aria-pressed={value}>{label}</button>
+      <Button size="sm" variant={value ? "secondary" : "outline"} className={`rounded-full ${value ? "bg-emerald-100 text-emerald-800" : "text-muted-foreground line-through"}`}
+        aria-pressed={value}>{label}</Button>
     </form>
   );
 
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">{t.categories}</h1>
-      <div className="card divide-y divide-stone-100 p-0">
+      <Card className="py-0 text-base gap-0 divide-y divide-border">
         {cats.map((c) => (
           <div key={c.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
             <span className={`flex-1 font-medium ${c.active ? "" : "text-stone-400"}`}>{c.name}</span>
@@ -33,17 +38,18 @@ export default async function CategoriesPage() {
             <Toggle id={c.id} field="active" value={c.active} label={t.active} />
           </div>
         ))}
-      </div>
-      <form action={addCategory} className="card flex flex-wrap items-end gap-3">
+      </Card>
+      <Card className="px-4 text-base"><form action={addCategory} className="flex flex-wrap items-end gap-3">
         <div className="flex-1">
-          <label className="label" htmlFor="name">{t.name}</label>
-          <input id="name" name="name" maxLength={50} className="input" required />
+          <Label className="mb-2" htmlFor="name">{t.name}</Label>
+          <Input id="name" name="name" maxLength={50} required />
         </div>
-        <label className="flex items-center gap-2 py-2.5 text-sm">
-          <input type="checkbox" name="receiptRequired" defaultChecked /> {t.receiptRequired}
-        </label>
-        <button className="btn-primary">{t.addCategory}</button>
-      </form>
+        <div className="flex h-11 items-center gap-2">
+          <Checkbox id="receiptRequired" name="receiptRequired" defaultChecked />
+          <Label htmlFor="receiptRequired">{t.receiptRequired}</Label>
+        </div>
+        <Button>{t.addCategory}</Button>
+      </form></Card>
     </div>
   );
 }

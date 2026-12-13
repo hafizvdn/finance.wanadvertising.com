@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { getT } from "@/lib/i18n";
 import { claimCategory } from "@/lib/schema";
 import { ClaimForm } from "./claim-form";
+import { Card } from "@/components/ui/card";
 
 export default async function NewClaimPage() {
   await requireUser();
@@ -13,9 +14,9 @@ export default async function NewClaimPage() {
   ]);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
   return (
-    <div className="card">
-      <h1 className="mb-4 text-xl font-bold">{t.newClaim}</h1>
+    <Card className="px-4 text-base">
+      <h1 className="text-xl font-bold">{t.newClaim}</h1>
       <ClaimForm t={t} today={today} categories={categories.map((c) => ({ id: c.id, name: c.name, receiptRequired: c.receiptRequired }))} />
-    </div>
+    </Card>
   );
 }

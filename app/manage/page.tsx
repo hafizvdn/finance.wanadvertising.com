@@ -6,6 +6,7 @@ import { getT } from "@/lib/i18n";
 import { claim, leave, payrun } from "@/lib/schema";
 import { lastMonth } from "@/lib/payroll-data";
 import { Icon, type IconName } from "../icons";
+import { Card } from "@/components/ui/card";
 
 export default async function ManagePage() {
   await requireAdmin();
@@ -33,7 +34,8 @@ export default async function ManagePage() {
       <ul className="grid gap-3 sm:grid-cols-2">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} className="card flex min-h-16 items-center gap-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40">
+            <Card className="py-0 transition-shadow hover:ring-primary/40">
+            <Link href={i.href} className="flex min-h-16 items-center gap-3 p-4 text-base">
               <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-700"><Icon name={i.icon} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{i.label}</span>
@@ -41,6 +43,7 @@ export default async function ManagePage() {
               </span>
               <Icon name="chevronRight" className="size-4 text-stone-400" />
             </Link>
+            </Card>
           </li>
         ))}
       </ul>

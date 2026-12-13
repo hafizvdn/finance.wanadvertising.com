@@ -8,6 +8,11 @@ import { payrun, payslip, user } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import { finalisePayrun, restartPayrun, updatePayslip } from "@/lib/payroll-actions";
 import { BackLink } from "../../../ui";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const days = (half: number) => (half ? String(half / 2) : "");
 const rm = (sen: number) => (sen ? (sen / 100).toFixed(2) : "");
@@ -33,19 +38,21 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
       <BackLink href="/admin/payroll" label={t.back} />
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">{t.payroll} {month}</h1>
-        <span className={`badge ${draft ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>{draft ? t.draft : t.final}</span>
+        <Badge className={draft ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}>{draft ? t.draft : t.final}</Badge>
       </div>
 
       {draft && missing.length > 0 && (
-        <p className="card border-amber-300 bg-amber-50 text-sm">
-          {t.missingProfile}{" "}
-          {missing.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Link href={`/admin/staff/${s.id}`} className="underline">{s.name}</Link></span>)}
-        </p>
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+          <AlertDescription className="text-amber-900">
+            <p>{t.missingProfile}{" "}
+              {missing.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Link href={`/admin/staff/${s.id}`} className="underline">{s.name}</Link></span>)}</p>
+          </AlertDescription>
+        </Alert>
       )}
       {draft && <p className="text-xs text-stone-500">{t.pcbHint}</p>}
 
       {slips.map(({ p, name, birthDate }) => (
-        <div key={p.id} className="card space-y-3">
+        <Card key={p.id} className="px-4 text-base gap-3">
           <div className="flex items-baseline justify-between gap-2">
             <Link href={`/payslips/${p.id}`} className="font-semibold underline-offset-2 hover:underline">{name}</Link>
             <span className="text-lg font-bold tabular-nums">{formatRM(p.netSen)}</span>
@@ -75,17 +82,17 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
               <Num name="pcb" label={t.pcb} value={p.pcbManual ? (p.pcbSen / 100).toFixed(2) : ""} step="0.01"
                 placeholder={p.pcbManual ? undefined : `${t.pcbAuto} ${(p.pcbSen / 100).toFixed(2)}`} />
               <Num name="advance" label={t.advanceRepay} value={rm(p.advanceSen)} step="0.01" />
-              <button className="btn-ghost self-end">{t.recalc}</button>
+              <Button variant="outline" className="self-end">{t.recalc}</Button>
             </form>
           )}
-        </div>
+        </Card>
       ))}
 
       {slips.length > 0 && (
-        <section className="card space-y-2 text-sm">
+        <Card className="px-4 gap-2 text-sm">
           <h2 className="font-semibold">{t.statutorySummary}</h2>
           {/* Stacked rows instead of a 4-column table, so amounts never squeeze on a phone. */}
-          <ul className="divide-y divide-stone-100 tabular-nums">
+          <ul className="divide-y divide-border tabular-nums">
             {([
               ["KWSP (EPF)", sum("epfEe"), sum("epfEr")],
               ["PERKESO (SOCSO)", sum("socsoEe"), sum("socsoEr")],
@@ -104,13 +111,13 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
             <li className="flex justify-between py-2 font-semibold"><span>{t.net}</span><span>{formatRM(sum("netSen"))}</span></li>
           </ul>
           <p className="text-xs text-stone-500">{t.dueBy15}</p>
-        </section>
+        </Card>
       )}
 
       {slips.length > 0 && (
-        <section className="card text-sm">
+        <Card className="px-4 text-sm">
           <h2 className="mb-2 font-semibold">{t.bankList}</h2>
-          <ul className="divide-y divide-stone-100 tabular-nums">
+          <ul className="divide-y divide-border tabular-nums">
             {slips.map(({ p, name, bankName, bankAccount }) => (
               <li key={p.id} className="flex items-baseline justify-between gap-3 py-2">
                 <span className="min-w-0">
@@ -122,21 +129,21 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
       {draft && (
         <div className="grid gap-3 sm:grid-cols-2">
-          <form action={finalisePayrun} className="card space-y-2">
+          <Card className="px-4 text-base"><form action={finalisePayrun} className="space-y-2">
             <input type="hidden" name="month" value={month} />
             <p className="text-xs text-stone-500">{t.finaliseHint}</p>
-            <button className="btn-primary w-full" disabled={slips.length === 0}>{t.finalise}</button>
-          </form>
-          <form action={restartPayrun} className="card space-y-2">
+            <Button className="w-full" disabled={slips.length === 0}>{t.finalise}</Button>
+          </form></Card>
+          <Card className="px-4 text-base"><form action={restartPayrun} className="space-y-2">
             <input type="hidden" name="month" value={month} />
             <p className="text-xs text-stone-500">{t.restartHint}</p>
-            <button className="btn-danger w-full">{t.restart}</button>
-          </form>
+            <Button variant="destructive" className="w-full">{t.restart}</Button>
+          </form></Card>
         </div>
       )}
     </div>
@@ -147,7 +154,7 @@ function Num({ name, label, value, step, placeholder }: { name: string; label: s
   return (
     <label className="text-xs text-stone-600">
       {label}
-      <input name={name} type="number" min={0} step={step} defaultValue={value} placeholder={placeholder} className="input mt-1 py-1.5 text-sm" />
+      <Input name={name} type="number" min={0} step={step} defaultValue={value} placeholder={placeholder} className="mt-1 py-1.5 text-sm" />
     </label>
   );
 }

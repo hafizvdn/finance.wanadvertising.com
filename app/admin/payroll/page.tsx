@@ -6,6 +6,11 @@ import { getT } from "@/lib/i18n";
 import { payrun } from "@/lib/schema";
 import { saveCompany, startPayrun } from "@/lib/payroll-actions";
 import { COMPANY_KEYS, getCompany, lastMonth } from "@/lib/payroll-data";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 export default async function PayrollPage() {
   await requireAdmin();
@@ -19,34 +24,34 @@ export default async function PayrollPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">{t.payroll}</h1>
-      <form action={startPayrun} className="card flex flex-wrap items-end gap-3">
+      <Card className="px-4 text-base"><form action={startPayrun} className="flex flex-wrap items-end gap-3">
         <div>
-          <label className="label" htmlFor="month">{t.month}</label>
-          <input id="month" name="month" type="month" defaultValue={lastMonth()} required className="input" />
+          <Label className="mb-2" htmlFor="month">{t.month}</Label>
+          <Input id="month" name="month" type="month" defaultValue={lastMonth()} required />
         </div>
-        <button className="btn-primary">{t.startPayroll}</button>
-      </form>
-      <div className="card divide-y divide-stone-100 p-0">
+        <Button>{t.startPayroll}</Button>
+      </form></Card>
+      <Card className="py-0 text-base gap-0 divide-y divide-border">
         {runs.length === 0 && <p className="px-4 py-3 text-center text-stone-500">{t.noPayroll}</p>}
         {runs.map((r) => (
           <Link key={r.month} href={`/admin/payroll/${r.month}`} className="row-link justify-between">
             <span className="font-medium">{r.month}</span>
-            <span className={`badge ${r.status === "final" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+            <Badge className={r.status === "final" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
               {r.status === "final" ? t.final : t.draft}
-            </span>
+            </Badge>
           </Link>
         ))}
-      </div>
-      <form action={saveCompany} className="card grid gap-3 sm:grid-cols-2">
+      </Card>
+      <Card className="px-4 text-base"><form action={saveCompany} className="grid gap-3 sm:grid-cols-2">
         <h2 className="font-semibold sm:col-span-2">{t.company}</h2>
         {COMPANY_KEYS.map((k) => (
           <div key={k} className={k === "company_address" ? "sm:col-span-2" : ""}>
-            <label className="label" htmlFor={k}>{labels[k]}</label>
-            <input id={k} name={k} defaultValue={company[k]} maxLength={300} className="input" />
+            <Label className="mb-2" htmlFor={k}>{labels[k]}</Label>
+            <Input id={k} name={k} defaultValue={company[k]} maxLength={300} />
           </div>
         ))}
-        <button className="btn-ghost sm:col-span-2">{t.save}</button>
-      </form>
+        <Button variant="outline" className="sm:col-span-2">{t.save}</Button>
+      </form></Card>
     </div>
   );
 }

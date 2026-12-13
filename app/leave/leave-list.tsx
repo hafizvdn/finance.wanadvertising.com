@@ -4,6 +4,8 @@ import { getDb } from "@/lib/db";
 import { leave, user, type LeaveStatus } from "@/lib/schema";
 import { halfDaysToText, type Balance, type LeaveType } from "@/lib/leave";
 import type { Dict } from "@/lib/i18n";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "../ui";
 
 const badgeColor: Record<LeaveStatus, string> = {
@@ -15,7 +17,7 @@ const badgeColor: Record<LeaveStatus, string> = {
 export const typeLabel = (t: Dict, type: LeaveType) => t[`lt_${type}`];
 
 export function LeaveBadge({ status, t }: { status: LeaveStatus; t: Dict }) {
-  return <span className={`badge ${badgeColor[status]}`}>{t[status]}</span>;
+  return <Badge className={badgeColor[status]}>{t[status]}</Badge>;
 }
 
 export function selectLeave(where?: SQL) {
@@ -39,7 +41,7 @@ export const dateRange = (r: Pick<Row, "startDate" | "endDate">) =>
 export function LeaveList({ rows, t, showStaff, emptyAction }: { rows: Row[]; t: Dict; showStaff?: boolean; emptyAction?: { href: string; label: string } }) {
   if (!rows.length) return <EmptyState icon="calendar" text={t.noLeave} action={emptyAction} />;
   return (
-    <div className="card divide-y divide-stone-100 p-0">
+    <Card className="gap-0 divide-y divide-border py-0 text-base">
       {rows.map((r) => (
         <Link key={r.id} href={`/leave/${r.id}`} className="row-link">
           <div className="min-w-0 flex-1">
@@ -55,7 +57,7 @@ export function LeaveList({ rows, t, showStaff, emptyAction }: { rows: Row[]; t:
           </div>
         </Link>
       ))}
-    </div>
+    </Card>
   );
 }
 
@@ -68,7 +70,7 @@ export function BalanceCards({ b, t }: { b: Record<LeaveType, Balance>; t: Dict 
         const x = b[type];
         const hasBalance = x.entitled !== null;
         return (
-          <div key={type} className="card">
+          <Card key={type} className="gap-0 px-4">
             <div className="text-xs text-stone-500">{typeLabel(t, type)}</div>
             <div className="text-2xl font-bold tabular-nums">
               {hasBalance ? halfDaysToText(x.remaining!) : halfDaysToText(x.taken)}
@@ -77,7 +79,7 @@ export function BalanceCards({ b, t }: { b: Record<LeaveType, Balance>; t: Dict 
             <div className="text-xs text-stone-500">
               {hasBalance ? t.balance : t.taken}{x.pending ? ` · ${halfDaysToText(x.pending)} ${t.pending.toLowerCase()}` : ""}
             </div>
-          </div>
+          </Card>
         );
       })}
     </div>

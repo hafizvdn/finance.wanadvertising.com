@@ -7,6 +7,10 @@ import { leave } from "@/lib/schema";
 import { halfDaysToText } from "@/lib/leave";
 import { cancelLeave, reviewLeave } from "@/lib/leave-actions";
 import { dateRange, LeaveBadge, selectLeave, typeLabel } from "../leave-list";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export default async function LeavePage({ params, searchParams }: PageProps<"/leave/[id]">) {
   const me = await requireUser();
@@ -31,15 +35,15 @@ export default async function LeavePage({ params, searchParams }: PageProps<"/le
       <BackLink href={isAdmin && !isOwner ? "/admin/leave" : "/leave"} label={t.back} />
 
       {isOwner && l.status === "pending" && (
-        <div className={`card space-y-3 ${isNew ? "border-emerald-300 bg-emerald-50" : ""}`}>
+        <Card className={`gap-3 px-4 text-base ${isNew ? "bg-emerald-50 ring-emerald-300" : ""}`}>
           {isNew && <p className="text-sm text-emerald-900">{t.leaveSubmittedOk}</p>}
-          <a href={waLink} target="_blank" rel="noopener noreferrer" className="btn w-full bg-[#25D366] text-white hover:bg-[#1ebe5a]">
+          <Button asChild className="w-full bg-[#25D366] text-white hover:bg-[#1ebe5a]"><a href={waLink} target="_blank" rel="noopener noreferrer">
             {t.sendWhatsApp}
-          </a>
-        </div>
+          </a></Button>
+        </Card>
       )}
 
-      <div className="card space-y-3">
+      <Card className="px-4 text-base gap-3">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-sm text-stone-500">#{l.id} · {typeLabel(t, l.type)}</div>
@@ -62,24 +66,24 @@ export default async function LeavePage({ params, searchParams }: PageProps<"/le
             <a href={`/leave/${l.id}/doc`} target="_blank" className="text-sm font-medium text-emerald-700 underline">{t.viewDoc}</a>
           </div>
         )}
-      </div>
+      </Card>
 
       {isAdmin && l.status === "pending" && (
-        <form action={reviewLeave} className="card space-y-3">
+        <Card className="px-4 text-base"><form action={reviewLeave} className="space-y-3">
           <input type="hidden" name="id" value={l.id} />
-          <label className="label" htmlFor="note">{t.note}</label>
-          <textarea id="note" name="note" rows={2} placeholder={t.rejectNoteHint} className="input" />
+          <Label className="mb-2" htmlFor="note">{t.note}</Label>
+          <Textarea id="note" name="note" rows={2} placeholder={t.rejectNoteHint} />
           <div className="flex gap-2">
-            <button name="action" value="approve" className="btn-primary flex-1">{t.approve}</button>
-            <button name="action" value="reject" className="btn-danger flex-1">{t.reject}</button>
+            <Button name="action" value="approve" className="flex-1">{t.approve}</Button>
+            <Button name="action" value="reject" variant="destructive" className="flex-1">{t.reject}</Button>
           </div>
-        </form>
+        </form></Card>
       )}
 
       {isOwner && l.status === "pending" && (
         <form action={cancelLeave}>
           <input type="hidden" name="id" value={l.id} />
-          <button className="btn-danger w-full">{t.cancelLeave}</button>
+          <Button variant="destructive" className="w-full">{t.cancelLeave}</Button>
         </form>
       )}
     </div>

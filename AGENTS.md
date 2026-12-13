@@ -44,7 +44,7 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 | Claims | `lib/actions.ts`, `app/claims/*`, `app/claim-list.tsx`, `app/admin/page.tsx`, `app/admin/export` (CSV) |
 | Leave | `lib/leave.ts` (pure: `countHalfDays`, balances), `lib/leave-data.ts`, `lib/leave-actions.ts`, `app/leave/*`, `app/admin/leave`, `app/admin/holidays` |
 | Payroll | `lib/statutory.ts` (EPF/SOCSO/EIS/SKBBK tables), `lib/pcb.ts` (LHDN 2026 MTD formula), `lib/payroll.ts` (pure `computePay`), `lib/payroll-data.ts`, `lib/payroll-actions.ts`, `app/admin/payroll/*`, `app/admin/staff/[id]` (pay profile, advances), `app/payslips/*` |
-| Layout / UI kit | `app/layout.tsx`, `app/nav.tsx` (phone bottom tabs, header nav on md+), `app/manage/page.tsx` (admin hub), `app/ui.tsx` (`BackLink`, `EmptyState`), `app/icons.tsx` (inline Lucide paths), `app/globals.css` (`card`, `input`, `btn-*`, `icon-btn`, `badge`, `row-link`, `back-link` utilities) |
+| Layout / UI kit | **shadcn/ui** (radix-nova style) in `components/ui/*` — Button, Input, Label, Card, Badge, Textarea, NativeSelect, Checkbox, Alert. Add more with `npx shadcn@latest add <name>`. Theme tokens (stone + emerald, light only) in `app/globals.css`; `row-link` utility for list rows. `app/layout.tsx`, `app/nav.tsx` (phone bottom tabs, header nav on md+), `app/manage/page.tsx` (admin hub), `app/ui.tsx` (`BackLink`, `EmptyState`), `app/icons.tsx` (inline Lucide paths) |
 | First admin + categories | `scripts/setup.mjs` → `npm run setup -- <user> <pass> "<Full Name>"` |
 
 ## Rules that are easy to break
@@ -56,7 +56,9 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 - Statutory tables were checked row by row against official PERKESO PDFs; change them only with a source, and add a test row. EPF was checked only against third-party calculators.
 - Payroll runs: `draft` can be edited or restarted; `final` is locked, marks included claims paid and counts advance repayments. Don't add edits to final runs.
 - Add every new UI string to both `ms` and `en` in `lib/i18n.ts`.
-- Phone-first: touch targets ≥ 44px (use the `btn`, `input`, `icon-btn`, `row-link` utilities), no wide tables on phone (use stacked rows), check at 375px width.
+- Use the shadcn components, not raw `<button>`/`<input>`/`<select>`. Their default sizes were raised to 44px (`h-11`) for phones; keep it that way. Link styled as a button: `<Button asChild><Link …/></Button>`. Selects: `NativeSelect` (works in plain server-action forms).
+- Radix `Checkbox` with `defaultChecked` inside a server-action form needs `key={String(value)}`, or React's post-submit form reset shows the old value.
+- Phone-first: no wide tables on phone (use stacked rows), check at 375px width.
 - Route types: after adding or renaming routes run `npx next typegen` before `npx tsc --noEmit`.
 
 ## Before you finish a change

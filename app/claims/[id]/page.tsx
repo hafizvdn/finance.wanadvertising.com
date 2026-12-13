@@ -7,6 +7,10 @@ import { claim } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import { cancelClaim, reviewClaim } from "@/lib/actions";
 import { selectClaims, StatusBadge } from "../../claim-list";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export default async function ClaimPage({ params, searchParams }: PageProps<"/claims/[id]">) {
   const me = await requireUser();
@@ -30,15 +34,15 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/cl
       <BackLink href={isAdmin && !isOwner ? "/admin" : "/"} label={t.back} />
 
       {isOwner && c.status === "pending" && (
-        <div className={`card space-y-3 ${isNew ? "border-emerald-300 bg-emerald-50" : ""}`}>
+        <Card className={`gap-3 px-4 text-base ${isNew ? "bg-emerald-50 ring-emerald-300" : ""}`}>
           {isNew && <p className="text-sm text-emerald-900">{t.submittedOk}</p>}
-          <a href={waLink} target="_blank" rel="noopener noreferrer" className="btn w-full bg-[#25D366] text-white hover:bg-[#1ebe5a]">
+          <Button asChild className="w-full bg-[#25D366] text-white hover:bg-[#1ebe5a]"><a href={waLink} target="_blank" rel="noopener noreferrer">
             {t.sendWhatsApp}
-          </a>
-        </div>
+          </a></Button>
+        </Card>
       )}
 
-      <div className="card space-y-3">
+      <Card className="px-4 text-base gap-3">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-sm text-stone-500">#{c.id} · {c.category}</div>
@@ -61,31 +65,31 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/cl
             <a href={`/receipts/${c.id}`} target="_blank" className="text-sm font-medium text-emerald-700 underline">{t.viewReceipt}</a>
           </div>
         )}
-      </div>
+      </Card>
 
       {isAdmin && c.status === "pending" && (
-        <form action={reviewClaim} className="card space-y-3">
+        <Card className="px-4 text-base"><form action={reviewClaim} className="space-y-3">
           <input type="hidden" name="id" value={c.id} />
-          <label className="label" htmlFor="note">{t.note}</label>
-          <textarea id="note" name="note" rows={2} placeholder={t.rejectNoteHint} className="input" />
+          <Label className="mb-2" htmlFor="note">{t.note}</Label>
+          <Textarea id="note" name="note" rows={2} placeholder={t.rejectNoteHint} />
           <div className="flex gap-2">
-            <button name="action" value="approve" className="btn-primary flex-1">{t.approve}</button>
-            <button name="action" value="reject" className="btn-danger flex-1">{t.reject}</button>
+            <Button name="action" value="approve" className="flex-1">{t.approve}</Button>
+            <Button name="action" value="reject" variant="destructive" className="flex-1">{t.reject}</Button>
           </div>
-        </form>
+        </form></Card>
       )}
 
       {isAdmin && c.status === "approved" && (
         <form action={reviewClaim}>
           <input type="hidden" name="id" value={c.id} />
-          <button name="action" value="paid" className="btn-primary w-full">{t.markPaid}</button>
+          <Button name="action" value="paid" className="w-full">{t.markPaid}</Button>
         </form>
       )}
 
       {isOwner && c.status === "pending" && (
         <form action={cancelClaim}>
           <input type="hidden" name="id" value={c.id} />
-          <button className="btn-danger w-full">{t.cancelClaim}</button>
+          <Button variant="destructive" className="w-full">{t.cancelClaim}</Button>
         </form>
       )}
     </div>
