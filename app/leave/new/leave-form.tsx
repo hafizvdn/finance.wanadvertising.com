@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
+import { FileField } from "../../file-field";
 import { applyLeave } from "@/lib/leave-actions";
 import { countHalfDays, halfDaysToText, LEAVE_TYPES, NEEDS_DOC, type LeaveType } from "@/lib/leave";
 import type { Dict } from "@/lib/i18n";
@@ -65,9 +66,8 @@ export function LeaveForm({ t, today, holidays }: { t: Dict; today: string; holi
       </div>
       <div>
         <Label className="mb-2" htmlFor="doc">{t.mcDoc}{needsDoc ? "" : ` (${t.optional})`}</Label>
-        <Input id="doc" name="doc" type="file" accept="image/*,application/pdf" required={needsDoc}
-          onChange={async (e) => { setBusy(true); await shrinkPhotoInput(e.currentTarget); setBusy(false); }}
-          className="file:mr-3 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-1" />
+        <FileField chooseLabel={t.chooseFile} noneLabel={t.noFile} id="doc" name="doc" accept="image/*,application/pdf" required={needsDoc}
+          onChange={async (e) => { setBusy(true); await shrinkPhotoInput(e.currentTarget); setBusy(false); }} />
       </div>
       <p className="text-sm lg:col-span-2" aria-live="polite">
         {t.days}: <strong className="tabular-nums">{halfDaysToText(days)}</strong>

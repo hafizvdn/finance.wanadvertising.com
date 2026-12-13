@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { FileField } from "../../file-field";
 import { createClaim } from "@/lib/actions";
 import type { Dict } from "@/lib/i18n";
 import { shrinkPhotoInput } from "../../shrink-photo";
@@ -36,6 +37,8 @@ export function ClaimForm({ t, today, categories }: { t: Dict; today: string; ca
     const dt = new DataTransfer();
     for (const f of cam.files) dt.items.add(f);
     receiptRef.current.files = dt.files;
+    // Non-bubbling: tells FileField to show the name without re-running onFile (the photo is already shrunk).
+    receiptRef.current.dispatchEvent(new Event("change"));
     cam.value = "";
     setBusy(false);
   }
@@ -69,8 +72,8 @@ export function ClaimForm({ t, today, categories }: { t: Dict; today: string; ca
         <Button type="button" variant="outline" className="mb-2 w-full" onClick={() => cameraRef.current?.click()} disabled={busy}>
           <Icon name="camera" /> {t.snapReceipt}
         </Button>
-        <Input ref={receiptRef} id="receipt" name="receipt" type="file" accept="image/*,application/pdf" onChange={onFile}
-          required={receiptRequired} className="file:mr-3 file:rounded file:border-0 file:bg-stone-100 file:px-3 file:py-1" />
+        <FileField chooseLabel={t.chooseFile} noneLabel={t.noFile} ref={receiptRef} id="receipt" name="receipt" accept="image/*,application/pdf" onChange={onFile}
+          required={receiptRequired} />
         <p className="mt-1 text-xs text-stone-500">{t.receiptHint}</p>
       </div>
       {state?.error && <p role="alert" className="text-sm text-red-700 lg:col-span-2">{state.error}</p>}

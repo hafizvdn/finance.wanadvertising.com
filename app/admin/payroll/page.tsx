@@ -2,7 +2,8 @@ import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
+import { MonthSelect } from "../../month-select";
 import { payrun } from "@/lib/schema";
 import { saveCompany, startPayrun } from "@/lib/payroll-actions";
 import { COMPANY_KEYS, getCompany, lastMonth } from "@/lib/payroll-data";
@@ -15,8 +16,9 @@ import { Split } from "../../ui";
 
 export default async function PayrollPage() {
   await requireAdmin();
-  const [t, runs, company] = await Promise.all([
+  const [t, lang, runs, company] = await Promise.all([
     getT(),
+    getLang(),
     getDb().select().from(payrun).orderBy(desc(payrun.month)),
     getCompany(),
   ]);
@@ -40,7 +42,7 @@ export default async function PayrollPage() {
       <Card className="px-4 text-base"><form action={startPayrun} className="flex flex-wrap items-end gap-3">
         <div>
           <Label className="mb-2" htmlFor="month">{t.month}</Label>
-          <Input id="month" name="month" type="month" defaultValue={lastMonth()} required />
+          <MonthSelect id="month" name="month" value={lastMonth()} lang={lang} required />
         </div>
         <Button>{t.startPayroll}</Button>
       </form></Card>

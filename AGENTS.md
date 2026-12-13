@@ -48,6 +48,7 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 | Year end (EA / E) | `lib/ea.ts` (pure totals), `lib/ea-data.ts` `yearTotals`, `lib/ea-actions.ts`, `year_total` table (months outside the app; also used by PCB YTD), `app/admin/ea/*` (summary, manual totals, CP8D CSV), `app/payslips/ea/[year]` (printable EA) |
 | Portal upload files | `lib/perkeso.ts` (pure, PERKESO ASSIST combined SOCSO+EIS text file v2.1, 278-char fixed width), `lib/perkeso-data.ts`, `app/admin/payroll/[month]/perkeso` (final runs only). KWSP and e-PCB Plus files wait for official specs |
 | Guide | `app/guide/content.ts` (BM + EN prose, kept out of `i18n.ts`), `app/guide/page.tsx`; admin section shown to admins only |
+| Payslip PDF | `lib/payslip-data.ts` `loadPayslip` (shared by page and PDF, includes the access check), `lib/payslip-pdf.ts` (pdf-lib, Helvetica, WinAnsi text via `pdfSafe`), `app/payslips/[id]/pdf` |
 | Profile pictures | `user.image` = R2 key (`avatars/…`), `setAvatar` in `lib/actions.ts`, `app/avatars/[id]` (owner or admin, cached by `?v=`), `app/avatar.tsx` `UserAvatar`, `app/avatar-form.tsx`, `/profile` |
 | Attendance | `lib/attendance.ts` (pure: CSV parse, `summariseMonth`), `lib/attendance-data.ts`, `lib/attendance-actions.ts`, `app/admin/attendance/*`; feeds `startPayrun` |
 | Deadline reminders | `lib/deadlines.ts` (pure dates + window), `lib/deadline-data.ts`, `lib/deadline-actions.ts`, `app/deadline-banner.tsx` (on `/` for admins and `/manage`); done marks are `setting` rows `done:<kind>:<period>` |
@@ -63,6 +64,7 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 - Payroll runs: `draft` can be edited or restarted; `final` is locked, marks included claims paid and counts advance repayments. Don't add edits to final runs.
 - Add every new UI string to both `ms` and `en` in `lib/i18n.ts`.
 - Use the shadcn components, not raw `<button>`/`<input>`/`<select>`. Their default sizes were raised to 44px (`h-11`) for phones; keep it that way. Link styled as a button: `<Button asChild><Link …/></Button>`. Selects: `NativeSelect` (works in plain server-action forms).
+- No native `type="file"` or `type="month"`: their text follows the browser language, not the BM/EN switch. Use `FileField` (`app/file-field.tsx`) and `MonthSelect` (`app/month-select.tsx`).
 - Radix `Checkbox` with `defaultChecked` inside a server-action form needs `key={String(value)}`, or React's post-submit form reset shows the old value.
 - Phone-first: no wide tables on phone (use stacked rows), check at 375px width.
 - Route types: after adding or renaming routes run `npx next typegen` before `npx tsc --noEmit`.

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
+import { MonthSelect } from "../../month-select";
 import { user } from "@/lib/schema";
 import { getGrace, monthAttendance } from "@/lib/attendance-data";
 import { setGrace } from "@/lib/attendance-actions";
@@ -23,8 +24,8 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
   const sp = await searchParams;
   const m = typeof sp.month === "string" ? sp.month : undefined;
   const month = isMonth(m) ? m : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" }).slice(0, 7);
-  const [t, att, grace, staff] = await Promise.all([
-    getT(), monthAttendance(month), getGrace(),
+  const [t, att, grace, lang, staff] = await Promise.all([
+    getT(), monthAttendance(month), getGrace(), getLang(),
     getDb().select({ id: user.id, name: user.name, image: user.image }).from(user).where(eq(user.banned, false)).orderBy(user.name),
   ]);
   const rows = staff.filter((s) => att.has(s.id));
@@ -46,7 +47,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
         <Card className="px-4 text-base"><form className="flex flex-wrap items-end gap-3">
           <div>
             <Label className="mb-2" htmlFor="month">{t.month}</Label>
-            <Input id="month" name="month" type="month" defaultValue={month} required />
+            <MonthSelect id="month" name="month" value={month} lang={lang} required />
           </div>
           <Button variant="outline">{t.show}</Button>
         </form></Card>

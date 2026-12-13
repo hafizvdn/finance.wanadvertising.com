@@ -1,78 +1,45 @@
 import { notFound } from "next/navigation";
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
-import { payrun, payslip, user, yearTotal } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
-import { getCompany } from "@/lib/payroll-data";
+import { loadPayslip } from "@/lib/payslip-data";
 import { PrintButton } from "./print-button";
 import { Card } from "@/components/ui/card";
+import { Logo } from "../../logo";
+import { Button } from "@/components/ui/button";
 
 function Row({ label, sen, bold }: { label: string; sen: number; bold?: boolean }) {
   return <div className={`flex justify-between gap-4 py-0.5 ${bold ? "font-semibold" : ""}`}><span>{label}</span><span className="tabular-nums">{formatRM(sen)}</span></div>;
 }
 
-const MONTHS = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
-
 // Payslip labels are bilingual by design (BM / English), whatever the UI language.
 export default async function PayslipPage({ params }: PageProps<"/payslips/[id]">) {
   const me = await requireUser();
   const id = Number((await params).id);
-  const db = getDb();
-  const [row] = Number.isInteger(id)
-    ? await db.select({ p: payslip, u: user, status: payrun.status }).from(payslip)
-      .innerJoin(user, eq(payslip.userId, user.id)).innerJoin(payrun, eq(payslip.month, payrun.month)).where(eq(payslip.id, id))
-    : [];
-  const isAdmin = me.role === "admin";
-  // Staff: own payslip, finalised only. Admin: any, including drafts (marked).
-  if (!row || (!isAdmin && (row.p.userId !== me.id || row.status !== "final"))) notFound();
-  const { p, u } = row;
-  const [y, m] = p.month.split("-");
-
-  const [ytd] = await db.select({
-    gross: sql<number>`sum(${payslip.grossSen})::int`,
-    epf: sql<number>`sum(${payslip.epfEe})::int`,
-    socso: sql<number>`sum(${payslip.socsoEe} + ${payslip.skbbkEe})::int`,
-    eis: sql<number>`sum(${payslip.eisEe})::int`,
-    pcb: sql<number>`sum(${payslip.pcbSen})::int`,
-    net: sql<number>`sum(${payslip.netSen})::int`,
-  }).from(payslip).innerJoin(payrun, eq(payslip.month, payrun.month)).where(and(
-    eq(payslip.userId, p.userId), gte(payslip.month, `${y}-01`), lte(payslip.month, p.month),
-    // Include this payslip even while draft, so admin previews show the right YTD.
-    sql`(${payrun.status} = 'final' or ${payslip.id} = ${p.id})`,
-  ));
-  // Months run outside the app (admin-entered) count towards YTD too, as they do for PCB.
-  const [manual] = await db.select().from(yearTotal).where(and(eq(yearTotal.userId, p.userId), eq(yearTotal.year, Number(y))));
-  if (manual) {
-    ytd.gross += manual.grossSen; ytd.epf += manual.epfSen; ytd.socso += manual.socsoSen; ytd.eis += manual.eisSen; ytd.pcb += manual.pcbSen;
-  }
-  const c = await getCompany();
-
-  const earnings: [string, number][] = [
-    [p.payType === "daily" ? `Gaji Pokok / Basic (${p.workedHalfDays / 2} hari × ${formatRM(p.rateSen)})` : "Gaji Pokok / Basic Pay", p.basicSen],
-  ];
-  const deductions: [string, number][] = [
-    ...(p.unpaidDeductSen ? [[`Cuti Tanpa Gaji / Tidak Hadir · Unpaid Leave / Absence (${(p.unpaidHalfDays + p.absentHalfDays) / 2} hari)`, p.unpaidDeductSen] as [string, number]] : []),
-    ...(p.lateDeductSen ? [[`Lewat / Lateness (${p.lateMinutes} min)`, p.lateDeductSen] as [string, number]] : []),
-  ];
-  const statutoryRows: [string, number][] = [
-    ["KWSP / EPF", p.epfEe], ["PERKESO / SOCSO", p.socsoEe], ["Lindung 24 Jam (SKBBK)", p.skbbkEe],
-    ["SIP / EIS", p.eisEe], ["PCB / MTD", p.pcbSen], ["Pendahuluan Gaji / Salary Advance", p.advanceSen],
-  ];
+  const data = await loadPayslip(id, me);
+  if (!data) notFound();
+  const { p, u, c, ytd, earnings, deductions, statutoryRows, year: y } = data;
   return (
     <div className="space-y-3">
-      <div className="flex justify-end print:hidden"><PrintButton /></div>
+      <div className="flex flex-wrap justify-end gap-2 print:hidden">
+        <PrintButton />
+        {/* A real file: phones hide "Save as PDF" deep in the print menu. */}
+        <Button asChild><Link href={`/payslips/${id}/pdf`} prefetch={false}>Muat Turun PDF / Download PDF</Link></Button>
+      </div>
       <Card className="px-4 gap-4 text-sm print:border-0 print:shadow-none">
-        {row.status !== "final" && <p className="rounded bg-amber-100 px-2 py-1 text-center font-semibold text-amber-800">DRAF / DRAFT</p>}
+        {!data.final && <p className="rounded bg-amber-100 px-2 py-1 text-center font-semibold text-amber-800">DRAF / DRAFT</p>}
         <header className="flex flex-wrap justify-between gap-2 border-b border-stone-200 pb-3">
-          <div>
+          <div className="flex items-start gap-3">
+            <Logo className="h-10 w-auto shrink-0" />
+            <div>
             <div className="text-lg font-bold">{c.company_name || "Wan Advertising"}</div>
             {c.company_ssm && <div className="text-xs text-stone-500">SSM: {c.company_ssm}</div>}
             {c.company_address && <div className="text-xs text-stone-500">{c.company_address}</div>}
+            </div>
           </div>
           <div className="text-right">
             <div className="font-semibold">SLIP GAJI / PAYSLIP</div>
-            <div>{MONTHS[Number(m) - 1]} {y}</div>
+            <div>{data.monthLabel}</div>
           </div>
         </header>
 

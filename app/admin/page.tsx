@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
+import { MonthSelect } from "../month-select";
 import { ClaimList, selectClaims } from "../claim-list";
 import { claimFilters } from "./filters";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export default async function AdminClaims({ searchParams }: PageProps<"/admin">) {
@@ -12,7 +12,7 @@ export default async function AdminClaims({ searchParams }: PageProps<"/admin">)
   const sp = await searchParams;
   // Default view: what needs Mom's action now.
   const { status, month, where } = claimFilters({ status: sp.status ?? "pending", month: sp.month });
-  const [t, rows] = await Promise.all([getT(), selectClaims(where)]);
+  const [t, lang, rows] = await Promise.all([getT(), getLang(), selectClaims(where)]);
   const qs = (s?: string) => `?${new URLSearchParams({ ...(s ? { status: s } : { status: "all" }), ...(month ? { month } : {}) })}`;
   const tabs = [["pending", t.pending], ["approved", t.approved], ["paid", t.paid], ["rejected", t.rejected], [undefined, t.all]] as const;
   const exportQs = new URLSearchParams({ ...(status ? { status } : {}), ...(month ? { month } : {}) });
@@ -31,7 +31,7 @@ export default async function AdminClaims({ searchParams }: PageProps<"/admin">)
         <input type="hidden" name="status" value={status ?? "all"} />
         <div>
           <Label className="mb-2" htmlFor="month">{t.month}</Label>
-          <Input id="month" name="month" type="month" defaultValue={month} />
+          <MonthSelect id="month" name="month" value={month} lang={lang} empty={t.allMonths} />
         </div>
         <Button variant="outline">OK</Button>
         <Button asChild variant="outline" className="ml-auto"><a href={`/admin/export?${exportQs}`}>{t.exportCsv}</a></Button>

@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { getLang, getT, getTheme, THEMES, type Theme } from "@/lib/i18n";
 import { logout, setLang, setTheme } from "@/lib/actions";
 import { Nav } from "./nav";
+import { Logo } from "./logo";
 import { Sidebar } from "./sidebar";
 import { Breadcrumbs } from "./breadcrumbs";
 import { UserAvatar } from "./avatar";
@@ -31,9 +32,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const isAdmin = session?.user.role === "admin";
 
   const brand = (
-    <Link href="/" className="flex min-h-11 items-center gap-2 font-bold text-stone-900">
-      <span className="grid size-8 place-items-center rounded-lg bg-primary text-sm text-primary-foreground" aria-hidden="true">W</span>
-      <span className="leading-tight">{t.appName}</span>
+    <Link href="/" aria-label={t.appName} className="flex min-h-11 min-w-0 items-center gap-2 font-bold text-stone-900">
+      <Logo className="h-8 w-auto shrink-0" />
+      {/* Below sm the header has room for the mark only, next to four 44px controls. */}
+      <span className="hidden min-w-0 leading-tight sm:block">
+        <span className="block truncate">Wan Advertising</span>
+        <span className="block text-xs font-medium text-stone-500">{t.appTagline}</span>
+      </span>
     </Link>
   );
   const controls = (
@@ -100,7 +105,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {/* With a session the header is phone-only; the sidebar carries brand and controls from md up. */}
           <header className={`sticky top-0 z-10 border-b border-stone-200 bg-card/95 backdrop-blur print:hidden ${session ? "md:hidden" : ""}`}>
             <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2">
-              <div className="mr-auto">{brand}</div>
+              <div className="mr-auto min-w-0">{brand}</div>
               {controls}
             </div>
           </header>

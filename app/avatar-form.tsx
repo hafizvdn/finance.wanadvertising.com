@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { FileField } from "./file-field";
 import { setAvatar } from "@/lib/actions";
 import type { Dict } from "@/lib/i18n";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { shrinkPhotoInput } from "./shrink-photo";
 import { UserAvatar } from "./avatar";
@@ -19,7 +19,7 @@ export function AvatarForm({ user, t }: { user: { id: string; name: string; imag
       <UserAvatar user={user} className="size-20 text-xl" />
       <div className="min-w-0 flex-1 space-y-2">
         <Label htmlFor={`photo-${user.id}`}>{t.profilePhoto}</Label>
-        <Input id={`photo-${user.id}`} name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby={`photo-hint-${user.id}`}
+        <FileField chooseLabel={t.chooseFile} noneLabel={t.noFile} id={`photo-${user.id}`} name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby={`photo-hint-${user.id}`}
           onChange={async (e) => { setBusy(true); await shrinkPhotoInput(e.currentTarget); setBusy(false); }} />
         <p id={`photo-hint-${user.id}`} className="text-sm text-stone-500">{t.photoHint}</p>
         {state?.ok && <p role="status" className="text-sm text-emerald-700">{state.ok}</p>}

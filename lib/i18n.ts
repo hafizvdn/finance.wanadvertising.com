@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 
 const ms = {
   appName: "Kewangan Wan Advertising",
+  appTagline: "Kewangan",
   login: "Log Masuk",
   logout: "Log Keluar",
   username: "Nama pengguna",
@@ -20,6 +21,9 @@ const ms = {
   descriptionHint: "Contoh: Makan dengan klien ABC",
   receipt: "Resit",
   receiptHint: "Atau pilih gambar / PDF yang sedia ada",
+  chooseFile: "Pilih fail",
+  allMonths: "Semua bulan",
+  noFile: "Tiada fail dipilih",
   snapReceipt: "Ambil gambar resit",
   receiptOptional: "Resit (pilihan untuk kategori ini)",
   viewReceipt: "Lihat resit",
@@ -283,6 +287,7 @@ const ms = {
 
 const en: typeof ms = {
   appName: "Wan Advertising Finance",
+  appTagline: "Finance",
   login: "Log In",
   logout: "Log Out",
   username: "Username",
@@ -301,6 +306,9 @@ const en: typeof ms = {
   descriptionHint: "E.g. Lunch with client ABC",
   receipt: "Receipt",
   receiptHint: "Or choose an existing photo / PDF",
+  chooseFile: "Choose file",
+  allMonths: "All months",
+  noFile: "No file chosen",
   snapReceipt: "Snap receipt photo",
   receiptOptional: "Receipt (optional for this category)",
   viewReceipt: "View receipt",
