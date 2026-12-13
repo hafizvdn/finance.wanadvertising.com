@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"main": ".open-next/worker.js",
+	"main": "custom-worker.ts", // wraps .open-next/worker.js and adds the nightly backup
 	"name": "wan-finance",
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -8,8 +8,10 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
+	// Nightly database backup into R2 (backups/), 18:00 UTC = 2am Malaysia. Free on the Workers Free plan.
+	"triggers": { "crons": ["0 18 * * *"] },
 	"r2_buckets": [
-		// Private receipt / MC files. Create once: npx wrangler r2 bucket create wan-finance-receipts
+		// Private receipt / MC files and backups/. Create once: npx wrangler r2 bucket create wan-finance-receipts
 		{ "binding": "RECEIPTS", "bucket_name": "wan-finance-receipts" }
 	]
 }

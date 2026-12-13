@@ -7,6 +7,8 @@ import { logout, setLang, setTheme } from "@/lib/actions";
 import { Nav } from "./nav";
 import { Logo } from "./logo";
 import { Sidebar } from "./sidebar";
+import { SidebarToggle } from "./sidebar-toggle";
+import { cookies } from "next/headers";
 import { Breadcrumbs } from "./breadcrumbs";
 import { UserAvatar } from "./avatar";
 import { Icon } from "./icons";
@@ -27,16 +29,17 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [session, lang, t, theme] = await Promise.all([getSession(), getLang(), getT(), getTheme()]);
+  const [session, lang, t, theme, jar] = await Promise.all([getSession(), getLang(), getT(), getTheme(), cookies()]);
+  const collapsed = jar.get("sidebar")?.value === "collapsed";
   const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
   const isAdmin = session?.user.role === "admin";
 
   const brand = (
     <Link href="/" aria-label={t.appName} className="flex min-h-11 min-w-0 items-center gap-2 font-bold text-stone-900">
-      <Logo className="h-8 w-auto shrink-0" />
+      <Logo className="h-7 w-auto shrink-0" />
       {/* Below sm the header has room for the mark only, next to four 44px controls. */}
       <span className="hidden min-w-0 leading-tight sm:block">
-        <span className="block truncate">Wan Advertising</span>
+        <span className="block truncate text-sm">Wan Advertising</span>
         <span className="block text-xs font-medium text-stone-500">{t.appTagline}</span>
       </span>
     </Link>
@@ -48,14 +51,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <UserAvatar user={session.user} />
         </Link>
       )}
-      <form action={setTheme}>
+      <form action={setTheme} className="transition-[opacity,visibility] duration-200 sb-collapsed:md:invisible sb-collapsed:md:opacity-0">
         <input type="hidden" name="theme" value={nextTheme} />
         <Button variant="ghost" size="icon" className="text-muted-foreground"
           aria-label={`${t.switchTheme}: ${t[`theme_${nextTheme}`]}`} title={`${t.switchTheme}: ${t[`theme_${nextTheme}`]}`}>
           <Icon name="palette" className="size-5" />
         </Button>
       </form>
-      <form action={setLang}>
+      <form action={setLang} className="transition-[opacity,visibility] duration-200 sb-collapsed:md:invisible sb-collapsed:md:opacity-0">
         <input type="hidden" name="lang" value={lang === "ms" ? "en" : "ms"} />
         <Button variant="ghost" className="gap-1 px-2 text-muted-foreground" aria-label={lang === "ms" ? "Switch to English" : "Tukar ke Bahasa Melayu"}>
           <Icon name="globe" className="size-4" />
@@ -63,7 +66,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </Button>
       </form>
       {session && (
-        <form action={logout} className="ml-auto">
+        <form action={logout} className="ml-auto transition-[opacity,visibility] duration-200 sb-collapsed:md:invisible sb-collapsed:md:opacity-0">
           <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label={t.logout} title={t.logout}>
             <Icon name="logout" className="size-5" />
           </Button>
@@ -73,14 +76,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   );
 
   return (
-    <html lang={lang} data-theme={theme} className={`${geistSans.variable} h-full antialiased ${theme === "light" || theme === "meadow" || theme === "brutal" ? "" : "dark"}`}>
+    <html lang={lang} data-theme={theme} data-sidebar={collapsed ? "collapsed" : undefined} className={`${geistSans.variable} h-full antialiased ${theme === "light" || theme === "meadow" || theme === "brutal" ? "" : "dark"}`}>
       <body className="min-h-full font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-card focus:px-3 focus:py-2">
           {t.skipToContent}
         </a>
         {session && (
-          <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-stone-200 bg-card md:flex print:hidden">
-            <div className="border-b border-stone-200 px-4 py-2">{brand}</div>
+          <aside id="app-sidebar" className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col overflow-hidden transition-[width] duration-200 ease-out sb-collapsed:w-16 border-r border-stone-200 bg-card md:flex print:hidden">
+            <div className="flex items-center gap-1 border-b border-stone-200 py-2 pr-1 pl-3">
+              {/* Collapsed: the brand link hides and the toggle itself shows the logo, so clicking the logo opens the menu. */}
+              <div className="min-w-0 flex-1 sb-collapsed:hidden">{brand}</div>
+              <SidebarToggle collapsed={collapsed} labels={{ collapse: t.collapseMenu, expand: t.expandMenu }}
+                logo={<Logo className="h-6 w-auto" />} />
+            </div>
             <Sidebar adminLabel={t.tabManage} main={[
               { href: "/", label: t.tabClaims, icon: "receipt" },
               { href: "/leave", label: t.tabLeave, icon: "calendar" },
@@ -101,7 +109,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Sidebar>
           </aside>
         )}
-        <div className={session ? "md:pl-60" : ""}>
+        <div className={session ? "transition-[padding] duration-200 ease-out md:pl-60 sb-collapsed:md:pl-16" : ""}>
           {/* With a session the header is phone-only; the sidebar carries brand and controls from md up. */}
           <header className={`sticky top-0 z-10 border-b border-stone-200 bg-card/95 backdrop-blur print:hidden ${session ? "md:hidden" : ""}`}>
             <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2">

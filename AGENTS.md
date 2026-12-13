@@ -52,6 +52,7 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 | Profile pictures | `user.image` = R2 key (`avatars/…`), `setAvatar` in `lib/actions.ts`, `app/avatars/[id]` (owner or admin, cached by `?v=`), `app/avatar.tsx` `UserAvatar`, `app/avatar-form.tsx`, `/profile` |
 | Attendance | `lib/attendance.ts` (pure: CSV parse, `summariseMonth`), `lib/attendance-data.ts`, `lib/attendance-actions.ts`, `app/admin/attendance/*`; feeds `startPayrun` |
 | Deadline reminders | `lib/deadlines.ts` (pure dates + window), `lib/deadline-data.ts`, `lib/deadline-actions.ts`, `app/deadline-banner.tsx` (on `/` for admins and `/manage`); done marks are `setting` rows `done:<kind>:<period>` |
+| Backups | `lib/backup.ts` (Drizzle dump/restore, parents-first table order, skips sessions), `custom-worker.ts` (wrangler `main`: OpenNext fetch + nightly cron → R2 `backups/`, keeps 30), `scripts/backup.mjs` / `scripts/restore.mjs` (`npm run backup`, `npm run restore -- <file>`). New tables are included automatically |
 | First admin + categories | `scripts/setup.mjs` → `npm run setup -- <user> <pass> "<Full Name>"` |
 
 ## Rules that are easy to break

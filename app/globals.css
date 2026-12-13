@@ -3,6 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Desktop sidebar collapsed to icons (app/sidebar-toggle.tsx sets <html data-sidebar="collapsed">). */
+@custom-variant sb-collapsed (&:where([data-sidebar="collapsed"] *));
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
@@ -233,3 +235,6 @@
 
 /* A tappable row inside a list card (no shadcn equivalent). */
 @utility row-link { @apply flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/60 active:bg-muted; }
+
+/* Scrolls (wheel, touch, keyboard) but shows no scrollbar. */
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }

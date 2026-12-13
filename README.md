@@ -47,5 +47,35 @@ Tests: `npm test`. After changing `lib/schema.ts`: `npm run db:generate`, then `
 
 ## Backups
 
-Monthly: Supabase dashboard → Database → Backups (or `pg_dump`), and download the R2 bucket.
-LHDN expects records kept 7 years.
+**Automatic, free:** every night at 2am (Malaysia) the Worker's cron job saves the whole database to the private R2
+bucket as `backups/YYYY-MM-DD.json.gz` and keeps the newest 30 (`custom-worker.ts`, `lib/backup.ts`).
+Sign-in sessions are left out. Check it worked: Cloudflare dashboard → R2 → `wan-finance-receipts` → `backups/`.
+
+**By hand** (before risky changes, or if the free plan's 10 ms CPU limit ever stops the cron job):
+
+```powershell
+npm run backup                 # writes backups/YYYY-MM-DD.json.gz on this PC (git-ignored)
+```
+
+**Monthly, keep offline:** download the newest `backups/` file and the receipts/MC files from R2 to a safe place.
+LHDN expects records kept 7 years; 30 nightly files is not that.
+
+Backup files hold salaries, IC and bank numbers and password hashes: never share or commit them.
+
+**Restore** (into a new, empty database only; it refuses if the database already has users):
+
+```powershell
+npx wrangler r2 object get wan-finance-receipts/backups/2026-12-13.json.gz --file backups/2026-12-13.json.gz --remote
+```
+
+Point `DATABASE_URL` in `.env.local` at the new database, then:
+
+```powershell
+npm run db:migrate
+```
+
+```powershell
+npm run restore -- backups/2026-12-13.json.gz
+```
+
+Then point the Worker at it: `npx wrangler secret put DATABASE_URL`. Everyone has to sign in again.

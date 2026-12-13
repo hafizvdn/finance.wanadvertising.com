@@ -46,3 +46,6 @@ graphify-out/*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local database backups (salaries, IC numbers): never commit
+/backups/
