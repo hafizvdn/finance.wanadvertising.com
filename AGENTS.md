@@ -23,7 +23,7 @@ Staff use it on phones; one admin uses phone + desktop. UI is **Bahasa Melayu by
 
 - **Why things are the way they are:** [docs/PLAN.md](docs/PLAN.md) (decisions, statutory rules, open items, risks). Read the section for the area you touch.
 - **How to run / deploy:** [README.md](README.md).
-- **Status (2026-12-13):** stages 1 claims ✅, 2 MC/leave ✅, 3 payroll core 🟡 (PCB auto-calc, attendance import, deadline reminders still to do), UI/UX pass ✅. Stage 4 (Borang EA/E, filing) not started. Target: January 2027 payroll.
+- **Status (2026-12-13):** stages 1 claims ✅, 2 MC/leave ✅, 3 payroll core 🟡 (PCB auto-calc ✅; attendance import, deadline reminders still to do), UI/UX pass ✅. Stage 4 (Borang EA/E, filing) not started. Target: January 2027 payroll.
 
 ## Stack
 
@@ -43,7 +43,7 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 | Files (receipts, MC) | `lib/files.ts`: R2 binding `RECEIPTS`, keys `prefix/userId/uuid`, served only via owner-or-admin routes |
 | Claims | `lib/actions.ts`, `app/claims/*`, `app/claim-list.tsx`, `app/admin/page.tsx`, `app/admin/export` (CSV) |
 | Leave | `lib/leave.ts` (pure: `countHalfDays`, balances), `lib/leave-data.ts`, `lib/leave-actions.ts`, `app/leave/*`, `app/admin/leave`, `app/admin/holidays` |
-| Payroll | `lib/statutory.ts` (EPF/SOCSO/EIS/SKBBK tables), `lib/payroll.ts` (pure `computePay`), `lib/payroll-data.ts`, `lib/payroll-actions.ts`, `app/admin/payroll/*`, `app/admin/staff/[id]` (pay profile, advances), `app/payslips/*` |
+| Payroll | `lib/statutory.ts` (EPF/SOCSO/EIS/SKBBK tables), `lib/pcb.ts` (LHDN 2026 MTD formula), `lib/payroll.ts` (pure `computePay`), `lib/payroll-data.ts`, `lib/payroll-actions.ts`, `app/admin/payroll/*`, `app/admin/staff/[id]` (pay profile, advances), `app/payslips/*` |
 | Layout / UI kit | `app/layout.tsx`, `app/nav.tsx` (phone bottom tabs, header nav on md+), `app/manage/page.tsx` (admin hub), `app/ui.tsx` (`BackLink`, `EmptyState`), `app/icons.tsx` (inline Lucide paths), `app/globals.css` (`card`, `input`, `btn-*`, `icon-btn`, `badge`, `row-link`, `back-link` utilities) |
 | First admin + categories | `scripts/setup.mjs` → `npm run setup -- <user> <pass> "<Full Name>"` |
 
@@ -52,7 +52,7 @@ Local: Docker Postgres on **port 5434** (db `finance`, user/pass `wan`/`wan`). P
 - **Money is integer sen, leave is integer half-days.** Never store floats.
 - **Every server action and file route checks auth itself** (`requireUser` / `requireAdmin`, and owner-or-admin for single records). Staff must never see another staff's claim, leave, MC, payslip, IC or salary. Wrong owner → `notFound()`, not 403.
 - A `"use server"` file may export **only async actions**; shared constants and helpers go in `*-data.ts` or pure modules.
-- Pure logic (`leave.ts`, `payroll.ts`, `statutory.ts`, `money.ts`) has no DB or Next imports and has tests next to it (`*.test.mjs`, run with `npm test` = `node --test lib/`). Imports between `.ts` files in `lib/` that tests load use the explicit `.ts` extension.
+- Pure logic (`leave.ts`, `payroll.ts`, `statutory.ts`, `pcb.ts`, `money.ts`) has no DB or Next imports and has tests next to it (`*.test.mjs`, run with `npm test` = `node --test lib/`). Imports between `.ts` files in `lib/` that tests load use the explicit `.ts` extension.
 - Statutory tables were checked row by row against official PERKESO PDFs; change them only with a source, and add a test row. EPF was checked only against third-party calculators.
 - Payroll runs: `draft` can be edited or restarted; `final` is locked, marks included claims paid and counts advance repayments. Don't add edits to final runs.
 - Add every new UI string to both `ms` and `en` in `lib/i18n.ts`.

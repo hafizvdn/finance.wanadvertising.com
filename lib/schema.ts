@@ -29,6 +29,8 @@ export const user = pgTable("user", {
   bankName: text("bank_name"),
   bankAccount: text("bank_account"),
   skbbk: boolean("skbbk").notNull().default(true), // Lindung 24 Jam; false only if the staff opted out
+  pcbCategory: integer("pcb_category").$type<1 | 2 | 3>().notNull().default(1), // see lib/pcb.ts
+  children: integer("children").notNull().default(0), // qualifying children for PCB relief
 });
 
 export const session = pgTable("session", {
@@ -168,6 +170,7 @@ export const payslip = pgTable("payslip", {
   claimsSen: integer("claims_sen").notNull().default(0),
   advanceSen: integer("advance_sen").notNull().default(0),
   pcbSen: integer("pcb_sen").notNull().default(0),
+  pcbManual: boolean("pcb_manual").notNull().default(false), // admin typed the PCB; otherwise auto-calculated
   // results
   basicSen: integer("basic_sen").notNull(),
   unpaidDeductSen: integer("unpaid_deduct_sen").notNull(),

@@ -14,7 +14,7 @@ export type PayInput = {
   lateMinutes: number;
   claimsSen: number; // reimbursements: paid with salary, outside gross, no EPF/SOCSO/EIS/PCB
   advanceSen: number; // salary advance repayment this month
-  pcbSen: number; // entered by admin from LHDN's PCB calculator
+  pcbSen: number; // from lib/pcb.ts, or typed by the admin
   citizenship: Citizenship;
   age: number;
   skbbk: boolean;

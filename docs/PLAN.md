@@ -44,7 +44,7 @@ Free-tier limits to watch:
 2. **MC / leave** ✅ built 2026-12-13: apply, attach MC photo, admin approves, leave balances, public holidays.
 3. **Payroll** 🟡 core built 2026-12-13: salary, EPF/SOCSO/EIS/SKBBK, unpaid leave/absence/lateness,
    advances, claims with salary, payslip (print → PDF), payment list, statutory summary.
-   Still to do: PCB auto-calculation, attendance import, deadline reminders.
+   PCB auto-calculation ✅ 2026-12-13. Still to do: attendance import, deadline reminders.
    - **UI/UX pass** ✅ 2026-12-13: phone bottom tab bar, admin "Urus" hub (`/manage`), 44px touch targets, focus rings.
 4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
 
@@ -144,7 +144,15 @@ Decided while building (2026-12-13):
 - Age 60+: EPF citizen 0% / employer 4%, SOCSO employer-only, no EIS.
 
 Built decisions:
-- **PCB is entered by admin** each month from LHDN's PCB calculator (not auto-calculated yet).
+- **PCB is auto-calculated** (2026-12-13) in `lib/pcb.ts` from LHDN's *Specification for MTD
+  Calculations Using Computerized Calculation for 2026* (normal remuneration formula, Table 1,
+  2-decimal truncation, round up to 5 sen, under RM10 not deducted). Tested against the spec's
+  Exhibit 5 example (RM5,500, category 3, 3 children → RM110.00 Jan and Feb).
+  Inputs: staff profile PCB category (1/2/3) + qualifying children; YTD from **finalised** payslips
+  earlier in the same year. Admin can type an override per payslip; blank = auto.
+  Not modelled (override instead): zakat, TP1 extra reliefs, disability reliefs, higher child reliefs,
+  bonus/additional remuneration, previous employer's YTD, non-residents (30% flat).
+  Months must be finalised in order, or the next month's YTD is short.
 - Days worked (daily-rated), absence and late minutes are typed in on the payroll screen
   until the fingerprint import exists. Unpaid leave comes from approved leave automatically.
 - Lateness uses 8 working hours per day (`HOURS_PER_DAY` in `lib/payroll.ts`).

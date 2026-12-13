@@ -56,6 +56,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
             <span>KWSP: {formatRM(p.epfEe)}</span>
             <span>PERKESO: {formatRM(p.socsoEe + p.skbbkEe)}</span>
             <span>SIP: {formatRM(p.eisEe)}</span>
+            <span>PCB: {formatRM(p.pcbSen)}{p.pcbManual ? ` (${t.pcbManualTag})` : ""}</span>
             {p.claimsSen > 0 && <span>{t.claimsLabel}: +{formatRM(p.claimsSen)}</span>}
             {p.unpaidDeductSen + p.lateDeductSen > 0 && <span>{t.deductions}: −{formatRM(p.unpaidDeductSen + p.lateDeductSen)}</span>}
           </div>
@@ -70,7 +71,9 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
                 <Num name="absent" label={t.absentDays} value={days(p.absentHalfDays)} step="0.5" />
               </>)}
               <Num name="late" label={t.lateMinutes} value={p.lateMinutes ? String(p.lateMinutes) : ""} step="1" />
-              <Num name="pcb" label={t.pcb} value={rm(p.pcbSen)} step="0.01" />
+              {/* Blank = auto; the placeholder shows the auto figure. A manual amount stays until cleared. */}
+              <Num name="pcb" label={t.pcb} value={p.pcbManual ? (p.pcbSen / 100).toFixed(2) : ""} step="0.01"
+                placeholder={p.pcbManual ? undefined : `${t.pcbAuto} ${(p.pcbSen / 100).toFixed(2)}`} />
               <Num name="advance" label={t.advanceRepay} value={rm(p.advanceSen)} step="0.01" />
               <button className="btn-ghost self-end">{t.recalc}</button>
             </form>
@@ -140,11 +143,11 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
   );
 }
 
-function Num({ name, label, value, step }: { name: string; label: string; value: string; step: string }) {
+function Num({ name, label, value, step, placeholder }: { name: string; label: string; value: string; step: string; placeholder?: string }) {
   return (
     <label className="text-xs text-stone-600">
       {label}
-      <input name={name} type="number" min={0} step={step} defaultValue={value} className="input mt-1 py-1.5 text-sm" />
+      <input name={name} type="number" min={0} step={step} defaultValue={value} placeholder={placeholder} className="input mt-1 py-1.5 text-sm" />
     </label>
   );
 }

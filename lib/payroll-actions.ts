@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { and, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, lte, sum } from "drizzle-orm";
 import { requireAdmin } from "./auth";
 import { getDb } from "./db";
 import { advance, claim, leave, payrun, payslip, setting, user } from "./schema";
@@ -11,6 +11,7 @@ import { countHalfDays } from "./leave";
 import { getHolidaySet } from "./leave-data";
 import { ageAt, computePay, monthEnd, type PayInput } from "./payroll";
 import { advanceBalances, COMPANY_KEYS } from "./payroll-data";
+import { pcb } from "./pcb";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -29,11 +30,14 @@ export async function saveProfile(fd: FormData) {
   const payType = fd.get("payType") === "daily" ? "daily" : fd.get("payType") === "monthly" ? "monthly" : null;
   const citizenship = (["citizen", "pr", "foreign"] as const).find((c) => c === fd.get("citizenship")) ?? "citizen";
   const birth = str(fd, "birthDate"), joined = str(fd, "joinedOn");
+  const pcbCategory = ([1, 2, 3] as const).find((c) => c === Number(fd.get("pcbCategory"))) ?? 1;
+  const kids = Number(str(fd, "children") || 0), children = Number.isInteger(kids) && kids >= 0 && kids <= 20 ? kids : 0;
   await getDb().update(user).set({
     position: opt("position"), payType, rateSen: parseRinggit(str(fd, "rate")), citizenship,
     birthDate: isDate(birth) ? birth : null, joinedOn: isDate(joined) ? joined : null,
     icNo: opt("icNo"), epfNo: opt("epfNo"), socsoNo: opt("socsoNo"), taxNo: opt("taxNo"),
     bankName: opt("bankName"), bankAccount: opt("bankAccount"), skbbk: fd.get("skbbk") === "on",
+    pcbCategory, children,
   }).where(eq(user.id, userId));
   revalidatePath(`/admin/staff/${userId}`);
 }
@@ -52,12 +56,35 @@ export async function addAdvance(fd: FormData) {
 // --- Monthly run ---
 
 type Staff = typeof user.$inferSelect;
+type Ytd = { gross: number; epf: number; pcb: number };
 
 function payInput(s: Staff, month: string, edits: Omit<PayInput, "payType" | "rateSen" | "citizenship" | "age" | "skbbk">): PayInput {
   return {
     ...edits, payType: s.payType!, rateSen: s.rateSen!, citizenship: s.citizenship ?? "citizen",
     age: s.birthDate ? ageAt(s.birthDate, month) : 30, skbbk: s.skbbk,
   };
+}
+
+/** Year-to-date totals per staff from finalised payslips earlier in the same year (PCB's Y, K, X). */
+async function ytdBefore(month: string) {
+  const rows = await getDb()
+    .select({ userId: payslip.userId, gross: sum(payslip.grossSen), epf: sum(payslip.epfEe), pcb: sum(payslip.pcbSen) })
+    .from(payslip).innerJoin(payrun, eq(payrun.month, payslip.month))
+    .where(and(eq(payrun.status, "final"), gte(payslip.month, `${month.slice(0, 4)}-01`), lt(payslip.month, month)))
+    .groupBy(payslip.userId);
+  return new Map(rows.map((r) => [r.userId, { gross: Number(r.gross), epf: Number(r.epf), pcb: Number(r.pcb) } as Ytd]));
+}
+
+/** Works out pay, then PCB from this month's gross and EPF unless the admin typed one (manualSen). */
+function payWithPcb(input: PayInput, s: Staff, month: string, ytd: Ytd | undefined, manualSen: number | null) {
+  const first = computePay({ ...input, pcbSen: 0 });
+  const pcbSen = manualSen ?? pcb({
+    category: s.pcbCategory, children: s.children, month: Number(month.slice(5)),
+    grossSen: first.grossSen, epfSen: first.epfEe,
+    ytdGrossSen: ytd?.gross ?? 0, ytdEpfSen: ytd?.epf ?? 0, ytdPcbSen: ytd?.pcb ?? 0,
+  });
+  const final = { ...input, pcbSen };
+  return { ...final, ...computePay(final), pcbManual: manualSen !== null };
 }
 
 export async function startPayrun(fd: FormData) {
@@ -72,13 +99,14 @@ export async function startPayrun(fd: FormData) {
   const [inserted] = await db.insert(payrun).values({ month }).onConflictDoNothing().returning();
   if (!inserted) redirect(`/admin/payroll/${month}`); // already exists
 
-  const [staff, holidays, balances, unpaid, claims] = await Promise.all([
+  const [staff, holidays, balances, unpaid, claims, ytd] = await Promise.all([
     db.select().from(user).where(eq(user.banned, false)),
     getHolidaySet(),
     advanceBalances(),
     db.select().from(leave).where(and(eq(leave.type, "unpaid"), eq(leave.status, "approved"), lte(leave.startDate, end), gte(leave.endDate, start))),
     db.select({ id: claim.id, userId: claim.userId, amountSen: claim.amountSen }).from(claim)
       .where(and(eq(claim.status, "approved"), isNull(claim.payMonth), lte(claim.reviewedAt, cutoff))),
+    ytdBefore(month),
   ]);
 
   const rows = staff.filter((s) => s.payType && s.rateSen).map((s) => {
@@ -90,7 +118,7 @@ export async function startPayrun(fd: FormData) {
     // shortcut: repays the sum of monthly amounts across all advances, capped at the balance; admin can edit.
     const advanceSen = adv && adv.balance > 0 ? Math.min(adv.monthly, adv.balance) : 0;
     const input = payInput(s, month, { workedHalfDays: 0, unpaidHalfDays, absentHalfDays: 0, lateMinutes: 0, claimsSen, advanceSen, pcbSen: 0 });
-    return { month, userId: s.id, ...input, ...computePay(input) };
+    return { month, userId: s.id, ...payWithPcb(input, s, month, ytd.get(s.id), null) };
   });
   if (rows.length) await db.insert(payslip).values(rows);
   // Reserve the claims for this month so they aren't counted twice; cleared on restart, paid on finalise.
@@ -113,15 +141,18 @@ export async function updatePayslip(fd: FormData) {
   const [s] = await db.select().from(user).where(eq(user.id, p.userId));
   const worked = halfDays(str(fd, "worked")), unpaid = halfDays(str(fd, "unpaid")), absent = halfDays(str(fd, "absent"));
   const late = Number(str(fd, "late") || 0);
-  const pcbSen = sen(str(fd, "pcb")), advanceSen = sen(str(fd, "advance"));
-  if (worked === null || unpaid === null || absent === null || pcbSen === null || advanceSen === null
+  // PCB left blank = auto-calculate; a typed amount (even 0) overrides it.
+  const pcbRaw = str(fd, "pcb"), manualPcb = pcbRaw === "" ? null : sen(pcbRaw), advanceSen = sen(str(fd, "advance"));
+  if (worked === null || unpaid === null || absent === null || (pcbRaw !== "" && manualPcb === null) || advanceSen === null
     || !Number.isInteger(late) || late < 0 || late > 10_000) return;
   // Uses the staff profile as it is now, so fixing a profile then saving the row updates its rates.
-  const input = payInput({ ...s, payType: s.payType ?? p.payType, rateSen: s.rateSen ?? p.rateSen }, p.month, {
+  const staff = { ...s, payType: s.payType ?? p.payType, rateSen: s.rateSen ?? p.rateSen };
+  const input = payInput(staff, p.month, {
     workedHalfDays: worked, unpaidHalfDays: unpaid, absentHalfDays: absent, lateMinutes: late,
-    claimsSen: p.claimsSen, advanceSen, pcbSen,
+    claimsSen: p.claimsSen, advanceSen, pcbSen: 0,
   });
-  await db.update(payslip).set({ ...input, ...computePay(input) }).where(eq(payslip.id, id));
+  const ytd = (await ytdBefore(p.month)).get(p.userId);
+  await db.update(payslip).set(payWithPcb(input, staff, p.month, ytd, manualPcb)).where(eq(payslip.id, id));
   revalidatePath(`/admin/payroll/${p.month}`);
 }
 

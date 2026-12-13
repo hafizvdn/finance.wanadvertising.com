@@ -71,6 +71,19 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
         {field("epfNo", t.epfNo)}
         {field("socsoNo", t.socsoNo)}
         {field("taxNo", t.taxNo)}
+        <div>
+          <label className="label" htmlFor="pcbCategory">{t.pcbCategory}</label>
+          <select id="pcbCategory" name="pcbCategory" defaultValue={s.pcbCategory} className="input">
+            <option value={1}>{t.pcbCat1}</option>
+            <option value={2}>{t.pcbCat2}</option>
+            <option value={3}>{t.pcbCat3}</option>
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="children">{t.children}</label>
+          <input id="children" name="children" type="number" min={0} max={20} step={1} defaultValue={s.children} className="input" />
+          <span className="mt-1 block text-xs text-stone-500">{t.childrenHint}</span>
+        </div>
         {field("bankName", t.bankName)}
         {field("bankAccount", t.bankAccount, { inputMode: "numeric" })}
         <label className="flex items-start gap-2 sm:col-span-2">
