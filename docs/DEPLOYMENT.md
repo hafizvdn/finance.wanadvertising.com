@@ -16,7 +16,7 @@ Commands are for PowerShell on Windows, run from the project folder.
 | Receipts, MC files, avatars, nightly backups | Cloudflare R2 bucket `wan-finance-receipts` (private) | 10 GB storage |
 | Nightly backup job (2am Malaysia) | Cron trigger on the same Worker | Same 10 ms CPU limit |
 | Database | Supabase Postgres, region Singapore | 500 MB; **project pauses after 7 days with no activity** |
-| Domain | `finance.wanadvertising.com` on Cloudflare | none |
+| Domain | `hr.wanadvertising.com` on Cloudflare | none |
 
 About 20 staff use far less than these limits. The two to watch are the **10 ms CPU** limit (see [Checks after deploy](#checks-after-deploy))
 and the **Supabase pause** (the nightly backup touches the database every day, which counts as activity).
@@ -42,14 +42,15 @@ and the **Supabase pause** (the nightly backup touches the database every day, w
    - **Session pooler** (port **5432** on the `pooler.supabase.com` host): for migrations, setup, backup and restore from your PC.
      The direct connection is IPv6 only on the free plan, so use the session pooler from home or office internet.
 
-Never paste these strings into chat, commits or screenshots. They contain the password.
+Never paste these strings into chat, commits or screenshots once the password is in them.
+If the password has special characters (`@ : / # ? %`), replace each with its percent code (`@` is `%40`, `:` is `%3A`, `/` is `%2F`, `#` is `%23`, `?` is `%3F`, `%` is `%25`), or reset the password to letters and digits only.
 
 ## 2. Create the tables and the first admin
 
 Point the scripts at Supabase for this PowerShell window only, so `.env.local` stays on the local database:
 
 ```powershell
-$env:DATABASE_URL = Read-Host "Session pooler connection string"
+$s = Read-Host "Session pooler connection string" -AsSecureString; $env:DATABASE_URL = [System.Net.NetworkCredential]::new("", $s).Password
 ```
 
 ```powershell
@@ -86,7 +87,7 @@ Run each command and paste the value when wrangler asks for it. The value never 
 npx wrangler secret put DATABASE_URL
 ```
 
-Paste the **transaction pooler** string (port 6543).
+Paste the **transaction pooler** string (port 6543), with your real password in it.
 
 ```powershell
 npx wrangler secret put BETTER_AUTH_SECRET
@@ -104,13 +105,37 @@ Use a different value from local development. Changing it later signs everyone o
 npx wrangler secret put BETTER_AUTH_URL
 ```
 
-Paste exactly `https://finance.wanadvertising.com` (no trailing slash). It is used for origin checks.
+Paste exactly `https://hr.wanadvertising.com` (no trailing slash). It is used for origin checks.
+
+The approver's WhatsApp number is **not** a secret: after the first sign-in, set it in the app (Urus → WhatsApp kelulusan)
+and change it there whenever you like. The optional secret `ADMIN_WHATSAPP` is only a fallback used when that field is empty.
+
+### 4b. Hyperdrive (database route, free)
+
+Without it the Worker opens a new connection straight to Supabase on every request; some of those stalled and
+left pages stuck on the grey loading boxes. Hyperdrive keeps warm, pooled connections near Supabase.
+`lib/db.ts` uses it whenever the `HYPERDRIVE` binding exists and falls back to `DATABASE_URL` otherwise.
+
+Give Hyperdrive the **session pooler** string (port 5432), not the transaction pooler: Hyperdrive does its own pooling.
+The masked prompt keeps the password off the screen and out of PowerShell history:
 
 ```powershell
-npx wrangler secret put ADMIN_WHATSAPP
+$s = Read-Host "Session pooler string" -AsSecureString; $env:HD_URL = [System.Net.NetworkCredential]::new("", $s).Password
 ```
 
-Paste the approver's number with the country code, digits only, e.g. `60123456789`.
+```powershell
+npx wrangler hyperdrive create wan-db --connection-string="$env:HD_URL"; Remove-Item Env:HD_URL
+```
+
+It prints an `id`. Put it in `wrangler.jsonc`:
+
+```jsonc
+"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<the id>" }],
+```
+
+Keep the `DATABASE_URL` secret too: the nightly backup and the fallback still use it.
+If you reset the database password, update Hyperdrive as well: `npx wrangler hyperdrive update <id> --connection-string="…"`
+(same masked prompt).
 
 ## 5. Deploy
 
@@ -123,11 +148,12 @@ OpenNext prints a warning that Windows isn't fully supported. The build works he
 strangely, run the same command from WSL.
 
 Then add the domain: Cloudflare dashboard → Workers & Pages → `wan-finance` → Settings → **Domains & Routes** →
-Add → Custom domain → `finance.wanadvertising.com`.
+Add → Custom domain → `hr.wanadvertising.com`.
+(`wrangler.jsonc` already lists it under `routes`, so `npm run deploy` attaches it for you when the domain's zone is in your Cloudflare account.)
 
 ## 6. First sign-in
 
-1. Open `https://finance.wanadvertising.com` and sign in as the first admin.
+1. Open `https://hr.wanadvertising.com` and sign in as the first admin.
 2. Staff → your own row → **Reset password** to a new one. This also signs out any other session.
 3. Fill in Gaji → **Maklumat Syarikat** (company name, SSM, employer numbers). They are printed on payslips and Borang EA.
 4. Add the public holidays for the year (Cuti Umum).
@@ -164,7 +190,7 @@ npm test; npx tsc --noEmit; npx eslint .
 so the new code never runs against old tables. Take a backup first:
 
 ```powershell
-$env:DATABASE_URL = Read-Host "Session pooler connection string"
+$s = Read-Host "Session pooler connection string" -AsSecureString; $env:DATABASE_URL = [System.Net.NetworkCredential]::new("", $s).Password
 ```
 
 ```powershell
@@ -209,7 +235,7 @@ Backup files hold salaries, IC and bank numbers and password hashes. Never share
 3. Create the tables, then load the data:
 
    ```powershell
-   $env:DATABASE_URL = Read-Host "NEW project session pooler string"
+   $s = Read-Host "NEW project session pooler string" -AsSecureString; $env:DATABASE_URL = [System.Net.NetworkCredential]::new("", $s).Password
    ```
 
    ```powershell

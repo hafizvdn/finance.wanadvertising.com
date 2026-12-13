@@ -6,11 +6,13 @@ import { revalidatePath } from "next/cache";
 import { and, count, eq, gte, lt } from "drizzle-orm";
 import { getAuth, requireAdmin, requireUser } from "./auth";
 import { getDb } from "./db";
-import { claim, claimCategory, loginFailure, user } from "./schema";
+import { claim, claimCategory, loginFailure, setting, user } from "./schema";
 import { clientIp, isLocked, userKey, WINDOW_MS } from "./login-limit";
 import { parseRinggit } from "./money";
 import { getT, THEMES } from "./i18n";
 import { bucket, hasFile, putFile, validFile } from "./files";
+import { cleanWhatsapp } from "./whatsapp";
+import { WA_KEY } from "./whatsapp-data";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -186,6 +188,23 @@ export async function toggleCategory(fd: FormData) {
   const value = fd.get("value") === "true";
   await getDb().update(claimCategory).set({ [field]: !value }).where(eq(claimCategory.id, id));
   revalidatePath("/admin/categories");
+}
+
+/** Approver's WhatsApp number for the "notify" buttons on claims and leave. Blank clears it (the ADMIN_WHATSAPP secret is then used, if set). */
+export async function saveWhatsapp(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const t = await getT();
+  const raw = str(fd, "whatsapp");
+  const db = getDb();
+  if (raw === "") {
+    await db.delete(setting).where(eq(setting.key, WA_KEY));
+  } else {
+    const value = cleanWhatsapp(raw);
+    if (!value) return { error: t.whatsappInvalid };
+    await db.insert(setting).values({ key: WA_KEY, value }).onConflictDoUpdate({ target: setting.key, set: { value } });
+  }
+  revalidatePath("/manage");
+  return { ok: t.saved };
 }
 
 /** Profile picture: staff set their own; admins can set anyone's. Images only; "remove" clears it. */

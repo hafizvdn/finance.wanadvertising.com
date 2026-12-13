@@ -36,7 +36,8 @@ function Inner({ id, name, options, defaultValue, value, onValueChange, classNam
         onValueChange?.(real);
       }}>
         {/* Label given directly so it is in the server HTML too (Radix fills it only after hydration). */}
-        <SelectTrigger id={id} className={cn("w-full", className)}><SelectValue>{options.find((o) => o.value === v)?.label}</SelectValue></SelectTrigger>
+        {/* Value gets width 0 + flex-1 (Radix drops className on SelectValue, so it is set from the trigger): a long staff name is cut with "…" instead of widening the form. */}
+        <SelectTrigger id={id} className={cn("w-full min-w-0 *:data-[slot=select-value]:w-0 *:data-[slot=select-value]:flex-1", className)}><SelectValue><span className="block truncate">{options.find((o) => o.value === v)?.label}</span></SelectValue></SelectTrigger>
         <SelectContent position="popper">
           {options.map((o) => <SelectItem key={o.value} value={o.value === "" ? NONE : o.value}>{o.label}</SelectItem>)}
         </SelectContent>

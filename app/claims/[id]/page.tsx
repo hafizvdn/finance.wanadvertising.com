@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
+import { getAdminWhatsapp } from "@/lib/whatsapp-data";
 import { claim } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import { cancelClaim, reviewClaim } from "@/lib/actions";
@@ -27,7 +28,7 @@ export default async function ClaimPage({ params, searchParams }: PageProps<"/cl
     `Salam, saya ${c.staffName} telah hantar tuntutan #${c.id}: ` +
     `${c.category} ${formatRM(c.amountSen)} (${c.spentOn}) - ${c.description}. ` +
     `Sila semak: ${appUrl}/claims/${c.id}`;
-  const waLink = `https://wa.me/${process.env.ADMIN_WHATSAPP ?? ""}?text=${encodeURIComponent(waText)}`;
+  const waLink = `https://wa.me/${await getAdminWhatsapp()}?text=${encodeURIComponent(waText)}`;
 
   return (
     <div className="space-y-4">

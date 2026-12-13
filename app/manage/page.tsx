@@ -8,13 +8,16 @@ import { lastMonth } from "@/lib/payroll-data";
 import { Icon, type IconName } from "../icons";
 import { Card } from "@/components/ui/card";
 import { DeadlineBanner } from "../deadline-banner";
+import { WhatsappForm } from "../whatsapp-form";
+import { getAdminWhatsapp } from "@/lib/whatsapp-data";
 
 export default async function ManagePage() {
   await requireAdmin();
   const db = getDb();
   const month = lastMonth();
-  const [t, [claims], [leaves], [run]] = await Promise.all([
+  const [t, wa, [claims], [leaves], [run]] = await Promise.all([
     getT(),
+    getAdminWhatsapp(),
     db.select({ n: count() }).from(claim).where(eq(claim.status, "pending")),
     db.select({ n: count() }).from(leave).where(eq(leave.status, "pending")),
     db.select({ status: payrun.status }).from(payrun).where(eq(payrun.month, month)),
@@ -51,6 +54,7 @@ export default async function ManagePage() {
           </li>
         ))}
       </ul>
+      <Card className="px-4 text-base"><WhatsappForm value={wa} t={t} /></Card>
     </div>
   );
 }

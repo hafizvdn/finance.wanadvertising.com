@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { requireUser } from "@/lib/auth";
 import { getT, msDict } from "@/lib/i18n";
+import { getAdminWhatsapp } from "@/lib/whatsapp-data";
 import { leave } from "@/lib/schema";
 import { halfDaysToText } from "@/lib/leave";
 import { cancelLeave, reviewLeave } from "@/lib/leave-actions";
@@ -28,7 +29,7 @@ export default async function LeavePage({ params, searchParams }: PageProps<"/le
     `Salam, saya ${l.staffName} memohon ${typeLabel(msDict, l.type)} ` +
     `${dateRange(l)}${l.half ? (l.half === "am" ? " (pagi)" : " (petang)") : ""}, ${halfDaysToText(l.halfDays)} hari. ` +
     `Sebab: ${l.reason}. Sila semak: ${process.env.BETTER_AUTH_URL ?? ""}/leave/${l.id}`;
-  const waLink = `https://wa.me/${process.env.ADMIN_WHATSAPP ?? ""}?text=${encodeURIComponent(waText)}`;
+  const waLink = `https://wa.me/${await getAdminWhatsapp()}?text=${encodeURIComponent(waText)}`;
 
   return (
     <div className="space-y-4">

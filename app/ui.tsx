@@ -31,7 +31,7 @@ export function Split({ children, aside }: { children: React.ReactNode; aside: R
   return (
     <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6 lg:space-y-0">
       <div className="min-w-0 space-y-4">{children}</div>
-      <aside className="@container space-y-4">{aside}</aside>
+      <aside className="@container min-w-0 space-y-4">{aside}</aside>
     </div>
   );
 }

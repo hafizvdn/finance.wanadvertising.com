@@ -4,11 +4,17 @@
 	"name": "wan-finance",
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	// Keeps request logs (incl. errors and cancelled requests) in the dashboard: Workers & Pages > wan-finance > Observability.
+	"observability": { "enabled": true },
+	// Pooled route to Supabase (session pooler). lib/db.ts uses it; see docs/DEPLOYMENT.md step 4b.
+	"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "242b3e3b9db34f3e857761e8a3de5701", "localConnectionString": "postgres://wan:wan@localhost:5434/finance" }],
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
 	// Nightly database backup into R2 (backups/), 18:00 UTC = 2am Malaysia. Free on the Workers Free plan.
+	// Custom domain: Cloudflare creates the DNS record and certificate. The domain's zone must be in the same Cloudflare account.
+	"routes": [{ "pattern": "hr.wanadvertising.com", "custom_domain": true }],
 	"triggers": { "crons": ["0 18 * * *"] },
 	"r2_buckets": [
 		// Private receipt / MC files and backups/. Create once: npx wrangler r2 bucket create wan-finance-receipts
