@@ -1,7 +1,7 @@
 import { asc } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
 import { publicHoliday } from "@/lib/schema";
 import { getCarryMax } from "@/lib/leave-data";
 import { addHoliday, removeHoliday, setCarryMax } from "@/lib/leave-actions";
@@ -10,11 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Split } from "../../ui";
+import { DateField } from "../../date-field";
 
 export default async function HolidaysPage() {
   await requireAdmin();
-  const [t, holidays, carryMax] = await Promise.all([
+  const [t, lang, holidays, carryMax] = await Promise.all([
     getT(),
+    getLang(),
     getDb().select().from(publicHoliday).orderBy(asc(publicHoliday.date)),
     getCarryMax(),
   ]);
@@ -26,7 +28,7 @@ export default async function HolidaysPage() {
       <Card className="px-4 text-base"><form action={addHoliday} className="flex flex-wrap items-end gap-3">
         <div>
           <Label className="mb-2" htmlFor="h-date">{t.date}</Label>
-          <Input id="h-date" name="date" type="date"  required />
+          <DateField id="h-date" name="date" lang={lang} placeholder={t.pickDate} required />
         </div>
         <div className="flex-1">
           <Label className="mb-2" htmlFor="h-name">{t.name}</Label>

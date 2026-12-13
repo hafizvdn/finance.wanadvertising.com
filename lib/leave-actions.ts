@@ -30,7 +30,7 @@ export async function applyLeave(_: FormState, fd: FormData): Promise<FormState>
   if (!type || !isDate(start) || !isDate(end) || !reason || end < start) return { error: t.errRequired };
   if (start.slice(0, 4) !== end.slice(0, 4)) return { error: t.errCrossYear };
   if (NEEDS_DOC.includes(type) && !hasFile(file)) return { error: t.errDoc };
-  if (hasFile(file) && !validFile(file)) return { error: t.errFile };
+  if (hasFile(file) && !(await validFile(file))) return { error: t.errFile };
 
   const halfDays = countHalfDays(type, start, end, half, await getHolidaySet());
   if (!halfDays) return { error: t.errZeroDays };

@@ -105,7 +105,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {/* With a session the header is phone-only; the sidebar carries brand and controls from md up. */}
           <header className={`sticky top-0 z-10 border-b border-stone-200 bg-card/95 backdrop-blur print:hidden ${session ? "md:hidden" : ""}`}>
             <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2">
-              <div className="mr-auto min-w-0">{brand}</div>
+              <div className="mr-auto min-w-0">{session && brand}</div>
               {controls}
             </div>
           </header>

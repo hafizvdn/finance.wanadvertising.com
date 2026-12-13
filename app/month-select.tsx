@@ -1,5 +1,5 @@
 import type { Lang } from "@/lib/i18n";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect } from "./form-select";
 
 /** "2026-11" → "November 2026" in the app language (the native month picker follows the browser instead). */
 export function monthLabel(month: string, lang: Lang) {
@@ -8,8 +8,10 @@ export function monthLabel(month: string, lang: Lang) {
 }
 
 /** Month dropdown, newest first: from `ahead` months after today back over `back` months. Keeps `value` if older. */
-export function MonthSelect({ id, name, value, lang, back = 24, ahead = 1, empty, required }: {
-  id: string; name: string; value?: string; lang: Lang; back?: number; ahead?: number; empty?: string; required?: boolean;
+export function MonthSelect({ id, name, value, lang, back = 24, ahead = 1, empty }: {
+  id: string; name: string; value?: string; lang: Lang; back?: number; ahead?: number; empty?: string;
+  /** Kept for callers; always satisfied, since without `empty` a month is always selected. */
+  required?: boolean;
 }) {
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kuala_Lumpur" }));
   const months: string[] = [];
@@ -19,9 +21,8 @@ export function MonthSelect({ id, name, value, lang, back = 24, ahead = 1, empty
   }
   if (value && !months.includes(value)) months.push(value);
   return (
-    <NativeSelect id={id} name={name} defaultValue={value ?? ""} required={required} className="min-w-44">
-      {empty !== undefined && <NativeSelectOption value="">{empty}</NativeSelectOption>}
-      {months.map((m) => <NativeSelectOption key={m} value={m}>{monthLabel(m, lang)}</NativeSelectOption>)}
-    </NativeSelect>
+    // No value: the empty option if there is one, else the first month (as a native select would).
+    <FormSelect id={id} name={name} defaultValue={value ?? (empty !== undefined ? "" : undefined)} className="min-w-44"
+      options={[...(empty !== undefined ? [{ value: "", label: empty }] : []), ...months.map((m) => ({ value: m, label: monthLabel(m, lang) }))]} />
   );
 }

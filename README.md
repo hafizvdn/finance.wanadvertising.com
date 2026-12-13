@@ -28,12 +28,22 @@ Tests: `npm test`. After changing `lib/schema.ts`: `npm run db:generate`, then `
 4. Secrets on the Worker:
    ```powershell
    npx wrangler secret put DATABASE_URL
-   npx wrangler secret put BETTER_AUTH_SECRET
-   npx wrangler secret put BETTER_AUTH_URL      # https://finance.wanadvertising.com
+   npx wrangler secret put BETTER_AUTH_SECRET   # long random value: openssl rand -base64 32
+   npx wrangler secret put BETTER_AUTH_URL      # exactly https://finance.wanadvertising.com (used for origin checks)
    npx wrangler secret put ADMIN_WHATSAPP       # 60xxxxxxxxx
    ```
 5. `npm run deploy`
 6. Cloudflare dashboard → Worker `wan-finance` → Settings → Domains → add `finance.wanadvertising.com`.
+7. Sign in as the first admin and **change its password** (Staff → Reset password): the setup argument stays in your shell history.
+8. Optional: Cloudflare dashboard → Security → WAF → rate limiting rule on `/login` (the app already limits failed sign-ins itself).
+
+## Security notes
+
+- No public auth API: Better Auth is only called server-side (server actions), so `/api/auth/*` doesn't exist.
+- Failed sign-ins: 5 per IP + username and 20 per IP in 15 minutes, then locked for the rest of the window (`lib/login-limit.ts`, table `login_failure`).
+- Sessions: 7 days, extended by each day of use. Resetting a password signs that person out everywhere.
+- Uploads must really be JPEG, PNG, WebP or PDF (first bytes are checked), and stored files are served with a sandbox CSP.
+- `proxy.ts` sets a per-request nonce CSP; `next.config.ts` sets the other security headers.
 
 ## Backups
 

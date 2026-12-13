@@ -198,7 +198,7 @@
   [data-theme="brutal"] [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]) { font-weight: 700; }
   [data-theme="brutal"] [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]):hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 0 #000; }
   [data-theme="brutal"] [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]):active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 0 #000; }
-  [data-theme="brutal"] :is([data-slot="input"], [data-slot="native-select"], [data-slot="textarea"], [data-slot="badge"]) { border: 2px solid #000; }
+  [data-theme="brutal"] :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"], [data-slot="badge"]) { border: 2px solid #000; }
   [data-theme="brutal"] :is(header, aside) { border-width: 0 0 3px; backdrop-filter: none; }
   [data-theme="brutal"] aside { border-width: 0 3px 0 0; }
   [data-theme="brutal"] nav a[aria-current="page"] { outline: 2px solid #000; font-weight: 700; }

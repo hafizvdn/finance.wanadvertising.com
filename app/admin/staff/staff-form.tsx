@@ -5,7 +5,7 @@ import { createStaff } from "@/lib/actions";
 import type { Dict } from "@/lib/i18n";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect } from "../../form-select";
 import { Button } from "@/components/ui/button";
 
 export function StaffForm({ t }: { t: Dict }) {
@@ -26,10 +26,7 @@ export function StaffForm({ t }: { t: Dict }) {
       </div>
       <div>
         <Label className="mb-2" htmlFor="role">{t.role}</Label>
-        <NativeSelect id="role" name="role" className="w-full">
-          <NativeSelectOption value="user">{t.roleStaff}</NativeSelectOption>
-          <NativeSelectOption value="admin">{t.roleAdmin}</NativeSelectOption>
-        </NativeSelect>
+        <FormSelect id="role" name="role" options={[{ value: "user", label: t.roleStaff }, { value: "admin", label: t.roleAdmin }]} />
       </div>
       {state?.error && <p role="alert" className="text-sm text-red-700 @sm:col-span-2">{state.error}</p>}
       {state?.ok && <p role="status" className="text-sm text-emerald-700 @sm:col-span-2">{state.ok}</p>}

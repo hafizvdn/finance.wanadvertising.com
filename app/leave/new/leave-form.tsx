@@ -1,23 +1,26 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useMemo, useRef, useState } from "react";
 import { FileField } from "../../file-field";
 import { applyLeave } from "@/lib/leave-actions";
 import { countHalfDays, halfDaysToText, LEAVE_TYPES, NEEDS_DOC, type LeaveType } from "@/lib/leave";
-import type { Dict } from "@/lib/i18n";
+import type { Dict, Lang } from "@/lib/i18n";
 import { shrinkPhotoInput } from "../../shrink-photo";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { FormSelect } from "../../form-select";
+import { DateField } from "../../date-field";
+import { putFiles, SnapButton } from "../../snap-button";
 
-export function LeaveForm({ t, today, holidays }: { t: Dict; today: string; holidays: string[] }) {
+export function LeaveForm({ t, lang, today, holidays }: { t: Dict; lang: Lang; today: string; holidays: string[] }) {
   const [state, action, pending] = useActionState(applyLeave, undefined);
   const [type, setType] = useState<LeaveType>("annual");
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(today);
   const [half, setHalf] = useState<"" | "am" | "pm">("");
   const [busy, setBusy] = useState(false);
+  const docRef = useRef<HTMLInputElement>(null);
   const single = start === end;
   // Same rule the server uses, shown live so staff see the day count before submitting.
   const days = useMemo(
@@ -30,20 +33,19 @@ export function LeaveForm({ t, today, holidays }: { t: Dict; today: string; holi
     <form action={action} className="grid gap-4 lg:grid-cols-2">
       <div>
         <Label className="mb-2" htmlFor="type">{t.leaveType}</Label>
-        <NativeSelect id="type" name="type" className="w-full" value={type} onChange={(e) => setType(e.target.value as LeaveType)}>
-          {LEAVE_TYPES.map((x) => <NativeSelectOption key={x} value={x}>{t[`lt_${x}`]}</NativeSelectOption>)}
-        </NativeSelect>
+        <FormSelect id="type" name="type" value={type} onValueChange={(v) => setType(v as LeaveType)}
+          options={LEAVE_TYPES.map((x) => ({ value: x, label: t[`lt_${x}`] }))} />
         {type === "emergency" && <p className="mt-1 text-xs text-stone-500">{t.emergencyHint}</p>}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <Label className="mb-2" htmlFor="start">{t.from}</Label>
-          <Input id="start" name="start" type="date"  value={start} required
-            onChange={(e) => { setStart(e.target.value); if (e.target.value > end) setEnd(e.target.value); }} />
+          <DateField id="start" name="start" lang={lang} placeholder={t.pickDate} value={start} required
+            onChange={(v) => { setStart(v); if (v > end) setEnd(v); }} />
         </div>
         <div>
           <Label className="mb-2" htmlFor="end">{t.to}</Label>
-          <Input id="end" name="end" type="date"  value={end} min={start} required onChange={(e) => setEnd(e.target.value)} />
+          <DateField id="end" name="end" lang={lang} placeholder={t.pickDate} value={end} min={start} required onChange={setEnd} />
         </div>
       </div>
       {single && (
@@ -66,7 +68,8 @@ export function LeaveForm({ t, today, holidays }: { t: Dict; today: string; holi
       </div>
       <div>
         <Label className="mb-2" htmlFor="doc">{t.mcDoc}{needsDoc ? "" : ` (${t.optional})`}</Label>
-        <FileField chooseLabel={t.chooseFile} noneLabel={t.noFile} id="doc" name="doc" accept="image/*,application/pdf" required={needsDoc}
+        <SnapButton onPhoto={(f) => putFiles(docRef.current, f)} label={t.snapMc} disabled={busy} onBusy={setBusy} />
+        <FileField chooseLabel={t.chooseFile} noneLabel={t.noFile} ref={docRef} id="doc" name="doc" accept="image/*,application/pdf" required={needsDoc}
           onChange={async (e) => { setBusy(true); await shrinkPhotoInput(e.currentTarget); setBusy(false); }} />
       </div>
       <p className="text-sm lg:col-span-2" aria-live="polite">

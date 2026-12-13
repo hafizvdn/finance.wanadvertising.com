@@ -13,7 +13,8 @@ export const getAuth = cache(() =>
     database: drizzleAdapter(getDb(), { provider: "pg", schema }),
     // Only admins create accounts (admin page), nobody signs up themselves.
     emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 8 },
-    session: { expiresIn: 60 * 60 * 24 * 30 },
+    // Rolling: each day of use extends it, so a lost phone's session ends after a week unused.
+    session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
     plugins: [
       username({ displayUsername: false }),
       admin(), // roles: "user" (shown as Staf) and "admin"

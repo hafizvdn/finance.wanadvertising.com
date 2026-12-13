@@ -3,14 +3,15 @@ import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
-import { getT } from "@/lib/i18n";
+import { getLang, getT } from "@/lib/i18n";
 import { advance, user } from "@/lib/schema";
 import { formatRM } from "@/lib/money";
 import { addAdvance, saveProfile } from "@/lib/payroll-actions";
 import { advanceBalances } from "@/lib/payroll-data";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect } from "../../../form-select";
+import { DateField } from "../../../date-field";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -22,8 +23,9 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
   await requireAdmin();
   const { id } = await params;
   const db = getDb();
-  const [t, [s], advances, balances] = await Promise.all([
+  const [t, lang, [s], advances, balances] = await Promise.all([
     getT(),
+    getLang(),
     db.select().from(user).where(eq(user.id, id)),
     db.select().from(advance).where(eq(advance.userId, id)).orderBy(desc(advance.givenOn)),
     advanceBalances(),
@@ -71,7 +73,7 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
           </div>
           <div>
             <Label className="mb-2" htmlFor="adv-date">{t.date}</Label>
-            <Input id="adv-date" name="givenOn" type="date" required />
+            <DateField id="adv-date" name="givenOn" lang={lang} placeholder={t.pickDate} required />
           </div>
           <div>
             <Label className="mb-2" htmlFor="adv-note">{t.note}</Label>
@@ -88,15 +90,12 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
         {field("position", t.position)}
         <div>
           <Label className="mb-2" htmlFor="joinedOn">{t.joinedOn}</Label>
-          <Input id="joinedOn" name="joinedOn" type="date" defaultValue={s.joinedOn ?? ""} />
+          <DateField id="joinedOn" name="joinedOn" lang={lang} placeholder={t.pickDate} defaultValue={s.joinedOn ?? ""} />
         </div>
         <div>
           <Label className="mb-2" htmlFor="payType">{t.payType}</Label>
-          <NativeSelect id="payType" name="payType" defaultValue={s.payType ?? ""} className="w-full">
-            <NativeSelectOption value="">—</NativeSelectOption>
-            <NativeSelectOption value="monthly">{t.payMonthly}</NativeSelectOption>
-            <NativeSelectOption value="daily">{t.payDaily}</NativeSelectOption>
-          </NativeSelect>
+          <FormSelect id="payType" name="payType" defaultValue={s.payType ?? ""}
+            options={[{ value: "", label: "—" }, { value: "monthly", label: t.payMonthly }, { value: "daily", label: t.payDaily }]} />
         </div>
         <div>
           <Label className="mb-2" htmlFor="rate">{t.rate}</Label>
@@ -104,15 +103,12 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
         </div>
         <div>
           <Label className="mb-2" htmlFor="citizenship">{t.citizenship}</Label>
-          <NativeSelect id="citizenship" name="citizenship" defaultValue={s.citizenship ?? "citizen"} className="w-full">
-            <NativeSelectOption value="citizen">{t.citizen}</NativeSelectOption>
-            <NativeSelectOption value="pr">{t.pr}</NativeSelectOption>
-            <NativeSelectOption value="foreign">{t.foreign}</NativeSelectOption>
-          </NativeSelect>
+          <FormSelect id="citizenship" name="citizenship" defaultValue={s.citizenship ?? "citizen"}
+            options={[{ value: "citizen", label: t.citizen }, { value: "pr", label: t.pr }, { value: "foreign", label: t.foreign }]} />
         </div>
         <div>
           <Label className="mb-2" htmlFor="birthDate">{t.birthDate}</Label>
-          <Input id="birthDate" name="birthDate" type="date" defaultValue={s.birthDate ?? ""} />
+          <DateField id="birthDate" name="birthDate" lang={lang} placeholder={t.pickDate} defaultValue={s.birthDate ?? ""} />
         </div>
         {field("icNo", t.icNo)}
         {field("epfNo", t.epfNo)}
@@ -120,11 +116,8 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
         {field("taxNo", t.taxNo)}
         <div>
           <Label className="mb-2" htmlFor="pcbCategory">{t.pcbCategory}</Label>
-          <NativeSelect id="pcbCategory" name="pcbCategory" defaultValue={s.pcbCategory} className="w-full">
-            <NativeSelectOption value={1}>{t.pcbCat1}</NativeSelectOption>
-            <NativeSelectOption value={2}>{t.pcbCat2}</NativeSelectOption>
-            <NativeSelectOption value={3}>{t.pcbCat3}</NativeSelectOption>
-          </NativeSelect>
+          <FormSelect id="pcbCategory" name="pcbCategory" defaultValue={String(s.pcbCategory)}
+            options={[{ value: "1", label: t.pcbCat1 }, { value: "2", label: t.pcbCat2 }, { value: "3", label: t.pcbCat3 }]} />
         </div>
         <div>
           <Label className="mb-2" htmlFor="children">{t.children}</Label>

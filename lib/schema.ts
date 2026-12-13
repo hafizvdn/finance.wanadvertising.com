@@ -1,4 +1,4 @@
-import { boolean, date, integer, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 // --- Better Auth tables (core + username + admin plugins) ---
 
@@ -215,3 +215,10 @@ export const yearTotal = pgTable("year_total", {
   eisSen: integer("eis_sen").notNull().default(0),
   pcbSen: integer("pcb_sen").notNull().default(0),
 }, (t) => [uniqueIndex("year_total_user_year").on(t.userId, t.year)]);
+
+// Failed sign-ins, for the login limit in lib/login-limit.ts. key = "ip|username" or "ip". Rows older than a day are deleted.
+export const loginFailure = pgTable("login_failure", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull(),
+  at: timestamp("at").notNull().defaultNow(),
+}, (t) => [index("login_failure_key_at").on(t.key, t.at)]);

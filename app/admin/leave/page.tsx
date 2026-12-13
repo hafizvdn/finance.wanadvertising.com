@@ -10,7 +10,7 @@ import { addAdjustment } from "@/lib/leave-actions";
 import { LeaveList, selectLeave, typeLabel } from "../../leave/leave-list";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect } from "../../form-select";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Split } from "../../ui";
@@ -40,13 +40,12 @@ export default async function AdminLeavePage({ searchParams }: PageProps<"/admin
         <input type="hidden" name="year" value={year} />
         <div>
           <Label className="mb-2" htmlFor="adj-user">{t.name}</Label>
-          <NativeSelect id="adj-user" name="userId" className="w-full">{staff.map((s) => <NativeSelectOption key={s.id} value={s.id}>{s.name}</NativeSelectOption>)}</NativeSelect>
+          <FormSelect id="adj-user" name="userId" options={staff.map((s) => ({ value: s.id, label: s.name }))} />
         </div>
         <div>
           <Label className="mb-2" htmlFor="adj-type">{t.leaveType}</Label>
-          <NativeSelect id="adj-type" name="type" className="w-full">
-            {LEAVE_TYPES.filter((x) => x !== "emergency" && x !== "unpaid").map((x) => <NativeSelectOption key={x} value={x}>{typeLabel(t, x)}</NativeSelectOption>)}
-          </NativeSelect>
+          <FormSelect id="adj-type" name="type"
+            options={LEAVE_TYPES.filter((x) => x !== "emergency" && x !== "unpaid").map((x) => ({ value: x, label: typeLabel(t, x) }))} />
         </div>
         <div>
           <Label className="mb-2" htmlFor="adj-days">{t.days} ({year})</Label>

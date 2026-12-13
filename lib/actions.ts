@@ -3,10 +3,11 @@
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, count, eq, gte, lt } from "drizzle-orm";
 import { getAuth, requireAdmin, requireUser } from "./auth";
 import { getDb } from "./db";
-import { claim, claimCategory, user } from "./schema";
+import { claim, claimCategory, loginFailure, user } from "./schema";
+import { clientIp, isLocked, userKey, WINDOW_MS } from "./login-limit";
 import { parseRinggit } from "./money";
 import { getT, THEMES } from "./i18n";
 import { bucket, hasFile, putFile, validFile } from "./files";
@@ -18,14 +19,26 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 // --- Session ---
 
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
+  const h = await headers();
+  const db = getDb();
+  const username = str(fd, "username").toLowerCase();
+  const ip = clientIp(h), uKey = userKey(ip, username);
+  const since = new Date(Date.now() - WINDOW_MS);
+  const [[u], [i]] = await Promise.all([
+    db.select({ n: count() }).from(loginFailure).where(and(eq(loginFailure.key, uKey), gte(loginFailure.at, since))),
+    db.select({ n: count() }).from(loginFailure).where(and(eq(loginFailure.key, ip), gte(loginFailure.at, since))),
+  ]);
+  // Checked before Better Auth runs, so a locked caller learns nothing about the password.
+  if (isLocked({ user: u.n, ip: i.n })) return { error: (await getT()).loginLocked };
   try {
-    await getAuth().api.signInUsername({
-      body: { username: str(fd, "username").toLowerCase(), password: String(fd.get("password") ?? "") },
-      headers: await headers(),
-    });
+    await getAuth().api.signInUsername({ body: { username, password: String(fd.get("password") ?? "") }, headers: h });
   } catch {
+    await db.insert(loginFailure).values([{ key: uKey }, { key: ip }]);
+    // Housekeeping: nothing older than a day is ever needed.
+    await db.delete(loginFailure).where(lt(loginFailure.at, new Date(Date.now() - 86_400_000)));
     return { error: (await getT()).loginFailed };
   }
+  await db.delete(loginFailure).where(eq(loginFailure.key, uKey));
   redirect("/");
 }
 
@@ -65,7 +78,7 @@ export async function createClaim(_: FormState, fd: FormData): Promise<FormState
   if (!cat) return { error: t.errRequired };
 
   if (!hasFile(file) && cat.receiptRequired) return { error: t.errReceipt };
-  if (hasFile(file) && !validFile(file)) return { error: t.errFile };
+  if (hasFile(file) && !(await validFile(file))) return { error: t.errFile };
   const receiptKey = hasFile(file) ? await putFile("receipts", me.id, file) : null;
 
   const [row] = await db.insert(claim).values({
@@ -136,10 +149,10 @@ export async function resetPassword(fd: FormData) {
   await requireAdmin();
   const newPassword = String(fd.get("password") ?? "");
   if (newPassword.length < 8) return;
-  await getAuth().api.setUserPassword({
-    body: { userId: str(fd, "userId"), newPassword },
-    headers: await headers(),
-  });
+  const userId = str(fd, "userId"), h = await headers();
+  await getAuth().api.setUserPassword({ body: { userId, newPassword }, headers: h });
+  // A reset usually means the old password leaked: sign that person out everywhere.
+  await getAuth().api.revokeUserSessions({ body: { userId }, headers: h });
   revalidatePath("/admin/staff");
 }
 
@@ -186,7 +199,7 @@ export async function setAvatar(_: FormState, fd: FormData): Promise<FormState> 
   if (!u) notFound();
   const file = fd.get("photo");
   const remove = fd.get("remove") === "1";
-  if (!remove && (!hasFile(file) || !file.type.startsWith("image/") || !validFile(file))) return { error: t.errPhoto };
+  if (!remove && (!hasFile(file) || !file.type.startsWith("image/") || !(await validFile(file)))) return { error: t.errPhoto };
   const image = remove ? null : await putFile("avatars", userId, file as File);
   await db.update(user).set({ image }).where(eq(user.id, userId));
   if (u.image) await bucket().delete(u.image);
