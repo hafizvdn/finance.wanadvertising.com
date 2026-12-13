@@ -175,6 +175,10 @@ const ms = {
   print: "Cetak / Simpan PDF",
   recalc: "Kira & Simpan",
   skipToContent: "Langkau ke kandungan",
+  switchTheme: "Tukar tema",
+  theme_light: "Cerah",
+  theme_dark: "Gelap",
+  theme_grass: "Grass",
   tabClaims: "Tuntutan",
   tabLeave: "Cuti",
   tabPay: "Slip Gaji",
@@ -360,6 +364,10 @@ const en: typeof ms = {
   print: "Print / Save PDF",
   recalc: "Calculate & Save",
   skipToContent: "Skip to content",
+  switchTheme: "Change theme",
+  theme_light: "Light",
+  theme_dark: "Dark",
+  theme_grass: "Grass",
   tabClaims: "Claims",
   tabLeave: "Leave",
   tabPay: "Payslips",
@@ -376,6 +384,14 @@ export type Lang = "ms" | "en";
 
 export async function getLang(): Promise<Lang> {
   return (await cookies()).get("lang")?.value === "en" ? "en" : "ms";
+}
+
+export const THEMES = ["light", "dark", "grass"] as const;
+export type Theme = (typeof THEMES)[number];
+
+export async function getTheme(): Promise<Theme> {
+  const v = (await cookies()).get("theme")?.value;
+  return THEMES.find((x) => x === v) ?? "light";
 }
 
 export async function getT(): Promise<Dict> {

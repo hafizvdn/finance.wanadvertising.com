@@ -29,9 +29,9 @@ export default async function ManagePage() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div data-wide className="space-y-4">
       <h1 className="text-xl font-bold">{t.tabManage}</h1>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((i) => (
           <li key={i.href}>
             <Card className="py-0 transition-shadow hover:ring-primary/40">

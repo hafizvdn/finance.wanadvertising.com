@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Split } from "../../ui";
 import { Checkbox } from "@/components/ui/checkbox";
 
 export default async function CategoriesPage() {
@@ -30,15 +31,7 @@ export default async function CategoriesPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">{t.categories}</h1>
-      <Card className="py-0 text-base gap-0 divide-y divide-border">
-        {cats.map((c) => (
-          <div key={c.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
-            <span className={`flex-1 font-medium ${c.active ? "" : "text-stone-400"}`}>{c.name}</span>
-            <Toggle id={c.id} field="receiptRequired" value={c.receiptRequired} label={t.receiptRequired} />
-            <Toggle id={c.id} field="active" value={c.active} label={t.active} />
-          </div>
-        ))}
-      </Card>
+      <Split aside={
       <Card className="px-4 text-base"><form action={addCategory} className="flex flex-wrap items-end gap-3">
         <div className="flex-1">
           <Label className="mb-2" htmlFor="name">{t.name}</Label>
@@ -50,6 +43,17 @@ export default async function CategoriesPage() {
         </div>
         <Button>{t.addCategory}</Button>
       </form></Card>
+      }>
+      <Card className="py-0 text-base gap-0 divide-y divide-border">
+        {cats.map((c) => (
+          <div key={c.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
+            <span className={`flex-1 font-medium ${c.active ? "" : "text-stone-400"}`}>{c.name}</span>
+            <Toggle id={c.id} field="receiptRequired" value={c.receiptRequired} label={t.receiptRequired} />
+            <Toggle id={c.id} field="active" value={c.active} label={t.active} />
+          </div>
+        ))}
+      </Card>
+      </Split>
     </div>
   );
 }

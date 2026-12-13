@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 export function StaffForm({ t }: { t: Dict }) {
   const [state, action, pending] = useActionState(createStaff, undefined);
   return (
-    <form action={action} className="grid gap-3 sm:grid-cols-2">
+    <form action={action} className="grid gap-3 @sm:grid-cols-2">
       <div>
         <Label className="mb-2" htmlFor="name">{t.name}</Label>
         <Input id="name" name="name"  required />
@@ -31,9 +31,9 @@ export function StaffForm({ t }: { t: Dict }) {
           <NativeSelectOption value="admin">{t.roleAdmin}</NativeSelectOption>
         </NativeSelect>
       </div>
-      {state?.error && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{state.error}</p>}
-      {state?.ok && <p role="status" className="text-sm text-emerald-700 sm:col-span-2">{state.ok}</p>}
-      <Button className="sm:col-span-2" disabled={pending}>{t.addStaff}</Button>
+      {state?.error && <p role="alert" className="text-sm text-red-700 @sm:col-span-2">{state.error}</p>}
+      {state?.ok && <p role="status" className="text-sm text-emerald-700 @sm:col-span-2">{state.ok}</p>}
+      <Button className="@sm:col-span-2" disabled={pending}>{t.addStaff}</Button>
     </form>
   );
 }

@@ -88,7 +88,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
         </Card>
       ))}
 
-      {slips.length > 0 && (
+      {slips.length > 0 && (<div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
         <Card className="px-4 gap-2 text-sm">
           <h2 className="font-semibold">{t.statutorySummary}</h2>
           {/* Stacked rows instead of a 4-column table, so amounts never squeeze on a phone. */}
@@ -112,9 +112,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
           </ul>
           <p className="text-xs text-stone-500">{t.dueBy15}</p>
         </Card>
-      )}
 
-      {slips.length > 0 && (
         <Card className="px-4 text-sm">
           <h2 className="mb-2 font-semibold">{t.bankList}</h2>
           <ul className="divide-y divide-border tabular-nums">
@@ -130,7 +128,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
             ))}
           </ul>
         </Card>
-      )}
+      </div>)}
 
       {draft && (
         <div className="grid gap-3 sm:grid-cols-2">

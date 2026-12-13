@@ -25,3 +25,13 @@ export function EmptyState({ icon = "inbox", text, action }: { icon?: IconName; 
     </Card>
   );
 }
+
+/** Main column + side column from lg up (admin desktop); stacked on phones. Side forms use @sm: so they size to the column. */
+export function Split({ children, aside }: { children: React.ReactNode; aside: React.ReactNode }) {
+  return (
+    <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-6 lg:space-y-0">
+      <div className="min-w-0 space-y-4">{children}</div>
+      <aside className="@container space-y-4">{aside}</aside>
+    </div>
+  );
+}

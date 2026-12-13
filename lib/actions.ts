@@ -8,7 +8,7 @@ import { getAuth, requireAdmin, requireUser } from "./auth";
 import { getDb } from "./db";
 import { claim, claimCategory, user } from "./schema";
 import { parseRinggit } from "./money";
-import { getT } from "./i18n";
+import { getT, THEMES } from "./i18n";
 import { bucket, hasFile, putFile, validFile } from "./files";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -36,6 +36,12 @@ export async function logout() {
 
 export async function setLang(fd: FormData) {
   (await cookies()).set("lang", fd.get("lang") === "en" ? "en" : "ms", { maxAge: 60 * 60 * 24 * 365 });
+  revalidatePath("/", "layout");
+}
+
+export async function setTheme(fd: FormData) {
+  const v = THEMES.find((x) => x === fd.get("theme")) ?? "light";
+  (await cookies()).set("theme", v, { maxAge: 60 * 60 * 24 * 365 });
   revalidatePath("/", "layout");
 }
 

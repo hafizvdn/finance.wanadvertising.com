@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Split } from "../../ui";
 
 export default async function PayrollPage() {
   await requireAdmin();
@@ -24,6 +25,18 @@ export default async function PayrollPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">{t.payroll}</h1>
+      <Split aside={
+      <Card className="px-4 text-base"><form action={saveCompany} className="grid gap-3 @sm:grid-cols-2">
+        <h2 className="font-semibold @sm:col-span-2">{t.company}</h2>
+        {COMPANY_KEYS.map((k) => (
+          <div key={k} className={k === "company_address" ? "@sm:col-span-2" : ""}>
+            <Label className="mb-2" htmlFor={k}>{labels[k]}</Label>
+            <Input id={k} name={k} defaultValue={company[k]} maxLength={300} />
+          </div>
+        ))}
+        <Button variant="outline" className="@sm:col-span-2">{t.save}</Button>
+      </form></Card>
+      }>
       <Card className="px-4 text-base"><form action={startPayrun} className="flex flex-wrap items-end gap-3">
         <div>
           <Label className="mb-2" htmlFor="month">{t.month}</Label>
@@ -42,16 +55,7 @@ export default async function PayrollPage() {
           </Link>
         ))}
       </Card>
-      <Card className="px-4 text-base"><form action={saveCompany} className="grid gap-3 sm:grid-cols-2">
-        <h2 className="font-semibold sm:col-span-2">{t.company}</h2>
-        {COMPANY_KEYS.map((k) => (
-          <div key={k} className={k === "company_address" ? "sm:col-span-2" : ""}>
-            <Label className="mb-2" htmlFor={k}>{labels[k]}</Label>
-            <Input id={k} name={k} defaultValue={company[k]} maxLength={300} />
-          </div>
-        ))}
-        <Button variant="outline" className="sm:col-span-2">{t.save}</Button>
-      </form></Card>
+      </Split>
     </div>
   );
 }

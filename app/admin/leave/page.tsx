@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Split } from "../../ui";
 
 const STATUSES: LeaveStatus[] = ["pending", "approved", "rejected"];
 
@@ -31,9 +32,34 @@ export default async function AdminLeavePage({ searchParams }: PageProps<"/admin
   const cell = (rem: number | null, ent: number | null) => (ent === null ? "—" : `${halfDaysToText(rem!)} / ${halfDaysToText(ent)}`);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
+      <h1 className="text-xl font-bold">{t.allLeave}</h1>
+      <Split aside={
+      <Card className="px-4 text-base"><form action={addAdjustment} className="grid gap-3 @sm:grid-cols-2">
+        <h2 className="font-semibold @sm:col-span-2">{t.adjustment}</h2>
+        <input type="hidden" name="year" value={year} />
+        <div>
+          <Label className="mb-2" htmlFor="adj-user">{t.name}</Label>
+          <NativeSelect id="adj-user" name="userId" className="w-full">{staff.map((s) => <NativeSelectOption key={s.id} value={s.id}>{s.name}</NativeSelectOption>)}</NativeSelect>
+        </div>
+        <div>
+          <Label className="mb-2" htmlFor="adj-type">{t.leaveType}</Label>
+          <NativeSelect id="adj-type" name="type" className="w-full">
+            {LEAVE_TYPES.filter((x) => x !== "emergency" && x !== "unpaid").map((x) => <NativeSelectOption key={x} value={x}>{typeLabel(t, x)}</NativeSelectOption>)}
+          </NativeSelect>
+        </div>
+        <div>
+          <Label className="mb-2" htmlFor="adj-days">{t.days} ({year})</Label>
+          <Input id="adj-days" name="days" inputMode="decimal" placeholder={t.adjHint}  required />
+        </div>
+        <div>
+          <Label className="mb-2" htmlFor="adj-note">{t.note}</Label>
+          <Input id="adj-note" name="note" placeholder="Baki 2026" maxLength={200}  required />
+        </div>
+        <Button className="@sm:col-span-2">{t.save}</Button>
+      </form></Card>
+      }>
       <section className="space-y-3">
-        <h1 className="text-xl font-bold">{t.allLeave}</h1>
         <div className="flex flex-wrap gap-2">
           {tabs.map(([s, label]) => (
             <Button key={s} asChild variant={(status ?? "all") === s ? "default" : "outline"} className="rounded-full">
@@ -44,7 +70,7 @@ export default async function AdminLeavePage({ searchParams }: PageProps<"/admin
         <LeaveList rows={rows} t={t} showStaff />
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">{t.balance} {year}</h2>
           <div className="flex gap-2 text-sm">
@@ -77,29 +103,7 @@ export default async function AdminLeavePage({ searchParams }: PageProps<"/admin
         {staff.some((s) => !s.joinedOn) && <p className="text-xs text-amber-700">* {t.joinedMissing}</p>}
       </section>
 
-      <Card className="px-4 text-base"><form action={addAdjustment} className="grid gap-3 sm:grid-cols-2">
-        <h2 className="font-semibold sm:col-span-2">{t.adjustment}</h2>
-        <input type="hidden" name="year" value={year} />
-        <div>
-          <Label className="mb-2" htmlFor="adj-user">{t.name}</Label>
-          <NativeSelect id="adj-user" name="userId" className="w-full">{staff.map((s) => <NativeSelectOption key={s.id} value={s.id}>{s.name}</NativeSelectOption>)}</NativeSelect>
-        </div>
-        <div>
-          <Label className="mb-2" htmlFor="adj-type">{t.leaveType}</Label>
-          <NativeSelect id="adj-type" name="type" className="w-full">
-            {LEAVE_TYPES.filter((x) => x !== "emergency" && x !== "unpaid").map((x) => <NativeSelectOption key={x} value={x}>{typeLabel(t, x)}</NativeSelectOption>)}
-          </NativeSelect>
-        </div>
-        <div>
-          <Label className="mb-2" htmlFor="adj-days">{t.days} ({year})</Label>
-          <Input id="adj-days" name="days" inputMode="decimal" placeholder={t.adjHint}  required />
-        </div>
-        <div>
-          <Label className="mb-2" htmlFor="adj-note">{t.note}</Label>
-          <Input id="adj-note" name="note" placeholder="Baki 2026" maxLength={200}  required />
-        </div>
-        <Button className="sm:col-span-2">{t.save}</Button>
-      </form></Card>
+      </Split>
     </div>
   );
 }

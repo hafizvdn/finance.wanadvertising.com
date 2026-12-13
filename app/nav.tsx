@@ -17,7 +17,7 @@ export function Nav({ labels, isAdmin }: { labels: { claims: string; leave: stri
   ];
   return (
     <nav aria-label="Menu"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:bg-transparent md:pb-0 print:hidden">
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-card pb-[env(safe-area-inset-bottom)] md:static md:border-0 md:bg-transparent md:pb-0 print:hidden">
       <ul className="mx-auto flex max-w-3xl md:gap-1">
         {tabs.map((t) => {
           const active = t.match(path);

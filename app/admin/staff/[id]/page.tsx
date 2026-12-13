@@ -1,4 +1,4 @@
-import { BackLink } from "../../../ui";
+import { BackLink, Split } from "../../../ui";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
@@ -41,6 +41,44 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
       <BackLink href="/admin/staff" label={t.back} />
       <h1 className="text-xl font-bold">{s.name} <span className="text-base font-normal text-stone-500">@{s.username}</span></h1>
 
+      <Split aside={
+      <Card className="px-4 text-base gap-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-semibold">{t.advances}</h2>
+          {bal && <span className="text-sm">{t.advanceBalance}: <strong>{formatRM(bal.balance)}</strong></span>}
+        </div>
+        {advances.length > 0 && (
+          <ul className="divide-y divide-border text-sm">
+            {advances.map((a) => (
+              <li key={a.id} className="flex justify-between py-2">
+                <span>{a.givenOn}{a.note ? ` · ${a.note}` : ""}</span>
+                <span className="tabular-nums">{formatRM(a.amountSen)} ({formatRM(a.monthlySen)}{t.perMonth})</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form action={addAdvance} className="grid gap-3 @sm:grid-cols-2">
+          <input type="hidden" name="userId" value={s.id} />
+          <div>
+            <Label className="mb-2" htmlFor="adv-amount">{t.advanceAmount}</Label>
+            <Input id="adv-amount" name="amount" inputMode="decimal" required />
+          </div>
+          <div>
+            <Label className="mb-2" htmlFor="adv-monthly">{t.advanceMonthly}</Label>
+            <Input id="adv-monthly" name="monthly" inputMode="decimal" required />
+          </div>
+          <div>
+            <Label className="mb-2" htmlFor="adv-date">{t.date}</Label>
+            <Input id="adv-date" name="givenOn" type="date" required />
+          </div>
+          <div>
+            <Label className="mb-2" htmlFor="adv-note">{t.note}</Label>
+            <Input id="adv-note" name="note" maxLength={200} />
+          </div>
+          <Button variant="outline" className="@sm:col-span-2">{t.addAdvance}</Button>
+        </form>
+      </Card>
+      }>
       <Card className="px-4 text-base"><form action={saveProfile} className="grid gap-3 sm:grid-cols-2">
         <h2 className="font-semibold sm:col-span-2">{t.payProfile}</h2>
         <input type="hidden" name="userId" value={s.id} />
@@ -102,42 +140,7 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
         <Button className="sm:col-span-2">{t.save}</Button>
       </form></Card>
 
-      <Card className="px-4 text-base gap-3">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-semibold">{t.advances}</h2>
-          {bal && <span className="text-sm">{t.advanceBalance}: <strong>{formatRM(bal.balance)}</strong></span>}
-        </div>
-        {advances.length > 0 && (
-          <ul className="divide-y divide-border text-sm">
-            {advances.map((a) => (
-              <li key={a.id} className="flex justify-between py-2">
-                <span>{a.givenOn}{a.note ? ` · ${a.note}` : ""}</span>
-                <span className="tabular-nums">{formatRM(a.amountSen)} ({formatRM(a.monthlySen)}{t.perMonth})</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <form action={addAdvance} className="grid gap-3 sm:grid-cols-2">
-          <input type="hidden" name="userId" value={s.id} />
-          <div>
-            <Label className="mb-2" htmlFor="adv-amount">{t.advanceAmount}</Label>
-            <Input id="adv-amount" name="amount" inputMode="decimal" required />
-          </div>
-          <div>
-            <Label className="mb-2" htmlFor="adv-monthly">{t.advanceMonthly}</Label>
-            <Input id="adv-monthly" name="monthly" inputMode="decimal" required />
-          </div>
-          <div>
-            <Label className="mb-2" htmlFor="adv-date">{t.date}</Label>
-            <Input id="adv-date" name="givenOn" type="date" required />
-          </div>
-          <div>
-            <Label className="mb-2" htmlFor="adv-note">{t.note}</Label>
-            <Input id="adv-note" name="note" maxLength={200} />
-          </div>
-          <Button variant="outline" className="sm:col-span-2">{t.addAdvance}</Button>
-        </form>
-      </Card>
+      </Split>
     </div>
   );
 }

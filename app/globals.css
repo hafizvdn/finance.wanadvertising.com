@@ -34,7 +34,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* shadcn tokens in the app's colours: stone neutrals, emerald brand. Light only (no dark mode). */
+/* shadcn tokens in the app's colours: stone neutrals, emerald brand. Default "light" theme; dark themes below. */
 :root {
   --background: oklch(0.985 0.001 106.423); /* stone-50 */
   --foreground: oklch(0.216 0.006 56.043); /* stone-900 */
@@ -55,6 +55,84 @@
   --input: oklch(0.869 0.005 56.366); /* stone-300 */
   --ring: oklch(0.596 0.145 163.225); /* emerald-600 */
   --radius: 0.625rem;
+}
+
+/* Dark themes (cookie "theme", see app/layout.tsx). Pages use Tailwind palette classes directly
+   (text-stone-500, bg-amber-100...), so the palette itself is flipped here instead of editing every page.
+   Screen only: payslips still print black on white. */
+@media screen {
+  .dark {
+    --background: oklch(0.147 0.004 49.25);
+    --foreground: oklch(0.97 0.001 106.424);
+    --card: oklch(0.216 0.006 56.043);
+    --card-foreground: oklch(0.97 0.001 106.424);
+    --popover: var(--card);
+    --popover-foreground: var(--card-foreground);
+    --primary: oklch(0.696 0.17 162.48); /* emerald-500 */
+    --primary-foreground: oklch(0.147 0.004 49.25);
+    --secondary: oklch(0.268 0.007 34.298);
+    --secondary-foreground: oklch(0.97 0.001 106.424);
+    --muted: oklch(0.268 0.007 34.298);
+    --muted-foreground: oklch(0.709 0.01 56.259);
+    --accent: oklch(0.268 0.007 34.298);
+    --accent-foreground: oklch(0.97 0.001 106.424);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 12%);
+    --input: oklch(1 0 0 / 18%);
+    --ring: oklch(0.696 0.17 162.48);
+    color-scheme: dark;
+
+    /* Neutral scale reversed: light greys become dark greys and vice versa. */
+    --color-stone-50: oklch(0.19 0.005 56);
+    --color-stone-100: oklch(0.268 0.007 34.298);
+    --color-stone-200: oklch(1 0 0 / 12%);
+    --color-stone-300: oklch(1 0 0 / 18%);
+    --color-stone-400: oklch(0.553 0.013 58.071);
+    --color-stone-500: oklch(0.709 0.01 56.259);
+    --color-stone-600: oklch(0.8 0.008 56);
+    --color-stone-700: oklch(0.869 0.005 56.366);
+    --color-stone-900: oklch(0.97 0.001 106.424);
+
+    /* Status tints: pale fills become deep fills, dark text becomes light text. */
+    --color-emerald-50: oklch(0.696 0.17 162.48 / 14%);
+    --color-emerald-100: oklch(0.696 0.17 162.48 / 20%);
+    --color-emerald-300: oklch(0.696 0.17 162.48 / 50%);
+    --color-emerald-700: oklch(0.765 0.177 163.223);
+    --color-emerald-800: oklch(0.845 0.143 164.978);
+    --color-emerald-900: oklch(0.905 0.093 164.15);
+    --color-amber-50: oklch(0.769 0.188 70.08 / 12%);
+    --color-amber-100: oklch(0.769 0.188 70.08 / 20%);
+    --color-amber-300: oklch(0.769 0.188 70.08 / 45%);
+    --color-amber-700: oklch(0.828 0.189 84.429);
+    --color-amber-800: oklch(0.879 0.169 91.605);
+    --color-amber-900: oklch(0.924 0.12 95.746);
+    --color-sky-100: oklch(0.685 0.169 237.323 / 22%);
+    --color-sky-800: oklch(0.828 0.111 230.318);
+    --color-red-100: oklch(0.637 0.237 25.331 / 22%);
+    --color-red-700: oklch(0.704 0.191 22.216);
+    --color-red-800: oklch(0.808 0.114 19.571);
+  }
+
+  /* Grass: near-black, neon lime accent, rounder corners. Brand green (emerald) is remapped to lime. */
+  [data-theme="grass"] {
+    --background: oklch(0.13 0 0);
+    --card: oklch(0.185 0 0);
+    --secondary: oklch(0.25 0 0);
+    --muted: oklch(0.25 0 0);
+    --accent: oklch(0.25 0 0);
+    --primary: oklch(0.93 0.23 125); /* neon lime */
+    --primary-foreground: oklch(0.13 0 0);
+    --ring: oklch(0.93 0.23 125);
+    --radius: 1rem;
+    --color-stone-50: oklch(0.16 0 0);
+    --color-stone-100: oklch(0.25 0 0);
+    --color-emerald-50: oklch(0.93 0.23 125 / 10%);
+    --color-emerald-100: oklch(0.93 0.23 125 / 16%);
+    --color-emerald-300: oklch(0.93 0.23 125 / 45%);
+    --color-emerald-700: oklch(0.93 0.23 125);
+    --color-emerald-800: oklch(0.93 0.23 125);
+    --color-emerald-900: oklch(0.96 0.15 125);
+  }
 }
 
 @layer base {

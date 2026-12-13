@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Split } from "../../ui";
 
 export default async function HolidaysPage() {
   await requireAdmin();
@@ -21,17 +22,7 @@ export default async function HolidaysPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">{t.holidays}</h1>
-      <Card className="py-0 text-base gap-0 divide-y divide-border">
-        {holidays.length === 0 && <p className="px-4 py-3 text-stone-500">—</p>}
-        {holidays.map((h) => (
-          <form key={h.date} action={removeHoliday} className="flex items-center gap-3 px-4 py-2">
-            <input type="hidden" name="date" value={h.date} />
-            <span className="w-28 tabular-nums text-stone-500">{h.date}</span>
-            <span className="flex-1">{h.name}</span>
-            <Button variant="ghost" size="sm" className="text-destructive">{t.remove}</Button>
-          </form>
-        ))}
-      </Card>
+      <Split aside={<>
       <Card className="px-4 text-base"><form action={addHoliday} className="flex flex-wrap items-end gap-3">
         <div>
           <Label className="mb-2" htmlFor="h-date">{t.date}</Label>
@@ -50,6 +41,19 @@ export default async function HolidaysPage() {
         </div>
         <Button variant="outline">{t.save}</Button>
       </form></Card>
+      </>}>
+      <Card className="py-0 text-base gap-0 divide-y divide-border">
+        {holidays.length === 0 && <p className="px-4 py-3 text-stone-500">—</p>}
+        {holidays.map((h) => (
+          <form key={h.date} action={removeHoliday} className="flex items-center gap-3 px-4 py-2">
+            <input type="hidden" name="date" value={h.date} />
+            <span className="w-28 tabular-nums text-stone-500">{h.date}</span>
+            <span className="flex-1">{h.name}</span>
+            <Button variant="ghost" size="sm" className="text-destructive">{t.remove}</Button>
+          </form>
+        ))}
+      </Card>
+      </Split>
     </div>
   );
 }
