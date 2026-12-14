@@ -35,7 +35,9 @@ export const user = pgTable("user", {
   skbbk: boolean("skbbk").notNull().default(true), // Lindung 24 Jam; false only if the staff opted out
   pcbCategory: integer("pcb_category").$type<1 | 2 | 3>().notNull().default(1), // see lib/pcb.ts
   children: integer("children").notNull().default(0), // qualifying children for PCB relief
+  machineId: text("machine_id"), // staff ID on the fingerprint machine (e.g. "2604"), links its Card Report to this user
 }, (t) => [
+  uniqueIndex("user_machine_id").on(t.machineId),
   check("user_role", sql`${t.role} in ('user', 'admin')`),
   check("user_rate", sql`${t.rateSen} >= 0`),
 ]).enableRLS();
@@ -192,6 +194,7 @@ export const payslip = pgTable("payslip", {
   basicSen: integer("basic_sen").notNull(),
   unpaidDeductSen: integer("unpaid_deduct_sen").notNull(),
   lateDeductSen: integer("late_deduct_sen").notNull(),
+  otSen: integer("ot_sen").notNull().default(0), // confirmed overtime pay (attendance.ot_min × Employment Act rates)
   grossSen: integer("gross_sen").notNull(),
   epfEe: integer("epf_ee").notNull(), epfEr: integer("epf_er").notNull(),
   socsoEe: integer("socso_ee").notNull(), socsoEr: integer("socso_er").notNull(),
@@ -215,7 +218,11 @@ export const attendance = pgTable("attendance", {
   inMin: integer("in_min"),
   outMin: integer("out_min"),
   edited: boolean("edited").notNull().default(false), // admin changed it by hand; a re-import won't overwrite it
-}, (t) => [uniqueIndex("attendance_user_date").on(t.userId, t.date)]).enableRLS();
+  otMin: integer("ot_min"), // overtime the admin confirmed for this day; null = none. A re-import keeps it.
+}, (t) => [
+  uniqueIndex("attendance_user_date").on(t.userId, t.date),
+  check("attendance_ot", sql`${t.otMin} is null or ${t.otMin} between 0 and 1440`),
+]).enableRLS();
 
 // --- Year end (stage 4) ---
 

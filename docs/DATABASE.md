@@ -180,7 +180,7 @@ deductions, employer shares). See `lib/schema.ts`.
 | `advance` | Salary advances | Admin → staff profile | Balance = amount − `advance_sen` on **final** payslips |
 | `payrun` | One payroll month | Gaji → Mula | `draft` can be edited or restarted. `final` is locked |
 | `payslip` | One staff's pay for one month | Payroll run | All figures stored, so a final payslip never changes later |
-| `attendance` | Daily clock in/out | CSV import, admin fixes | Times in minutes after midnight |
+| `attendance` | Daily clock in/out, confirmed OT (`ot_min`) | CSV import, admin fixes and confirms OT | Times in minutes after midnight; `ot_min` null = no OT |
 | `year_total` | Totals for months not run in the app | Admin → Borang EA | Used by Borang EA, CP8D and PCB year-to-date |
 | `setting` | Key/value settings | Admin | Company details, carry-over limit, late grace, deadline `done:` marks |
 | `login_failure` | Failed sign-ins | Login | Rows older than a day are deleted. Not backed up |

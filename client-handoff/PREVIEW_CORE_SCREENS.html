@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wan Advertising Finance — UI Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:is(.dark *));
+
+    @theme inline {
+      --font-sans: var(--font-geist-sans);
+      --font-heading: var(--font-geist-sans);
+      --color-ring: var(--ring);
+      --color-input: var(--input);
+      --color-border: var(--border);
+      --color-destructive: var(--destructive);
+      --color-accent-foreground: var(--accent-foreground);
+      --color-accent: var(--accent);
+      --color-muted-foreground: var(--muted-foreground);
+      --color-muted: var(--muted);
+      --color-secondary-foreground: var(--secondary-foreground);
+      --color-secondary: var(--secondary);
+      --color-primary-foreground: var(--primary-foreground);
+      --color-primary: var(--primary);
+      --color-popover-foreground: var(--popover-foreground);
+      --color-popover: var(--popover);
+      --color-card-foreground: var(--card-foreground);
+      --color-card: var(--card);
+      --color-foreground: var(--foreground);
+      --color-background: var(--background);
+      --radius-sm: calc(var(--radius) * 0.6);
+      --radius-md: calc(var(--radius) * 0.8);
+      --radius-lg: var(--radius);
+      --radius-xl: calc(var(--radius) * 1.4);
+      --radius-2xl: calc(var(--radius) * 1.8);
+    }
+
+    :root {
+      --font-geist-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+      --background: oklch(0.985 0.001 106.423);
+      --foreground: oklch(0.216 0.006 56.043);
+      --card: oklch(1 0 0);
+      --card-foreground: oklch(0.216 0.006 56.043);
+      --popover: oklch(1 0 0);
+      --popover-foreground: oklch(0.216 0.006 56.043);
+      --primary: oklch(0.508 0.118 165.612);
+      --primary-foreground: oklch(1 0 0);
+      --secondary: oklch(0.97 0.001 106.424);
+      --secondary-foreground: oklch(0.268 0.007 34.298);
+      --muted: oklch(0.97 0.001 106.424);
+      --muted-foreground: oklch(0.553 0.013 58.071);
+      --accent: oklch(0.97 0.001 106.424);
+      --accent-foreground: oklch(0.268 0.007 34.298);
+      --destructive: oklch(0.577 0.245 27.325);
+      --border: oklch(0.923 0.003 48.717);
+      --input: oklch(0.869 0.005 56.366);
+      --ring: oklch(0.596 0.145 163.225);
+      --radius: 0.625rem;
+    }
+
+    @media screen {
+      .dark {
+        --background: oklch(0.147 0.004 49.25);
+        --foreground: oklch(0.97 0.001 106.424);
+        --card: oklch(0.216 0.006 56.043);
+        --card-foreground: oklch(0.97 0.001 106.424);
+        --popover: var(--card);
+        --popover-foreground: var(--card-foreground);
+        --primary: oklch(0.696 0.17 162.48);
+        --primary-foreground: oklch(0.147 0.004 49.25);
+        --secondary: oklch(0.268 0.007 34.298);
+        --secondary-foreground: oklch(0.97 0.001 106.424);
+        --muted: oklch(0.268 0.007 34.298);
+        --muted-foreground: oklch(0.709 0.01 56.259);
+        --accent: oklch(0.268 0.007 34.298);
+        --accent-foreground: oklch(0.97 0.001 106.424);
+        --destructive: oklch(0.704 0.191 22.216);
+        --border: oklch(1 0 0 / 12%);
+        --input: oklch(1 0 0 / 18%);
+        --ring: oklch(0.696 0.17 162.48);
+        color-scheme: dark;
+        --color-stone-50: oklch(0.19 0.005 56);
+        --color-stone-100: oklch(0.268 0.007 34.298);
+        --color-stone-200: oklch(1 0 0 / 12%);
+        --color-stone-300: oklch(1 0 0 / 18%);
+        --color-stone-400: oklch(0.553 0.013 58.071);
+        --color-stone-500: oklch(0.709 0.01 56.259);
+        --color-stone-600: oklch(0.8 0.008 56);
+        --color-stone-700: oklch(0.869 0.005 56.366);
+        --color-stone-900: oklch(0.97 0.001 106.424);
+        --color-emerald-50: oklch(0.696 0.17 162.48 / 14%);
+        --color-emerald-100: oklch(0.696 0.17 162.48 / 20%);
+        --color-emerald-300: oklch(0.696 0.17 162.48 / 50%);
+        --color-emerald-700: oklch(0.765 0.177 163.223);
+        --color-emerald-800: oklch(0.845 0.143 164.978);
+        --color-emerald-900: oklch(0.905 0.093 164.15);
+        --color-amber-50: oklch(0.769 0.188 70.08 / 12%);
+        --color-amber-100: oklch(0.769 0.188 70.08 / 20%);
+        --color-amber-300: oklch(0.769 0.188 70.08 / 45%);
+        --color-amber-700: oklch(0.828 0.189 84.429);
+        --color-amber-800: oklch(0.879 0.169 91.605);
+        --color-amber-900: oklch(0.924 0.12 95.746);
+        --color-sky-100: oklch(0.685 0.169 237.323 / 22%);
+        --color-sky-800: oklch(0.828 0.111 230.318);
+        --color-red-100: oklch(0.637 0.237 25.331 / 22%);
+        --color-red-700: oklch(0.704 0.191 22.216);
+        --color-red-800: oklch(0.808 0.114 19.571);
+      }
+
+      [data-theme="grass"] {
+        --background: oklch(0.13 0 0);
+        --card: oklch(0.185 0 0);
+        --secondary: oklch(0.25 0 0);
+        --muted: oklch(0.25 0 0);
+        --accent: oklch(0.25 0 0);
+        --primary: oklch(0.93 0.23 125);
+        --primary-foreground: oklch(0.13 0 0);
+        --ring: oklch(0.93 0.23 125);
+        --radius: 1rem;
+        --color-stone-50: oklch(0.16 0 0);
+        --color-stone-100: oklch(0.25 0 0);
+        --color-emerald-50: oklch(0.93 0.23 125 / 10%);
+        --color-emerald-100: oklch(0.93 0.23 125 / 16%);
+        --color-emerald-300: oklch(0.93 0.23 125 / 45%);
+        --color-emerald-700: oklch(0.93 0.23 125);
+        --color-emerald-800: oklch(0.93 0.23 125);
+        --color-emerald-900: oklch(0.96 0.15 125);
+      }
+
+      [data-theme="meadow"] {
+        --background: oklch(0.975 0.018 118);
+        --foreground: oklch(0.15 0 0);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0.15 0 0);
+        --popover-foreground: oklch(0.15 0 0);
+        --primary: oklch(0.89 0.22 128);
+        --primary-foreground: oklch(0.15 0 0);
+        --secondary: oklch(0.95 0.025 118);
+        --muted: oklch(0.95 0.025 118);
+        --accent: oklch(0.95 0.025 118);
+        --border: oklch(0.9 0.02 118);
+        --input: oklch(0.85 0.02 118);
+        --ring: oklch(0.6 0.17 128);
+        --radius: 1rem;
+        --color-stone-50: oklch(0.975 0.018 118);
+        --color-stone-100: oklch(0.95 0.025 118);
+        --color-stone-900: oklch(0.15 0 0);
+        --color-emerald-50: oklch(0.89 0.22 128 / 22%);
+        --color-emerald-100: oklch(0.89 0.22 128 / 35%);
+        --color-emerald-300: oklch(0.7 0.19 128);
+        --color-emerald-700: oklch(0.45 0.12 128);
+        --color-emerald-800: oklch(0.38 0.1 128);
+        --color-emerald-900: oklch(0.3 0.08 128);
+      }
+
+      [data-theme="brutal"] {
+        --background: oklch(0.95 0.08 95);
+        --foreground: oklch(0 0 0);
+        --card: oklch(1 0 0);
+        --card-foreground: oklch(0 0 0);
+        --popover-foreground: oklch(0 0 0);
+        --primary: oklch(0.72 0.18 20);
+        --primary-foreground: oklch(0 0 0);
+        --secondary: oklch(0.88 0.1 230);
+        --secondary-foreground: oklch(0 0 0);
+        --muted: oklch(0.93 0.06 95);
+        --muted-foreground: oklch(0.35 0 0);
+        --accent: oklch(0.88 0.1 230);
+        --border: oklch(0 0 0);
+        --input: oklch(0 0 0);
+        --ring: oklch(0 0 0);
+        --radius: 0.375rem;
+        --color-stone-50: oklch(0.95 0.08 95);
+        --color-stone-200: oklch(0 0 0);
+        --color-stone-500: oklch(0.35 0 0);
+        --color-stone-600: oklch(0.25 0 0);
+        --color-emerald-50: oklch(0.88 0.1 230);
+        --color-emerald-700: oklch(0 0 0);
+        --color-emerald-800: oklch(0 0 0);
+        --brutal-shadow: 4px 4px 0 0 #000;
+      }
+      [data-theme="brutal"] :is([data-slot="card"], [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"])) {
+        border: 2px solid #000;
+        box-shadow: var(--brutal-shadow);
+      }
+      [data-theme="brutal"] [data-slot="button"]:not([data-variant="ghost"], [data-variant="link"]) { font-weight: 700; }
+      [data-theme="brutal"] :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"], [data-slot="badge"]) { border: 2px solid #000; }
+      [data-theme="brutal"] :is(header, aside) { border-width: 0 0 3px; backdrop-filter: none; }
+      [data-theme="brutal"] aside { border-width: 0 3px 0 0; }
+      [data-theme="brutal"] nav a[aria-current="page"] { outline: 2px solid #000; font-weight: 700; }
+    }
+
+    @layer base {
+      * { @apply border-border outline-ring/50; }
+      body { @apply bg-background text-foreground font-sans antialiased; }
+    }
+
+    @utility row-link {
+      @apply flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/60 active:bg-muted;
+    }
+
+    /* Preview viewport frame switching (Phone 375px vs Desktop) */
+    #app-frame[data-viewport="phone"] { max-width: 375px; }
+    #app-frame[data-viewport="phone"] .desktop-only { display: none !important; }
+    #app-frame[data-viewport="phone"] .phone-only { display: flex; }
+    #app-frame[data-viewport="desktop"] { max-width: 1120px; }
+    #app-frame[data-viewport="desktop"] .phone-only { display: none !important; }
+    #app-frame[data-viewport="desktop"] .desktop-only { display: flex; }
+    #app-frame[data-viewport="desktop"] .desktop-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #app-frame[data-viewport="desktop"] .desktop-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #app-frame[data-screen="login"] .app-chrome { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen bg-neutral-200/70 dark:bg-neutral-950 p-0 sm:p-4">
+
+  <!-- Preview Toolbar (Not part of the real app) -->
+  <div data-preview-bar class="print:hidden sticky top-0 z-50 mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-300 bg-white/95 px-3 py-2 text-xs text-neutral-800 shadow-sm backdrop-blur">
+    <div class="flex flex-wrap items-center gap-1" id="screen-tabs">
+      <span class="mr-1 font-semibold text-neutral-500">Skrin:</span>
+      <button type="button" data-tab="login" class="rounded-lg px-2.5 py-1.5 font-medium hover:bg-neutral-100">Login</button>
+      <button type="button" data-tab="claims" class="rounded-lg px-2.5 py-1.5 font-medium bg-neutral-900 text-white">My Claims</button>
+      <button type="button" data-tab="new-claim" class="rounded-lg px-2.5 py-1.5 font-medium hover:bg-neutral-100">New Claim</button>
+      <button type="button" data-tab="leave" class="rounded-lg px-2.5 py-1.5 font-medium hover:bg-neutral-100">My Leave</button>
+      <button type="button" data-tab="payslip" class="rounded-lg px-2.5 py-1.5 font-medium hover:bg-neutral-100">Payslip</button>
+      <button type="button" data-tab="manage" class="rounded-lg px-2.5 py-1.5 font-medium hover:bg-neutral-100">Admin Manage</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1" id="theme-tabs">
+        <span class="font-semibold text-neutral-500">Tema:</span>
+        <button type="button" data-set-theme="light" class="rounded-md border border-neutral-300 px-2 py-1 font-medium bg-neutral-900 text-white">light</button>
+        <button type="button" data-set-theme="meadow" class="rounded-md border border-neutral-300 px-2 py-1 font-medium hover:bg-neutral-100">meadow</button>
+        <button type="button" data-set-theme="brutal" class="rounded-md border border-neutral-300 px-2 py-1 font-medium hover:bg-neutral-100">brutal</button>
+        <button type="button" data-set-theme="dark" class="rounded-md border border-neutral-300 px-2 py-1 font-medium hover:bg-neutral-100">dark</button>
+        <button type="button" data-set-theme="grass" class="rounded-md border border-neutral-300 px-2 py-1 font-medium hover:bg-neutral-100">grass</button>
+      </div>
+      <div class="flex items-center gap-1 border-l border-neutral-200 pl-2" id="vp-tabs">
+        <button type="button" data-set-vp="phone" class="rounded-md border border-neutral-300 px-2 py-1 font-medium bg-neutral-900 text-white">Phone 375px</button>
+        <button type="button" data-set-vp="desktop" class="rounded-md border border-neutral-300 px-2 py-1 font-medium hover:bg-neutral-100">Desktop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Frame -->
+  <div id="app-frame" data-viewport="phone" data-screen="claims" class="mx-auto min-h-[760px] overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-xl transition-all">
+
+    <!-- Mobile Sticky Top Header -->
+    <header class="app-chrome phone-only print:hidden sticky top-0 z-20 items-center justify-between border-b border-border bg-card/95 px-4 py-2.5 backdrop-blur">
+      <div class="flex items-center gap-2">
+        <span class="flex size-8 items-center justify-center rounded-lg bg-[#fcbd15] text-xs font-bold text-black">WA</span>
+        <div class="leading-tight">
+          <div class="text-sm font-semibold">Wan Advertising</div>
+          <div class="text-[11px] text-muted-foreground">Kewangan</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="flex size-8 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-emerald-700">AA</span>
+        <span class="rounded-md border border-border px-2 py-1 text-xs font-medium">EN</span>
+      </div>
+    </header>
+
+    <div class="flex min-h-[700px]">
+      <!-- Desktop Left Sidebar -->
+      <aside class="app-chrome desktop-only print:hidden w-60 shrink-0 flex-col border-r border-border bg-card p-3">
+        <div class="mb-4 flex items-center gap-2.5 px-2 py-1">
+          <span class="flex size-9 items-center justify-center rounded-lg bg-[#fcbd15] text-sm font-bold text-black">WA</span>
+          <div class="leading-tight">
+            <div class="text-sm font-semibold">Wan Advertising</div>
+            <div class="text-xs text-muted-foreground">Kewangan</div>
+          </div>
+        </div>
+        <nav class="flex-1 space-y-1 text-sm">
+          <a href="#" data-nav="claims" aria-current="page" class="flex h-10 items-center gap-2.5 rounded-lg bg-accent px-3 font-medium">Tuntutan</a>
+          <a href="#" data-nav="leave" class="flex h-10 items-center gap-2.5 rounded-lg px-3 text-muted-foreground hover:bg-muted">Cuti</a>
+          <a href="#" data-nav="payslip" class="flex h-10 items-center gap-2.5 rounded-lg px-3 text-muted-foreground hover:bg-muted">Slip Gaji</a>
+          <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Pentadbir</div>
+          <a href="#" data-nav="manage" class="flex h-10 items-center gap-2.5 rounded-lg px-3 text-muted-foreground hover:bg-muted">Urus</a>
+        </nav>
+        <div class="mt-4 flex items-center justify-between border-t border-border pt-3 px-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="flex size-8 items-center justify-center rounded-full bg-primary/15 font-semibold text-emerald-700">AA</span>
+            <div>
+              <div class="font-medium">Ahmad Ali</div>
+              <div class="text-muted-foreground">@ali</div>
+            </div>
+          </div>
+          <span class="rounded-md border border-border px-2 py-1 font-medium">BM</span>
+        </div>
+      </aside>
+
+      <!-- Main Screen Area -->
+      <main class="flex-1 px-4 py-5 pb-24">
+
+        <!-- 1. LOGIN -->
+        <section data-view="login" class="hidden py-6">
+          <div data-slot="card" class="mx-auto grid max-w-3xl grid-cols-1 desktop-grid-2 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            <div class="desktop-only flex-col justify-between bg-[#fcbd15] p-8 text-black">
+              <div class="inline-flex w-fit items-center gap-2.5 rounded-xl bg-white px-3.5 py-2 shadow-sm">
+                <span class="flex size-8 items-center justify-center rounded-lg bg-[#fcbd15] font-bold">WA</span>
+                <span class="font-bold">Wan Advertising</span>
+              </div>
+              <div class="space-y-2 text-sm font-medium">
+                <p class="text-lg font-bold">Portal Kewangan &amp; HR</p>
+                <p>• Hantar tuntutan resit dari telefon</p>
+                <p>• Mohon cuti tahunan &amp; muat naik MC</p>
+                <p>• Semak slip gaji &amp; Borang EA</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-4">
+              <div>
+                <h1 class="text-xl font-bold">Log Masuk</h1>
+                <p class="text-sm text-muted-foreground">Masukkan nama pengguna dan kata laluan anda.</p>
+              </div>
+              <div class="space-y-3">
+                <div>
+                  <label class="mb-1.5 block text-sm font-medium">Nama Pengguna</label>
+                  <input data-slot="input" type="text" value="ali" class="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-sm font-medium">Kata Laluan</label>
+                  <input data-slot="input" type="password" value="••••••••" class="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm" />
+                </div>
+                <button data-slot="button" type="button" class="h-11 w-full rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">Log Masuk</button>
+              </div>
+              <p class="text-center text-xs text-muted-foreground">Lupa kata laluan? Hubungi pentadbir untuk set semula.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MY CLAIMS -->
+        <section data-view="claims" class="mx-auto max-w-3xl space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold">Tuntutan Saya</h1>
+              <p class="text-xs text-muted-foreground">Disember 2026</p>
+            </div>
+            <button data-slot="button" type="button" onclick="showScreen('new-claim')" class="h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">+ Tuntutan Baru</button>
+          </div>
+          <div data-slot="card" class="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            <a href="#" class="row-link justify-between">
+              <div>
+                <div class="font-medium">Petrol</div>
+                <div class="text-xs text-muted-foreground">12 Dis 2026 · Isi minyak penghantaran</div>
+              </div>
+              <div class="text-right">
+                <div class="font-semibold tabular-nums">RM 45.00</div>
+                <span data-slot="badge" class="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">Menunggu</span>
+              </div>
+            </a>
+            <a href="#" class="row-link justify-between">
+              <div>
+                <div class="font-medium">Alat Tulis</div>
+                <div class="text-xs text-muted-foreground">08 Dis 2026 · Kertas A4 &amp; marker</div>
+              </div>
+              <div class="text-right">
+                <div class="font-semibold tabular-nums">RM 28.50</div>
+                <span data-slot="badge" class="inline-block rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-800">Diluluskan</span>
+              </div>
+            </a>
+            <a href="#" class="row-link justify-between">
+              <div>
+                <div class="font-medium">Tol &amp; Parkir</div>
+                <div class="text-xs text-muted-foreground">02 Dis 2026 · Lawatan tapak Shah Alam</div>
+              </div>
+              <div class="text-right">
+                <div class="font-semibold tabular-nums">RM 18.00</div>
+                <span data-slot="badge" class="inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800">Dibayar</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- 3. NEW CLAIM -->
+        <section data-view="new-claim" class="hidden mx-auto max-w-xl space-y-4">
+          <button type="button" onclick="showScreen('claims')" class="text-sm font-medium text-muted-foreground hover:text-foreground">← Kembali ke Tuntutan</button>
+          <h1 class="text-xl font-bold">Tuntutan Baru</h1>
+          <div data-slot="card" class="space-y-4 rounded-xl border border-border bg-card p-4">
+            <div>
+              <label class="mb-1.5 block text-sm font-medium">Kategori</label>
+              <div data-slot="select-trigger" class="flex h-11 items-center justify-between rounded-lg border border-input bg-background px-3 text-sm">
+                <span>Petrol</span><span class="text-muted-foreground">▾</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="mb-1.5 block text-sm font-medium">Jumlah (RM)</label>
+                <input data-slot="input" type="text" value="45.00" class="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm tabular-nums" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium">Tarikh</label>
+                <div data-slot="select-trigger" class="flex h-11 items-center justify-between rounded-lg border border-input bg-background px-3 text-sm">
+                  <span>14 Dis 2026</span><span class="text-muted-foreground">📅</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium">Keterangan</label>
+              <textarea data-slot="textarea" rows="2" class="w-full rounded-lg border border-input bg-background p-3 text-sm">Isi minyak penghantaran pelanggan</textarea>
+            </div>
+            <div class="space-y-2">
+              <label class="block text-sm font-medium">Resit (Foto / PDF)</label>
+              <div class="flex gap-2">
+                <button data-slot="button" data-variant="outline" type="button" class="h-11 flex-1 rounded-lg border border-input bg-background px-3 text-sm font-medium">Pilih Fail</button>
+                <button data-slot="button" type="button" class="h-11 rounded-lg bg-secondary px-4 text-sm font-medium text-secondary-foreground">📷 Tangkap</button>
+              </div>
+            </div>
+            <button data-slot="button" type="button" class="h-11 w-full rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">Hantar Tuntutan</button>
+          </div>
+        </section>
+
+        <!-- 4. MY LEAVE -->
+        <section data-view="leave" class="hidden mx-auto max-w-3xl space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold">Cuti Saya</h1>
+              <p class="text-xs text-muted-foreground">Baki Tahun 2026</p>
+            </div>
+            <button data-slot="button" type="button" class="h-11 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground">+ Mohon Cuti</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div data-slot="card" class="rounded-xl border border-border bg-card p-3">
+              <div class="text-xs text-muted-foreground">Tahunan</div>
+              <div class="mt-1 text-lg font-bold tabular-nums">8 <span class="text-xs font-normal text-muted-foreground">/ 12</span></div>
+            </div>
+            <div data-slot="card" class="rounded-xl border border-border bg-card p-3">
+              <div class="text-xs text-muted-foreground">Sakit (MC)</div>
+              <div class="mt-1 text-lg font-bold tabular-nums">13 <span class="text-xs font-normal text-muted-foreground">/ 14</span></div>
+            </div>
+            <div data-slot="card" class="rounded-xl border border-border bg-card p-3">
+              <div class="text-xs text-muted-foreground">Tanpa Gaji</div>
+              <div class="mt-1 text-lg font-bold tabular-nums">0 <span class="text-xs font-normal text-muted-foreground">hari</span></div>
+            </div>
+          </div>
+          <div data-slot="card" class="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            <a href="#" class="row-link justify-between">
+              <div>
+                <div class="font-medium">Cuti Tahunan</div>
+                <div class="text-xs text-muted-foreground">24 – 25 Dis 2026 · 2 hari</div>
+              </div>
+              <span data-slot="badge" class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">Menunggu</span>
+            </a>
+            <a href="#" class="row-link justify-between">
+              <div>
+                <div class="font-medium">Cuti Sakit (MC)</div>
+                <div class="text-xs text-muted-foreground">03 Nov 2026 · 1 hari</div>
+              </div>
+              <span data-slot="badge" class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800">Diluluskan</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- 5. PAYSLIP (Bilingual, Print-ready) -->
+        <section data-view="payslip" class="hidden mx-auto max-w-3xl space-y-4">
+          <div class="print:hidden flex items-center justify-between gap-2">
+            <h1 class="text-xl font-bold">Slip Gaji / Payslip</h1>
+            <div class="flex gap-2">
+              <button data-slot="button" data-variant="outline" type="button" onclick="window.print()" class="h-11 rounded-lg border border-input bg-card px-3.5 text-sm font-medium">Cetak</button>
+              <button data-slot="button" type="button" class="h-11 rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground">Muat Turun PDF</button>
+            </div>
+          </div>
+          <div data-slot="card" class="space-y-4 rounded-xl border border-border bg-card p-5 text-sm">
+            <div class="flex items-start justify-between border-b border-border pb-3">
+              <div>
+                <div class="text-base font-bold">WAN ADVERTISING SDN. BHD.</div>
+                <div class="text-xs text-muted-foreground">SSM 202001012345 · Shah Alam, Selangor</div>
+              </div>
+              <div class="text-right">
+                <div class="font-semibold">SLIP GAJI / PAYSLIP</div>
+                <div class="text-xs text-muted-foreground">Disember 2026</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div><span class="text-muted-foreground">Nama / Name:</span> <strong>Ahmad Ali</strong></div>
+              <div><span class="text-muted-foreground">Jawatan / Position:</span> Pereka Grafik</div>
+              <div><span class="text-muted-foreground">No. KP / IC:</span> 950101-14-5001</div>
+              <div><span class="text-muted-foreground">KWSP / EPF:</span> 12345678</div>
+            </div>
+            <div class="grid grid-cols-1 desktop-grid-2 gap-4 border-t border-border pt-3">
+              <div class="space-y-1.5">
+                <div class="text-xs font-semibold uppercase text-muted-foreground">Pendapatan / Earnings</div>
+                <div class="flex justify-between"><span>Gaji Asas / Basic</span><span class="tabular-nums">RM 2,800.00</span></div>
+                <div class="flex justify-between"><span>Elaun / Allowance</span><span class="tabular-nums">RM 200.00</span></div>
+                <div class="flex justify-between"><span>Kerja Lebih Masa / OT</span><span class="tabular-nums">RM 150.00</span></div>
+                <div class="flex justify-between border-t border-border pt-1 font-semibold"><span>Jumlah Kasar / Gross</span><span class="tabular-nums">RM 3,150.00</span></div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="text-xs font-semibold uppercase text-muted-foreground">Potongan / Deductions</div>
+                <div class="flex justify-between"><span>KWSP / EPF (11%)</span><span class="tabular-nums">RM 330.00</span></div>
+                <div class="flex justify-between"><span>PERKESO / SOCSO</span><span class="tabular-nums">RM 14.75</span></div>
+                <div class="flex justify-between"><span>SIP / EIS</span><span class="tabular-nums">RM 5.90</span></div>
+                <div class="flex justify-between border-t border-border pt-1 font-semibold"><span>Jumlah Potongan</span><span class="tabular-nums">RM 350.65</span></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-stone-100 px-4 py-3 font-bold">
+              <span>GAJI BERSIH / NET PAY</span>
+              <span class="text-lg tabular-nums">RM 2,799.35</span>
+            </div>
+            <p class="text-[11px] text-muted-foreground">Cetakan komputer — tandatangan tidak diperlukan. / Computer generated — no signature required.</p>
+          </div>
+        </section>
+
+        <!-- 6. ADMIN MANAGE -->
+        <section data-view="manage" class="hidden mx-auto max-w-4xl space-y-4">
+          <div class="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-900">
+            <div class="font-semibold">Peringatan Tarikh Akhir · Dis 2026</div>
+            <div class="text-xs">Bayaran KWSP &amp; PERKESO perlu dibuat sebelum 15 Jan 2027.</div>
+          </div>
+          <h1 class="text-xl font-bold">Urus Pentadbiran</h1>
+          <div class="grid grid-cols-1 desktop-grid-3 gap-3">
+            <a href="#" data-slot="card" class="flex min-h-14 items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-muted/50">
+              <div><div class="font-semibold">Semua Tuntutan</div><div class="text-xs font-medium text-amber-700">2 menunggu semakan</div></div>
+              <span class="text-muted-foreground">›</span>
+            </a>
+            <a href="#" data-slot="card" class="flex min-h-14 items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-muted/50">
+              <div><div class="font-semibold">Semua Cuti</div><div class="text-xs font-medium text-amber-700">1 menunggu kelulusan</div></div>
+              <span class="text-muted-foreground">›</span>
+            </a>
+            <a href="#" data-slot="card" class="flex min-h-14 items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-muted/50">
+              <div><div class="font-semibold">Kehadiran</div><div class="text-xs text-muted-foreground">Import &amp; semak OT</div></div>
+              <span class="text-muted-foreground">›</span>
+            </a>
+            <a href="#" data-slot="card" class="flex min-h-14 items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-muted/50">
+              <div><div class="font-semibold">Gaji Bulanan</div><div class="text-xs text-muted-foreground">Dis 2026 · Draf</div></div>
+              <span class="text-muted-foreground">›</span>
+            </a>
+            <a href="#" data-slot="card" class="flex min-h-14 items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-muted/50">
+              <div><div class="font-semibold">Akhir Tahun (EA)</div><div class="text-xs text-muted-foreground">Borang E &amp; CP8D</div></div>
+              <span class="text-muted-foreground">›</span>
+            </a>
+            <a href="#" data-slot="card" class="flex min-h-14 items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-muted/50">
+              <div><div class="font-semibold">Kakitangan</div><div class="text-xs text-muted-foreground">20 aktif</div></div>
+              <span class="text-muted-foreground">›</span>
+            </a>
+            <a href="#" data-slot="card" class="flex min-h-14 items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-muted/50">
+              <div><div class="font-semibold">Cuti Umum</div><div class="text-xs text-muted-foreground">Kalendar &amp; bawa ke hadapan</div></div>
+              <span class="text-muted-foreground">›</span>
+            </a>
+            <a href="#" data-slot="card" class="flex min-h-14 items-center justify-between rounded-xl border border-border bg-card p-4 hover:bg-muted/50">
+              <div><div class="font-semibold">Kategori Tuntutan</div><div class="text-xs text-muted-foreground">Petrol, Tol, Alat Tulis</div></div>
+              <span class="text-muted-foreground">›</span>
+            </a>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="app-chrome phone-only print:hidden sticky bottom-0 z-20 border-t border-border bg-card/95 text-center text-xs backdrop-blur">
+      <a href="#" data-nav="claims" aria-current="page" class="flex min-h-14 flex-1 flex-col items-center justify-center font-semibold text-emerald-700">Tuntutan</a>
+      <a href="#" data-nav="leave" class="flex min-h-14 flex-1 flex-col items-center justify-center text-muted-foreground">Cuti</a>
+      <a href="#" data-nav="payslip" class="flex min-h-14 flex-1 flex-col items-center justify-center text-muted-foreground">Gaji</a>
+      <a href="#" data-nav="manage" class="flex min-h-14 flex-1 flex-col items-center justify-center text-muted-foreground">Urus</a>
+    </nav>
+  </div>
+
+  <script>
+    const frame = document.getElementById("app-frame");
+    function showScreen(id) {
+      frame.dataset.screen = id;
+      document.querySelectorAll("[data-view]").forEach(el => el.classList.toggle("hidden", el.dataset.view !== id));
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        const active = b.dataset.tab === id;
+        b.classList.toggle("bg-neutral-900", active);
+        b.classList.toggle("text-white", active);
+      });
+      document.querySelectorAll("[data-nav]").forEach(a => {
+        const active = a.dataset.nav === id || (id === "new-claim" && a.dataset.nav === "claims");
+        if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+        a.classList.toggle("text-emerald-700", active && !a.closest("aside"));
+        a.classList.toggle("bg-accent", active && !!a.closest("aside"));
+        a.classList.toggle("text-muted-foreground", !active);
+        a.classList.toggle("font-semibold", active);
+      });
+    }
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showScreen(b.dataset.tab)));
+    document.querySelectorAll("[data-nav]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); showScreen(a.dataset.nav); }));
+    document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => {
+      const t = b.dataset.setTheme;
+      document.documentElement.dataset.theme = t;
+      document.documentElement.classList.toggle("dark", t === "dark" || t === "grass");
+      document.querySelectorAll("[data-set-theme]").forEach(x => {
+        x.classList.toggle("bg-neutral-900", x === b);
+        x.classList.toggle("text-white", x === b);
+      });
+    }));
+    document.querySelectorAll("[data-set-vp]").forEach(b => b.addEventListener("click", () => {
+      frame.dataset.viewport = b.dataset.setVp;
+      document.querySelectorAll("[data-set-vp]").forEach(x => {
+        x.classList.toggle("bg-neutral-900", x === b);
+        x.classList.toggle("text-white", x === b);
+      });
+    }));
+  </script>
+</body>
+</html>

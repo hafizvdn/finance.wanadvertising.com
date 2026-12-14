@@ -12,6 +12,7 @@ export type PayInput = {
   unpaidHalfDays: number; // approved unpaid leave (monthly-rated)
   absentHalfDays: number; // absent without leave (monthly-rated)
   lateMinutes: number;
+  otSen?: number; // confirmed overtime pay (lib/overtime.ts): in gross, SOCSO/EIS and PCB, but not EPF
   claimsSen: number; // reimbursements: paid with salary, outside gross, no EPF/SOCSO/EIS/PCB
   advanceSen: number; // salary advance repayment this month
   pcbSen: number; // from lib/pcb.ts, or typed by the admin
@@ -24,6 +25,7 @@ export type PayResult = Statutory & {
   basicSen: number;
   unpaidDeductSen: number;
   lateDeductSen: number;
+  otSen: number;
   grossSen: number;
   netSen: number;
 };
@@ -37,10 +39,12 @@ export function computePay(p: PayInput): PayResult {
   // Daily-rated staff simply aren't paid for days not worked, so no unpaid/absent deduction.
   const unpaidDeductSen = p.payType === "monthly" ? Math.round(((p.unpaidHalfDays + p.absentHalfDays) / 2) * daily) : 0;
   const lateDeductSen = Math.round((p.lateMinutes * daily) / HOURS_PER_DAY / 60); // proportional only, no fines
-  const grossSen = Math.max(0, basicSen - unpaidDeductSen - lateDeductSen);
-  const s = statutory({ wageSen: grossSen, citizenship: p.citizenship, age: p.age, skbbk: p.skbbk });
+  const otSen = p.otSen ?? 0;
+  const epfWageSen = Math.max(0, basicSen - unpaidDeductSen - lateDeductSen);
+  const grossSen = epfWageSen + otSen;
+  const s = statutory({ wageSen: grossSen, epfWageSen, citizenship: p.citizenship, age: p.age, skbbk: p.skbbk });
   const netSen = grossSen - s.epfEe - s.socsoEe - s.eisEe - s.skbbkEe - p.pcbSen - p.advanceSen + p.claimsSen;
-  return { ...s, basicSen, unpaidDeductSen, lateDeductSen, grossSen, netSen };
+  return { ...s, basicSen, unpaidDeductSen, lateDeductSen, otSen, grossSen, netSen };
 }
 
 /** Completed years of age on the last day of the wage month ("2027-01"). */

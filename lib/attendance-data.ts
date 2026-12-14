@@ -27,7 +27,7 @@ export async function monthAttendance(month: string, userId?: string) {
   if (userId) byUser.set(userId, { records: new Map(), edited: new Set() }); // one staff: show the month even with no records yet
   for (const r of rows) {
     const u = byUser.get(r.userId) ?? { records: new Map(), edited: new Set<string>() };
-    u.records.set(r.date, { inMin: r.inMin, outMin: r.outMin });
+    u.records.set(r.date, { inMin: r.inMin, outMin: r.outMin, otMin: r.otMin });
     if (r.edited) u.edited.add(r.date);
     byUser.set(r.userId, u);
   }

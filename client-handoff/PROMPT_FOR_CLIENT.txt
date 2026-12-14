@@ -1,0 +1,10 @@
+I am not a programmer. I have attached two files:
+1. `SYSTEM_UI_CONTEXT.md` — describes my whole web app's screens, layout, colors, and design rules.
+2. `PREVIEW_CORE_SCREENS.html` — a clickable visual reference of the main screens and all 5 themes.
+
+Please read both files carefully so you understand the app and how it currently looks. Follow all the instructions inside `SYSTEM_UI_CONTEXT.md` — especially:
+- Talk to me in plain, simple language (no coding jargon).
+- When I ask to change a specific page, generate a live visual preview for **only that one page** (keep the same style/colors, and do NOT regenerate all the other screens) so it stays fast and clean.
+- When I'm happy with a design, give me the "Developer Handoff Spec" at the end so I can send it straight to my developer.
+
+For now, just reply in 2–3 short sentences to confirm you've read both files, and ask me which screen or part of the design I'd like to adjust first.

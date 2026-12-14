@@ -64,6 +64,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
           </div>
           <div className="grid grid-cols-2 gap-x-4 text-sm tabular-nums sm:grid-cols-4">
             <span>{t.basic}: {formatRM(p.basicSen)}</span>
+            {p.otSen > 0 && <span>{t.overtime}: +{formatRM(p.otSen)}</span>}
             <span>{t.gross}: {formatRM(p.grossSen)}</span>
             <span>KWSP: {formatRM(p.epfEe)}</span>
             <span>PERKESO: {formatRM(p.socsoEe + p.skbbkEe)}</span>

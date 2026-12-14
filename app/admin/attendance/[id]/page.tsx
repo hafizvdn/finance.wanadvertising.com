@@ -5,7 +5,7 @@ import { getDb } from "@/lib/db";
 import { getLang, getT } from "@/lib/i18n";
 import { user } from "@/lib/schema";
 import { monthAttendance } from "@/lib/attendance-data";
-import { saveDay } from "@/lib/attendance-actions";
+import { saveDay, saveOt } from "@/lib/attendance-actions";
 import { fmtMin } from "@/lib/attendance";
 import { halfDaysToText } from "@/lib/leave";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,9 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
   ]);
   if (!s) notFound();
   const a = att.get(id);
+  const hrs = (min: number) => String(min / 60);
+  const otTotal = (a?.days ?? []).reduce((n, d) => n + d.ot, 0);
+  const rateLabel = { normal: t.otRateNormal, rest: t.otRateRest, holiday: t.otRateHoliday };
   const dayName = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(lang === "ms" ? "ms-MY" : "en-MY", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
   return (
@@ -41,12 +44,13 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
         </div>
       </div>
       {a && (
-        <dl className="grid grid-cols-3 gap-3 text-center">
-          {[[t.workedDays, halfDaysToText(a.workedHalfDays)], [t.absentDays, halfDaysToText(a.absentHalfDays)], [t.lateMinutes, String(a.lateMinutes)]].map(([k, v]) => (
+        <dl className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
+          {[[t.workedDays, halfDaysToText(a.workedHalfDays)], [t.absentDays, halfDaysToText(a.absentHalfDays)], [t.lateMinutes, String(a.lateMinutes)], [t.overtime, t.otHoursUnit.replace("{h}", hrs(otTotal))]].map(([k, v]) => (
             <Card key={k} className="gap-1 px-2 py-3"><dt className="text-xs text-stone-500">{k}</dt><dd className="text-lg font-bold">{v}</dd></Card>
           ))}
         </dl>
       )}
+      <p className="text-sm text-stone-500">{t.otHelp}</p>
       <Card className="gap-0 divide-y divide-border py-0 text-base">
         {(a?.days ?? []).map((d) => (
           <div key={d.date} className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 ${d.expected || d.record ? "" : "bg-stone-50"}`}>
@@ -63,6 +67,20 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
                 <Input name="in" type="time" aria-label={`${t.attIn} ${d.date}`} defaultValue={fmtMin(d.record?.inMin ?? null)} className="min-w-0 flex-1 px-2 text-sm sm:w-32" />
                 <Input name="out" type="time" aria-label={`${t.attOut} ${d.date}`} defaultValue={fmtMin(d.record?.outMin ?? null)} className="min-w-0 flex-1 px-2 text-sm sm:w-32" />
                 <Button variant="outline">{t.save}</Button>
+              </form>
+            )}
+            {d.record && (d.otSuggest > 0 || d.ot > 0) && (
+              <form action={saveOt} className="flex w-full flex-wrap items-center gap-2">
+                <input type="hidden" name="userId" value={id} />
+                <input type="hidden" name="date" value={d.date} />
+                <span className={`flex-1 text-sm font-medium ${d.ot ? "text-emerald-700" : "text-amber-700"}`}>
+                  {d.ot ? t.otConfirmed.replace("{h}", hrs(d.ot)) : t.otSuggest.replace("{h}", hrs(d.otSuggest))}
+                  <span className="font-normal text-stone-500"> · {rateLabel[d.otKind]}</span>
+                </span>
+                {/* key: React resets a server-action form after submit; a new key shows the saved value. */}
+                <Input key={d.ot} name="hours" type="number" inputMode="decimal" min="0" max="24" step="0.5" aria-label={`${t.otHours} ${d.date}`}
+                  defaultValue={hrs(d.ot || d.otSuggest)} className="w-20 px-2 text-sm" />
+                <Button variant={d.ot ? "outline" : "default"}>{t.otConfirm}</Button>
               </form>
             )}
           </div>

@@ -1,8 +1,8 @@
 // Browser-only. Shrink phone photos (often 3-8 MB) to ~200 KB JPEG before upload, to fit free storage.
-async function compressImage(file: File): Promise<File> {
+async function compressImage(file: File, maxSide: number): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
   const img = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(img.width * scale);
   canvas.height = Math.round(img.height * scale);
@@ -12,12 +12,13 @@ async function compressImage(file: File): Promise<File> {
 }
 
 /** Replace the input's chosen photo with a smaller copy. */
-export async function shrinkPhotoInput(input: HTMLInputElement) {
+// 1600 px keeps receipt text readable; profile photos pass 400 (shown at ~80 px), ~40 KB.
+export async function shrinkPhotoInput(input: HTMLInputElement, maxSide = 1600) {
   const file = input.files?.[0];
   if (!file) return;
   try {
     const dt = new DataTransfer();
-    dt.items.add(await compressImage(file));
+    dt.items.add(await compressImage(file, maxSide));
     input.files = dt.files;
   } catch {
     // Unsupported format (e.g. HEIC on some browsers): upload as-is, server enforces the size limit.

@@ -63,6 +63,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
                     <span className="block font-medium">{s.name}</span>
                     <span className="block text-sm text-stone-500">
                       {t.workedDays}: {days(a.workedHalfDays)} · {t.absentDays}: <span className={a.absentHalfDays ? "font-medium text-red-700" : ""}>{days(a.absentHalfDays)}</span> · {t.lateMinutes}: <span className={a.lateMinutes ? "font-medium text-amber-700" : ""}>{a.lateMinutes}</span>
+                      {(() => { const n = a.days.filter((d) => d.otSuggest > 0 && !d.ot).length; return n > 0 && <> · <span className="font-medium text-amber-700">{t.otPending.replace("{n}", String(n))}</span></>; })()}
                     </span>
                   </span>
                   <Icon name="chevronRight" className="size-4 text-stone-400" />

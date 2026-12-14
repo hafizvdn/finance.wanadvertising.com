@@ -2,14 +2,15 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { and, eq, gte, inArray, isNull, lt, lte, sum } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, lte, ne, sum } from "drizzle-orm";
 import { requireAdmin } from "./auth";
 import { getDb } from "./db";
 import { advance, claim, leave, payrun, payslip, setting, user, yearTotal } from "./schema";
 import { parseRinggit } from "./money";
 import { countHalfDays } from "./leave";
 import { getHolidaySet } from "./leave-data";
-import { ageAt, computePay, monthEnd, type PayInput } from "./payroll";
+import { ageAt, computePay, dailyRate, monthEnd, type PayInput } from "./payroll";
+import { otPaySen } from "./overtime";
 import { advanceBalances, COMPANY_KEYS } from "./payroll-data";
 import { pcb } from "./pcb";
 import { monthAttendance } from "./attendance-data";
@@ -33,7 +34,11 @@ export async function saveProfile(fd: FormData) {
   const birth = str(fd, "birthDate"), joined = str(fd, "joinedOn");
   const pcbCategory = ([1, 2, 3] as const).find((c) => c === Number(fd.get("pcbCategory"))) ?? 1;
   const kids = Number(str(fd, "children") || 0), children = Number.isInteger(kids) && kids >= 0 && kids <= 20 ? kids : 0;
+  // Machine ID must be unique; one already used by another staff is left unchanged rather than failing the whole save.
+  const machineId = opt("machineId");
+  const [taken] = machineId ? await getDb().select({ id: user.id }).from(user).where(and(eq(user.machineId, machineId), ne(user.id, userId))) : [];
   await getDb().update(user).set({
+    ...(taken ? {} : { machineId }),
     position: opt("position"), payType, rateSen: parseRinggit(str(fd, "rate")), citizenship,
     birthDate: isDate(birth) ? birth : null, joinedOn: isDate(joined) ? joined : null,
     icNo: opt("icNo"), epfNo: opt("epfNo"), socsoNo: opt("socsoNo"), taxNo: opt("taxNo"),
@@ -128,7 +133,11 @@ export async function startPayrun(fd: FormData) {
     // From the attendance import when this staff has records; otherwise admin types them in, as before.
     // Absence excludes days on any approved leave, so unpaid leave isn't deducted twice.
     const a = att.get(s.id);
+    // Only overtime the admin confirmed on the attendance page is paid.
+    const daily = dailyRate(s.payType!, s.rateSen!);
+    const otSen = (a?.days ?? []).reduce((n, d) => n + otPaySen(d.otKind, d.ot, daily, s.payType!), 0);
     const input = payInput(s, month, {
+      otSen,
       workedHalfDays: a ? a.workedHalfDays + a.paidLeaveHalfDays : 0, unpaidHalfDays, absentHalfDays: a?.absentHalfDays ?? 0, lateMinutes: a?.lateMinutes ?? 0,
       claimsSen, advanceSen, pcbSen: 0,
     });
@@ -168,7 +177,7 @@ export async function updatePayslip(fd: FormData) {
   // Uses the staff profile as it is now, so fixing a profile then saving the row updates its rates.
   const staff = { ...s, payType: s.payType ?? p.payType, rateSen: s.rateSen ?? p.rateSen };
   const input = payInput(staff, p.month, {
-    workedHalfDays: worked, unpaidHalfDays: unpaid, absentHalfDays: absent, lateMinutes: late,
+    workedHalfDays: worked, unpaidHalfDays: unpaid, absentHalfDays: absent, lateMinutes: late, otSen: p.otSen,
     claimsSen: p.claimsSen, advanceSen, pcbSen: 0,
   });
   const ytd = (await ytdBefore(p.month)).get(p.userId);

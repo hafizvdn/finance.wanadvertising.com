@@ -42,6 +42,7 @@ export async function loadPayslip(id: number, viewer: { id: string; role?: strin
 
   const earnings: Line[] = [
     [p.payType === "daily" ? `Gaji Pokok / Basic (${p.workedHalfDays / 2} hari × ${formatRM(p.rateSen)})` : "Gaji Pokok / Basic Pay", p.basicSen],
+    ...(p.otSen ? [["Lebih Masa / Overtime", p.otSen] as Line] : []),
   ];
   const deductions: Line[] = [
     ...(p.unpaidDeductSen ? [[`Cuti Tanpa Gaji / Tidak Hadir · Unpaid Leave / Absence (${(p.unpaidHalfDays + p.absentHalfDays) / 2} hari)`, p.unpaidDeductSen] as Line] : []),

@@ -1,5 +1,6 @@
 // Pure attendance rules (no DB). Times are integer minutes after midnight; days are half-days, like leave.
 import { countHalfDays, WEEK_HALF_DAYS, type LeaveType } from "./leave.ts";
+import { CLOSE_MIN, suggestOtMin, type OtKind } from "./overtime.ts";
 
 /** Start time per weekday (JS getUTCDay: 0 = Sunday). Sun-Thu 9:00, Sat 8:30, Fri off. */
 export const START_MIN = [540, 540, 540, 540, 540, null, 510];
@@ -46,10 +47,14 @@ export function parseAttendanceCsv(text: string): { rows: CsvRow[]; errors: numb
   return { rows, errors };
 }
 
-export type DayRecord = { inMin: number | null; outMin: number | null };
+export type DayRecord = { inMin: number | null; outMin: number | null; otMin?: number | null };
 export type LeaveSpan = { type: LeaveType; startDate: string; endDate: string; half: "am" | "pm" | null };
 export type DayStatus = "rest" | "holiday" | "leave" | "present" | "late" | "absent" | "missing";
-export type Day = { date: string; expected: number; leave: number; paidLeave: number; record?: DayRecord; late: number; status: DayStatus };
+/** otSuggest: OT the punches point to; ot: OT the admin confirmed (only this is paid). */
+export type Day = {
+  date: string; expected: number; leave: number; paidLeave: number; record?: DayRecord; late: number; status: DayStatus;
+  otKind: OtKind; otSuggest: number; ot: number;
+};
 
 /**
  * One staff's month. `upTo` (inclusive) stops counting future days as absent.
@@ -72,7 +77,9 @@ export function summariseMonth(
     const status: DayStatus = expected === 0 ? (holiday ? "holiday" : "rest")
       : record ? (record.inMin === null || record.outMin === null ? "missing" : late ? "late" : "present")
       : leave >= expected ? "leave" : "absent";
-    days.push({ date, expected, leave, paidLeave, record, late, status });
+    const otKind: OtKind = holiday ? "holiday" : WEEK_HALF_DAYS[dow] === 0 ? "rest" : "normal";
+    const otSuggest = record ? suggestOtMin(otKind, CLOSE_MIN[dow], record.inMin, record.outMin) : 0;
+    days.push({ date, expected, leave, paidLeave, record, late, status, otKind, otSuggest, ot: record?.otMin ?? 0 });
   }
   const workedHalfDays = days.filter((d) => d.record && d.expected).reduce((n, d) => n + d.expected - d.leave, 0);
   const absentHalfDays = days.filter((d) => !d.record).reduce((n, d) => n + d.expected - d.leave, 0);

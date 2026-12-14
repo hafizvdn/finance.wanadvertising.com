@@ -46,7 +46,7 @@ Free-tier limits to watch:
    advances, claims with salary, payslip (print → PDF), payment list, statutory summary.
    PCB auto-calculation ✅ 2026-12-13. Deadline reminders ✅ 2026-12-13. Attendance (generic CSV import) ✅ 2026-12-13.
    - **UI/UX pass** ✅ 2026-12-13: phone bottom tab bar, admin "Urus" hub (`/manage`), 44px touch targets, focus rings.
-4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, OT, clock-in.
+4. **Year end + filing**: Borang EA, Borang E, official portal upload files, reports. Later: OCR, clock-in.
    Built 2026-12-13: **Borang EA** (`/payslips/ea/[year]`, staff see their own after the year ends; admin any time,
    marked draft) and **Borang E summary + CP8D CSV** (`/admin/ea`). Totals = final payslips + `year_total` rows that
    admin types for months run outside the app (all of 2026, or months before in-app payroll starts); those rows also
@@ -117,7 +117,12 @@ Decided while building (2026-12-13):
 ### Earnings
 - Basic (monthly salary, or days worked × daily rate)
 - Tuntutan / claims (non-taxable, outside gross)
-- OT: **KIV**, not in first payroll.
+- OT ✅ 2026-12-14 (`lib/overtime.ts`): closing Sun-Thu 18:00, Sat 13:30, Fri rest day. Late sign-outs are only
+  **suggested** ("OT?", whole half-hours, sign-out after midnight counts for the same day); the admin confirms real OT
+  per day on the staff's attendance page (staff tell her), and only confirmed OT is paid. Employment Act rates, hourly =
+  daily ÷ 8: normal day 1.5×; rest day ½ day / 1 day (daily-rated 1 / 2 days) + 2× beyond 8 h; public holiday 2 days
+  + 3× beyond 8 h. Applied to all staff (the Act requires it only up to RM4,000/month). OT is in gross, SOCSO, EIS,
+  PCB and EA, but **not EPF wages** (the KWSP file, when built, must use gross − OT).
 
 ### Deductions (Employment Act, private sector)
 
@@ -219,7 +224,7 @@ on the home page and on *Urus*. Also reminds to **pay wages by the 7th** (Employ
 - [ ] Ask Mom: does the company have an LHDN employer "E" number, and is PCB paid monthly?
       If PCB was owed and not deducted, the company is liable → may need back payments.
 - [ ] Confirm EPF/SOCSO/EIS are paid monthly, and get employer numbers.
-- [ ] Fingerprint machine brand + a sample export file.
+- [x] Fingerprint export: "Card Report" (.xls, 3 staff per page). Import built 2026-12-14 from screenshots of the Nov 2026 report; **check it against the real file on first upload.**
 - [ ] Company logo, SSM number, address for payslip.
 - [ ] Verify statutory rates, deadlines, reimbursement tax treatment with LHDN or a tax agent once.
 - [ ] Mom's WhatsApp number for the button.

@@ -20,7 +20,7 @@ export function AvatarForm({ user, t }: { user: { id: string; name: string; imag
       <div className="min-w-0 flex-1 space-y-2">
         <Label htmlFor={`photo-${user.id}`}>{t.profilePhoto}</Label>
         <FileField chooseLabel={t.chooseFile} noneLabel={t.noFile} id={`photo-${user.id}`} name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby={`photo-hint-${user.id}`}
-          onChange={async (e) => { setBusy(true); await shrinkPhotoInput(e.currentTarget); setBusy(false); }} />
+          onChange={async (e) => { setBusy(true); await shrinkPhotoInput(e.currentTarget, 400); setBusy(false); }} />
         <p id={`photo-hint-${user.id}`} className="text-sm text-stone-500">{t.photoHint}</p>
         {state?.ok && <p role="status" className="text-sm text-emerald-700">{state.ok}</p>}
         {state?.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}

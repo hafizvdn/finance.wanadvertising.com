@@ -9,6 +9,7 @@ export type Citizenship = "citizen" | "pr" | "foreign";
 
 export type StatutoryInput = {
   wageSen: number; // contributable wages for the month (basic minus unpaid deductions; claims excluded)
+  epfWageSen?: number; // EPF wages when they differ: overtime pay is not subject to EPF, but is to SOCSO/EIS. Defaults to wageSen.
   citizenship: Citizenship;
   age: number; // completed years at the end of the wage month
   skbbk: boolean; // Lindung 24 Jam: false only for local staff who opted out
@@ -71,8 +72,8 @@ export function perkesoBand(wageSen: number) {
   };
 }
 
-export function statutory({ wageSen, citizenship, age, skbbk }: StatutoryInput): Statutory {
-  const e = epf(wageSen, citizenship, age);
+export function statutory({ wageSen, epfWageSen = wageSen, citizenship, age, skbbk }: StatutoryInput): Statutory {
+  const e = epf(epfWageSen, citizenship, age);
   if (wageSen <= 0) return { epfEe: e.ee, epfEr: e.er, socsoEe: 0, socsoEr: 0, eisEe: 0, eisEr: 0, skbbkEe: 0 };
   const b = perkesoBand(wageSen);
   // Category 2 (employment injury only, employer pays): age 60+ and foreign workers.

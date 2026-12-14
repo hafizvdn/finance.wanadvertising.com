@@ -111,6 +111,7 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
           <DateField id="birthDate" name="birthDate" lang={lang} placeholder={t.pickDate} defaultValue={s.birthDate ?? ""} />
         </div>
         {field("icNo", t.icNo)}
+        {field("machineId", t.machineId, { inputMode: "numeric" })}
         {field("epfNo", t.epfNo)}
         {field("socsoNo", t.socsoNo)}
         {field("taxNo", t.taxNo)}

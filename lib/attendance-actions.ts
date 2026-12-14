@@ -21,8 +21,12 @@ export async function importAttendance(_: FormState, fd: FormData): Promise<Form
   const { rows, errors } = parseAttendanceCsv(await file.text());
 
   const db = getDb();
-  const staff = await db.select({ id: user.id, username: user.username }).from(user);
-  const ids = new Map(staff.map((s) => [s.username?.toLowerCase(), s.id]));
+  const staff = await db.select({ id: user.id, username: user.username, machineId: user.machineId }).from(user);
+  // First column is a username (generic CSV) or a fingerprint machine ID (Card Report, converted in the browser).
+  const ids = new Map<string | undefined, string>([
+    ...staff.map((s) => [s.username?.toLowerCase(), s.id] as const),
+    ...staff.filter((s) => s.machineId).map((s) => [s.machineId!.toLowerCase(), s.id] as const),
+  ]);
   const unknown = [...new Set(rows.filter((r) => !ids.has(r.username)).map((r) => r.username))];
   // Last row wins when the file repeats a staff/day.
   const values = [...new Map(rows.filter((r) => ids.has(r.username))
@@ -63,6 +67,17 @@ export async function saveDay(fd: FormData) {
     await db.insert(attendance).values({ userId, date, inMin, outMin, edited: true })
       .onConflictDoUpdate({ target: [attendance.userId, attendance.date], set: { inMin, outMin, edited: true } });
   }
+  revalidatePath("/admin/attendance");
+}
+
+/** Admin confirms overtime for one day, in hours ("2.5"); blank or 0 removes it. Only days with a record. */
+export async function saveOt(fd: FormData) {
+  await requireAdmin();
+  const userId = str(fd, "userId"), date = str(fd, "date"), raw = str(fd, "hours");
+  const hours = Number(raw || 0);
+  if (!isDate(date) || !Number.isInteger(hours * 2) || hours < 0 || hours > 24) return;
+  await getDb().update(attendance).set({ otMin: hours ? hours * 60 : null })
+    .where(and(eq(attendance.userId, userId), eq(attendance.date, date)));
   revalidatePath("/admin/attendance");
 }
 
