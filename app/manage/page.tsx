@@ -28,6 +28,7 @@ export default async function ManagePage() {
     { href: "/admin/leave", label: t.allLeave, icon: "calendar", note: leaves.n ? `${leaves.n} ${t.pending.toLowerCase()}` : undefined, alert: leaves.n > 0 },
     { href: "/admin/attendance", label: t.attendance, icon: "clock" },
     { href: "/admin/payroll", label: t.payroll, icon: "wallet", note: `${month}: ${run ? (run.status === "final" ? t.final : t.draft) : t.notStarted}`, alert: run?.status !== "final" },
+    { href: "/admin/tax", label: t.taxTitle, icon: "percent" },
     { href: "/admin/ea", label: t.yearEnd, icon: "receipt" },
     { href: "/admin/staff", label: t.staff, icon: "users" },
     { href: "/admin/holidays", label: t.holidays, icon: "sun" },

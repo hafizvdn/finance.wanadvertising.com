@@ -162,7 +162,12 @@ Built decisions:
   Exhibit 5 example (RM5,500, category 3, 3 children → RM110.00 Jan and Feb).
   Inputs: staff profile PCB category (1/2/3) + qualifying children; YTD from **finalised** payslips
   earlier in the same year. Admin can type an override per payslip; blank = auto.
-  Not modelled (override instead): zakat, TP1 extra reliefs, disability reliefs, higher child reliefs,
+  **TP1 reliefs and zakat** ✅ 2026-12-15 (`lib/tax.ts`, `/admin/tax`): admin keys in each staff's TP1 per
+  deduction month; item and group limits from Borang TP1 (1/2026) (C1 RM8,000 · C3 RM7,000 · C4 RM10,000 ·
+  C5 RM2,500 · C11 RM7,000 incl. mandatory EPF · C14 RM350 · C16 RM7,000/RM5,000 …) are applied to the running
+  total and feed ΣLP / LP1; zakat (D1a) feeds Z and comes off the net MTD. The same page shows a yearly tax
+  estimate per staff (final payslips + months outside the app + remaining months at the last payslip) against PCB.
+  Not modelled (override instead): D1b Umrah levy, disability reliefs, higher child reliefs,
   bonus/additional remuneration, previous employer's YTD, non-residents (30% flat).
   Months must be finalised in order, or the next month's YTD is short.
 - Days worked (daily-rated), absence and late minutes are typed in on the payroll screen

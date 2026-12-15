@@ -14,6 +14,8 @@ import { otPaySen } from "./overtime";
 import { advanceBalances, COMPANY_KEYS } from "./payroll-data";
 import { pcb } from "./pcb";
 import { monthAttendance } from "./attendance-data";
+import { tp1ForMonth, type Tp1Claim } from "./tax";
+import { tp1ByStaff } from "./tax-data";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -90,13 +92,21 @@ async function ytdBefore(month: string) {
   return ytd;
 }
 
-/** Works out pay, then PCB from this month's gross and EPF unless the admin typed one (manualSen). */
-function payWithPcb(input: PayInput, s: Staff, month: string, ytd: Ytd | undefined, manualSen: number | null) {
+type Tp1 = { before: Tp1Claim[]; current: Tp1Claim[] };
+
+/**
+ * Works out pay, then PCB from this month's gross and EPF unless the admin typed one (manualSen).
+ * TP1 reliefs and zakat (lib/tax.ts) feed PCB's ΣLP, LP1 and Z; EPF for the year is estimated for C11's shared limit.
+ */
+function payWithPcb(input: PayInput, s: Staff, month: string, ytd: Ytd | undefined, manualSen: number | null, tp1?: Tp1) {
   const first = computePay({ ...input, pcbSen: 0 });
+  const m = Number(month.slice(5));
+  const epfYear = (ytd?.epf ?? 0) + first.epfEe * (13 - m);
   const pcbSen = manualSen ?? pcb({
-    category: s.pcbCategory, children: s.children, month: Number(month.slice(5)),
+    category: s.pcbCategory, children: s.children, month: m,
     grossSen: first.grossSen, epfSen: first.epfEe,
     ytdGrossSen: ytd?.gross ?? 0, ytdEpfSen: ytd?.epf ?? 0, ytdPcbSen: ytd?.pcb ?? 0,
+    ...tp1ForMonth(tp1?.before ?? [], tp1?.current ?? [], epfYear),
   });
   const final = { ...input, pcbSen };
   return { ...final, ...computePay(final), pcbManual: manualSen !== null };
@@ -111,7 +121,7 @@ export async function startPayrun(fd: FormData) {
   // Cut-off: approved by the end of the wage month, Malaysia time.
   const cutoff = new Date(new Date(`${end}T00:00:00+08:00`).getTime() + 86_400_000);
 
-  const [staff, holidays, balances, unpaid, claims, ytd, att] = await Promise.all([
+  const [staff, holidays, balances, unpaid, claims, ytd, att, tp1] = await Promise.all([
     db.select().from(user).where(eq(user.banned, false)),
     getHolidaySet(),
     advanceBalances(),
@@ -120,6 +130,7 @@ export async function startPayrun(fd: FormData) {
       .where(and(eq(claim.status, "approved"), isNull(claim.payMonth), lte(claim.reviewedAt, cutoff))),
     ytdBefore(month),
     monthAttendance(month),
+    tp1ByStaff(month),
   ]);
 
   const rows = staff.filter((s) => s.payType && s.rateSen).map((s) => {
@@ -141,7 +152,7 @@ export async function startPayrun(fd: FormData) {
       workedHalfDays: a ? a.workedHalfDays + a.paidLeaveHalfDays : 0, unpaidHalfDays, absentHalfDays: a?.absentHalfDays ?? 0, lateMinutes: a?.lateMinutes ?? 0,
       claimsSen, advanceSen, pcbSen: 0,
     });
-    return { month, userId: s.id, ...payWithPcb(input, s, month, ytd.get(s.id), null) };
+    return { month, userId: s.id, ...payWithPcb(input, s, month, ytd.get(s.id), null, tp1.get(s.id)) };
   });
   // Reserve the claims for this month so they aren't counted twice; cleared on restart, paid on finalise.
   const ids = claims.filter((c) => rows.some((r) => r.userId === c.userId)).map((c) => c.id);
@@ -180,8 +191,8 @@ export async function updatePayslip(fd: FormData) {
     workedHalfDays: worked, unpaidHalfDays: unpaid, absentHalfDays: absent, lateMinutes: late, otSen: p.otSen,
     claimsSen: p.claimsSen, advanceSen, pcbSen: 0,
   });
-  const ytd = (await ytdBefore(p.month)).get(p.userId);
-  await db.update(payslip).set(payWithPcb(input, staff, p.month, ytd, manualPcb)).where(eq(payslip.id, id));
+  const [ytd, tp1] = await Promise.all([ytdBefore(p.month), tp1ByStaff(p.month)]);
+  await db.update(payslip).set(payWithPcb(input, staff, p.month, ytd.get(p.userId), manualPcb, tp1.get(p.userId))).where(eq(payslip.id, id));
   revalidatePath(`/admin/payroll/${p.month}`);
 }
 

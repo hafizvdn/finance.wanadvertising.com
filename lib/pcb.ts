@@ -2,7 +2,8 @@
 // Computerized Calculation for 2026" (hasil.gov.my, spesifikasi-kaedah-pengiraan-berkomputer-pcb-2026.pdf).
 // All amounts in sen. Formula: MTD = [(P − M) × R + B − (Z + X)] / (n + 1)
 //
-// shortcut: not modelled — zakat (Z), TP1 extra deductions (LP), disability reliefs (DU/SU),
+// TP1 extra deductions (ΣLP, LP1) and zakat (Z, and this month's zakat off the net MTD) come from lib/tax.ts tp1ForMonth.
+// shortcut: not modelled — disability reliefs (DU/SU),
 // higher child reliefs (disabled / studying 18+), bonus (additional remuneration), previous
 // employer's YTD, non-residents (flat 30%). Admin overrides PCB on the payslip for those cases.
 
@@ -36,6 +37,10 @@ export type PcbInput = {
   ytdGrossSen: number; // Y: earlier months this year
   ytdEpfSen: number; // K
   ytdPcbSen: number; // X: PCB already deducted this year
+  ytdLpSen?: number; // ΣLP: allowed TP1 deductions from earlier months
+  lpSen?: number; // LP1: allowed TP1 deductions this month
+  ytdZakatSen?: number; // Z: zakat paid in earlier months
+  zakatSen?: number; // zakat this month: taken off the MTD (net MTD)
 };
 
 export function pcb(p: PcbInput): number {
@@ -43,13 +48,15 @@ export function pcb(p: PcbInput): number {
   const K = Math.min(p.ytdEpfSen, EPF_CAP);
   const K1 = Math.min(p.epfSen, EPF_CAP - K);
   const K2 = n ? Math.min(Math.floor((EPF_CAP - K - K1) / n), K1) : 0;
-  const reliefs = SELF + (p.category === 2 ? SPOUSE : 0) + (p.category === 1 ? 0 : CHILD * p.children);
+  const reliefs = SELF + (p.category === 2 ? SPOUSE : 0) + (p.category === 1 ? 0 : CHILD * p.children) + (p.ytdLpSen ?? 0) + (p.lpSen ?? 0);
   const P = (p.ytdGrossSen - K) + (p.grossSen - K1) + (p.grossSen - K2) * n - reliefs;
   const row = TABLE.findLast(([m]) => P > m * 100);
   if (!row) return 0; // chargeable income ≤ RM5,000: no tax
   const [m, r, b13, b2] = row;
   const yearTax = Math.floor(((P - m * 100) * r) / 100) + (p.category === 2 ? b2 : b13) * 100;
-  const mtd = Math.floor((yearTax - p.ytdPcbSen) / (n + 1)); // spec: keep 2 decimals, drop the rest
+  const mtd = Math.floor((yearTax - (p.ytdZakatSen ?? 0) - p.ytdPcbSen) / (n + 1)); // spec: keep 2 decimals, drop the rest
   const rounded = Math.ceil(mtd / 5) * 5; // round up to the next 5 sen
-  return rounded < 1000 ? 0 : rounded; // under RM10: employer doesn't deduct
+  if (rounded < 1000) return 0; // under RM10: employer doesn't deduct
+  const net = rounded - (p.zakatSen ?? 0); // net MTD = MTD − zakat for the current month
+  return net > 0 ? Math.ceil(net / 5) * 5 : 0;
 }

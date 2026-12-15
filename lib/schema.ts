@@ -240,6 +240,24 @@ export const yearTotal = pgTable("year_total", {
   pcbSen: integer("pcb_sen").notNull().default(0),
 }, (t) => [uniqueIndex("year_total_user_year").on(t.userId, t.year)]).enableRLS();
 
+/**
+ * TP1 claims (LHDN Borang TP1): extra reliefs and zakat a staff declared to the employer, entered by admin.
+ * `month` is the payroll month the claim is deducted in (TP1 section F); limits are worked out in lib/tax.ts.
+ */
+export const taxClaim = pgTable("tax_claim", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id),
+  month: text("month").notNull(), // "2027-01"
+  code: text("code").notNull(), // TP1 item, e.g. "C5b", or "D1a" for zakat
+  amountSen: integer("amount_sen").notNull(),
+  note: text("note"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => [
+  index("tax_claim_user_month").on(t.userId, t.month),
+  check("tax_claim_amount", sql`${t.amountSen} > 0`),
+  check("tax_claim_month", sql`${t.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`),
+]).enableRLS();
+
 // Failed sign-ins, for the login limit in lib/login-limit.ts. key = "ip|username" or "ip". Rows older than a day are deleted.
 export const loginFailure = pgTable("login_failure", {
   id: serial("id").primaryKey(),

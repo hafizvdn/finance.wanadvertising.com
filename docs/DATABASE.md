@@ -21,6 +21,7 @@ erDiagram
     user ||--o{ payslip : "is paid by"
     user ||--o{ attendance : "clocks in"
     user ||--o{ year_total : "has outside-app totals"
+    user ||--o{ tax_claim : "declares TP1"
     claim_category ||--o{ claim : classifies
     payrun ||--o{ payslip : "contains (cascade delete)"
     payrun |o..o{ claim : "reimburses (pay_month, no FK)"
@@ -136,6 +137,14 @@ erDiagram
         int out_min
         boolean edited "admin fix, kept on re-import"
     }
+    tax_claim {
+        serial id PK
+        text user_id FK
+        text month "deduction month YYYY-MM"
+        text code "TP1 item, D1a = zakat"
+        int amount_sen
+        text note
+    }
     year_total {
         text user_id FK "UK with year"
         int year
@@ -182,6 +191,7 @@ deductions, employer shares). See `lib/schema.ts`.
 | `payslip` | One staff's pay for one month | Payroll run | All figures stored, so a final payslip never changes later |
 | `attendance` | Daily clock in/out, confirmed OT (`ot_min`) | CSV import, admin fixes and confirms OT | Times in minutes after midnight; `ot_min` null = no OT |
 | `year_total` | Totals for months not run in the app | Admin → Borang EA | Used by Borang EA, CP8D and PCB year-to-date |
+| `tax_claim` | TP1 reliefs and zakat a staff declared, per deduction month | Admin → Cukai | Feeds PCB (ΣLP, LP1, Z) and the yearly tax estimate; locked once that month's payroll is final |
 | `setting` | Key/value settings | Admin | Company details, carry-over limit, late grace, deadline `done:` marks |
 | `login_failure` | Failed sign-ins | Login | Rows older than a day are deleted. Not backed up |
 
