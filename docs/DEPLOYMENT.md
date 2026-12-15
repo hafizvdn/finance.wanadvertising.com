@@ -159,6 +159,21 @@ Add → Custom domain → `hr.wanadvertising.com`.
 4. Add the public holidays for the year (Cuti Umum).
 5. Add the staff, each with a pay profile (Staff → name).
 
+## 5b. Auto deploy on every push to main (Workers Builds)
+
+Once this is on, every push to `main` builds and deploys the Worker by itself; `npm run deploy` is then only a fallback.
+
+1. Cloudflare dashboard → **Workers & Pages** → `wan-finance` → **Settings** → **Builds** → **Connect**.
+2. Pick GitHub, repo `hafizvdn/finance.wanadvertising.com`, branch `main`, root directory `/`.
+3. Build command: `npx opennextjs-cloudflare build` · Deploy command: `npx opennextjs-cloudflare deploy`.
+4. Save. The Worker name must stay `wan-finance` (the `name` in `wrangler.jsonc`), or the build fails.
+
+Runtime secrets (`DATABASE_URL`, `BETTER_AUTH_*`) stay on the Worker as set in step 3; the build doesn't need them.
+Node version comes from `.node-version`.
+
+**Migrations stay manual, and now go first:** when a push adds a file in `drizzle/`, run the migration on Supabase
+(see "If `lib/schema.ts` changed" below) **before** pushing to `main`, because the push deploys straight away.
+
 ## Checks after deploy
 
 - [ ] Sign in and out as admin and as a staff member, on a phone.
