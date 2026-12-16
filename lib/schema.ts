@@ -36,6 +36,7 @@ export const user = pgTable("user", {
   pcbCategory: integer("pcb_category").$type<1 | 2 | 3>().notNull().default(1), // see lib/pcb.ts
   children: integer("children").notNull().default(0), // qualifying children for PCB relief
   machineId: text("machine_id"), // staff ID on the fingerprint machine (e.g. "2604"), links its Card Report to this user
+  skyliftOperator: boolean("skylift_operator").notNull().default(false), // sees the Skylift page to log job times
 }, (t) => [
   uniqueIndex("user_machine_id").on(t.machineId),
   check("user_role", sql`${t.role} in ('user', 'admin')`),
@@ -222,6 +223,29 @@ export const attendance = pgTable("attendance", {
 }, (t) => [
   uniqueIndex("attendance_user_date").on(t.userId, t.date),
   check("attendance_ot", sql`${t.otMin} is null or ${t.otMin} between 0 and 1440`),
+]).enableRLS();
+
+/**
+ * Skylift jobs an operator worked, often after closing time. Logged with Mula/Tamat on /skylift (server clock) or typed in
+ * later (entered_late). `date` is the Malaysia date the job started; minutes are after that day's midnight, and end_min may
+ * pass 1440 for a job that runs past midnight, the same way an attendance sign-out after midnight belongs to its sign-in day.
+ * The attendance page merges these with the punches to suggest OT; only OT the admin confirms there is paid.
+ */
+export const skyliftSession = pgTable("skylift_session", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id),
+  date: date("date").notNull(),
+  startMin: integer("start_min").notNull(),
+  endMin: integer("end_min"), // null while the job is running
+  note: text("note"), // customer or place, in the operator's words
+  enteredLate: boolean("entered_late").notNull().default(false),
+  createdBy: text("created_by").notNull().references(() => user.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (t) => [
+  index("skylift_session_user_date").on(t.userId, t.date),
+  uniqueIndex("skylift_session_one_running").on(t.userId).where(sql`${t.endMin} is null`), // one running job per operator
+  check("skylift_session_start", sql`${t.startMin} between 0 and 1439`),
+  check("skylift_session_end", sql`${t.endMin} is null or (${t.endMin} > ${t.startMin} and ${t.endMin} <= ${t.startMin} + 1440)`),
 ]).enableRLS();
 
 // --- Year end (stage 4) ---

@@ -6,13 +6,14 @@ import { Icon, type IconName } from "./icons";
 
 type Tab = { href: string; label: string; icon: IconName; match: (p: string) => boolean };
 
-/** Bottom tab bar on phones (md+ uses the sidebar in sidebar.tsx). Admin pages live under "Urus". */
-export function Nav({ labels, isAdmin }: { labels: { claims: string; leave: string; pay: string; manage: string }; isAdmin: boolean }) {
+/** Bottom tab bar on phones (md+ uses the sidebar in sidebar.tsx). Admin pages live under "Urus"; skylift operators get a Skylift tab. */
+export function Nav({ labels, isAdmin, skylift }: { labels: { claims: string; leave: string; pay: string; manage: string; skylift: string }; isAdmin: boolean; skylift: boolean }) {
   const path = usePathname();
   const tabs: Tab[] = [
     { href: "/", label: labels.claims, icon: "receipt", match: (p) => p === "/" || p.startsWith("/claims") },
     { href: "/leave", label: labels.leave, icon: "calendar", match: (p) => p.startsWith("/leave") },
     { href: "/payslips", label: labels.pay, icon: "wallet", match: (p) => p.startsWith("/payslips") },
+    ...(skylift ? [{ href: "/skylift", label: labels.skylift, icon: "lift" as const, match: (p: string) => p.startsWith("/skylift") }] : []),
     ...(isAdmin ? [{ href: "/manage", label: labels.manage, icon: "grid" as const, match: (p: string) => p.startsWith("/manage") || p.startsWith("/admin") }] : []),
   ];
   return (

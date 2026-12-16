@@ -134,6 +134,12 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
             {t.skbbkLabel}<span className="block text-xs font-normal text-muted-foreground">{t.skbbkHint}</span>
           </Label>
         </div>
+        <div className="flex items-start gap-3 sm:col-span-2">
+          <Checkbox key={String(s.skyliftOperator)} id="skyliftOperator" name="skyliftOperator" defaultChecked={s.skyliftOperator} className="mt-0.5" />
+          <Label htmlFor="skyliftOperator" className="block leading-snug">
+            {t.skyOperatorLabel}<span className="block text-xs font-normal text-muted-foreground">{t.skyOperatorHint}</span>
+          </Label>
+        </div>
         <Button className="sm:col-span-2">{t.save}</Button>
       </form></Card>
 

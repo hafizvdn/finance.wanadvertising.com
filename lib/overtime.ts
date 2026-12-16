@@ -19,9 +19,25 @@ const outAfter = (inMin: number, outMin: number) => (outMin < inMin ? outMin + 1
  */
 export function suggestOtMin(kind: OtKind, closeMin: number | null, inMin: number | null, outMin: number | null): number {
   if (inMin === null || outMin === null) return 0;
-  const out = outAfter(inMin, outMin);
-  const raw = kind === "normal" ? (closeMin === null ? 0 : out - Math.max(closeMin, inMin)) : out - inMin;
-  return Math.max(0, Math.floor(raw / OT_BLOCK_MIN) * OT_BLOCK_MIN);
+  return suggestOtFromSpans(kind, closeMin, [[inMin, outAfter(inMin, outMin)]]);
+}
+
+/** A stretch of work as minutes after the day's midnight; the end may pass 1440 (after midnight, same day). */
+export type Span = [start: number, end: number];
+
+/**
+ * OT to suggest from several stretches on one day, e.g. the fingerprint punches plus skylift jobs.
+ * Overlaps are merged first, so a skylift job inside the punched hours is not counted twice.
+ */
+export function suggestOtFromSpans(kind: OtKind, closeMin: number | null, spans: Span[]): number {
+  const from = kind === "normal" ? closeMin : 0;
+  if (from === null) return 0;
+  let raw = 0, upTo = from;
+  for (const [a, b] of [...spans].sort((x, y) => x[0] - y[0])) {
+    const start = Math.max(a, upTo);
+    if (b > start) { raw += b - start; upTo = b; }
+  }
+  return Math.floor(raw / OT_BLOCK_MIN) * OT_BLOCK_MIN;
 }
 
 /**

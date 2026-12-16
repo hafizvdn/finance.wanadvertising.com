@@ -1,6 +1,6 @@
 // Pure attendance rules (no DB). Times are integer minutes after midnight; days are half-days, like leave.
 import { countHalfDays, WEEK_HALF_DAYS, type LeaveType } from "./leave.ts";
-import { CLOSE_MIN, suggestOtMin, type OtKind } from "./overtime.ts";
+import { CLOSE_MIN, suggestOtFromSpans, type OtKind, type Span } from "./overtime.ts";
 
 /** Start time per weekday (JS getUTCDay: 0 = Sunday). Sun-Thu 9:00, Sat 8:30, Fri off. */
 export const START_MIN = [540, 540, 540, 540, 540, null, 510];
@@ -50,23 +50,31 @@ export function parseAttendanceCsv(text: string): { rows: CsvRow[]; errors: numb
 export type DayRecord = { inMin: number | null; outMin: number | null; otMin?: number | null };
 export type LeaveSpan = { type: LeaveType; startDate: string; endDate: string; half: "am" | "pm" | null };
 export type DayStatus = "rest" | "holiday" | "leave" | "present" | "late" | "absent" | "missing";
-/** otSuggest: OT the punches point to; ot: OT the admin confirmed (only this is paid). */
+/**
+ * otSuggest: OT the punches and skylift jobs point to; ot: OT the admin confirmed (only this is paid).
+ * skyliftMin: time on skylift jobs that day. punched: the day has a clock-in or clock-out. A record with no punches
+ * only holds confirmed OT (e.g. a skylift job on the rest day) and counts as no attendance.
+ */
 export type Day = {
   date: string; expected: number; leave: number; paidLeave: number; record?: DayRecord; late: number; status: DayStatus;
-  otKind: OtKind; otSuggest: number; ot: number;
+  otKind: OtKind; otSuggest: number; ot: number; skyliftMin: number; punched: boolean;
 };
 
 /**
  * One staff's month. `upTo` (inclusive) stops counting future days as absent.
  * Lateness counts only minutes beyond the grace period, and not on days with leave (e.g. half-day AM leave).
+ * `skylift`: finished skylift jobs per date (minutes after that day's midnight), merged with the punches for the OT suggestion.
  */
 export function summariseMonth(
   month: string, records: Map<string, DayRecord>, leaves: LeaveSpan[], holidays: Set<string>, graceMin: number, upTo: string,
+  skylift: Map<string, Span[]> = new Map(),
 ) {
   const days: Day[] = [];
   const [y, m] = month.split("-").map(Number);
   for (const d = new Date(Date.UTC(y, m - 1, 1)); d.getUTCMonth() === m - 1; d.setUTCDate(d.getUTCDate() + 1)) {
     const date = d.toISOString().slice(0, 10), dow = d.getUTCDay(), record = records.get(date);
+    const punched = !!record && (record.inMin !== null || record.outMin !== null);
+    const jobs = skylift.get(date) ?? [];
     if (date > upTo) break;
     const holiday = holidays.has(date), expected = holiday ? 0 : WEEK_HALF_DAYS[dow];
     const on = (l: LeaveSpan) => l.startDate <= date && l.endDate >= date;
@@ -75,14 +83,17 @@ export function summariseMonth(
     const start = START_MIN[dow];
     const late = record?.inMin != null && start !== null && !leave ? Math.max(0, record.inMin - start - graceMin) : 0;
     const status: DayStatus = expected === 0 ? (holiday ? "holiday" : "rest")
-      : record ? (record.inMin === null || record.outMin === null ? "missing" : late ? "late" : "present")
+      : punched ? (record!.inMin === null || record!.outMin === null ? "missing" : late ? "late" : "present")
       : leave >= expected ? "leave" : "absent";
     const otKind: OtKind = holiday ? "holiday" : WEEK_HALF_DAYS[dow] === 0 ? "rest" : "normal";
-    const otSuggest = record ? suggestOtMin(otKind, CLOSE_MIN[dow], record.inMin, record.outMin) : 0;
-    days.push({ date, expected, leave, paidLeave, record, late, status, otKind, otSuggest, ot: record?.otMin ?? 0 });
+    const spans: Span[] = [...jobs];
+    if (record?.inMin != null && record.outMin != null) spans.push([record.inMin, record.outMin < record.inMin ? record.outMin + 1440 : record.outMin]);
+    const otSuggest = suggestOtFromSpans(otKind, CLOSE_MIN[dow], spans);
+    const skyliftMin = jobs.reduce((n, [a, b]) => n + b - a, 0);
+    days.push({ date, expected, leave, paidLeave, record, late, status, otKind, otSuggest, ot: record?.otMin ?? 0, skyliftMin, punched });
   }
-  const workedHalfDays = days.filter((d) => d.record && d.expected).reduce((n, d) => n + d.expected - d.leave, 0);
-  const absentHalfDays = days.filter((d) => !d.record).reduce((n, d) => n + d.expected - d.leave, 0);
+  const workedHalfDays = days.filter((d) => d.punched && d.expected).reduce((n, d) => n + d.expected - d.leave, 0);
+  const absentHalfDays = days.filter((d) => !d.punched).reduce((n, d) => n + d.expected - d.leave, 0);
   const lateMinutes = days.reduce((n, d) => n + d.late, 0);
   const paidLeaveHalfDays = days.reduce((n, d) => n + d.paidLeave, 0); // daily-rated staff are still paid for these
   return { days, workedHalfDays, absentHalfDays, lateMinutes, paidLeaveHalfDays };

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { requireAdmin } from "./auth";
 import { getDb } from "./db";
 import { attendance, setting, user } from "./schema";
@@ -52,7 +52,7 @@ export async function importAttendance(_: FormState, fd: FormData): Promise<Form
   return { ok: msg.join(" "), error: problems.join(" ") || undefined };
 }
 
-/** Admin fixes one day ("forgot to clock in"). Both times blank = delete the record. */
+/** Admin fixes one day ("forgot to clock in"). Both times blank = clear the punches (the record goes unless it holds OT). */
 export async function saveDay(fd: FormData) {
   await requireAdmin();
   const userId = str(fd, "userId"), date = str(fd, "date");
@@ -62,7 +62,10 @@ export async function saveDay(fd: FormData) {
   const [u] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId));
   if (!u) return;
   if (inMin === null && outMin === null) {
-    await db.delete(attendance).where(and(eq(attendance.userId, userId), eq(attendance.date, date)));
+    // Keep a row that holds confirmed OT (skylift on a day with no punches); otherwise remove the day.
+    await db.update(attendance).set({ inMin: null, outMin: null, edited: true })
+      .where(and(eq(attendance.userId, userId), eq(attendance.date, date), sql`${attendance.otMin} is not null`));
+    await db.delete(attendance).where(and(eq(attendance.userId, userId), eq(attendance.date, date), isNull(attendance.otMin)));
   } else {
     await db.insert(attendance).values({ userId, date, inMin, outMin, edited: true })
       .onConflictDoUpdate({ target: [attendance.userId, attendance.date], set: { inMin, outMin, edited: true } });
@@ -70,14 +73,24 @@ export async function saveDay(fd: FormData) {
   revalidatePath("/admin/attendance");
 }
 
-/** Admin confirms overtime for one day, in hours ("2.5"); blank or 0 removes it. Only days with a record. */
+/**
+ * Admin confirms overtime for one day, in hours ("2.5"); blank or 0 removes it.
+ * A day with no record (e.g. a skylift job on the rest day, no punches) gets one that holds only the OT;
+ * edited stays false so a later import can still fill in its punches.
+ */
 export async function saveOt(fd: FormData) {
   await requireAdmin();
   const userId = str(fd, "userId"), date = str(fd, "date"), raw = str(fd, "hours");
   const hours = Number(raw || 0);
   if (!isDate(date) || !Number.isInteger(hours * 2) || hours < 0 || hours > 24) return;
-  await getDb().update(attendance).set({ otMin: hours ? hours * 60 : null })
-    .where(and(eq(attendance.userId, userId), eq(attendance.date, date)));
+  const db = getDb();
+  const otMin = hours ? hours * 60 : null;
+  const [u] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId));
+  if (!u) return;
+  await db.insert(attendance).values({ userId, date, inMin: null, outMin: null, otMin })
+    .onConflictDoUpdate({ target: [attendance.userId, attendance.date], set: { otMin } });
+  // An OT-only row with the OT removed means nothing; drop it so the day reads as before.
+  if (otMin === null) await db.delete(attendance).where(and(eq(attendance.userId, userId), eq(attendance.date, date), isNull(attendance.inMin), isNull(attendance.outMin)));
   revalidatePath("/admin/attendance");
 }
 

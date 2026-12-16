@@ -45,7 +45,7 @@ export async function saveProfile(fd: FormData) {
     birthDate: isDate(birth) ? birth : null, joinedOn: isDate(joined) ? joined : null,
     icNo: opt("icNo"), epfNo: opt("epfNo"), socsoNo: opt("socsoNo"), taxNo: opt("taxNo"),
     bankName: opt("bankName"), bankAccount: opt("bankAccount"), skbbk: fd.get("skbbk") === "on",
-    pcbCategory, children,
+    pcbCategory, children, skyliftOperator: fd.get("skyliftOperator") === "on",
   }).where(eq(user.id, userId));
   revalidatePath(`/admin/staff/${userId}`);
 }

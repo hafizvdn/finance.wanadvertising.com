@@ -20,6 +20,7 @@ erDiagram
     user ||--o{ advance : borrows
     user ||--o{ payslip : "is paid by"
     user ||--o{ attendance : "clocks in"
+    user ||--o{ skylift_session : "operates skylift"
     user ||--o{ year_total : "has outside-app totals"
     user ||--o{ tax_claim : "declares TP1"
     claim_category ||--o{ claim : classifies
@@ -46,6 +47,7 @@ erDiagram
         text bank_name
         text bank_account "private"
         boolean skbbk
+        boolean skylift_operator "can log skylift jobs"
         int pcb_category "1 | 2 | 3"
         int children
     }
@@ -137,6 +139,14 @@ erDiagram
         int out_min
         boolean edited "admin fix, kept on re-import"
     }
+    skylift_session {
+        int id PK
+        text user_id FK
+        date date "Malaysia date the job started"
+        int start_min "minutes after midnight"
+        int end_min "null while running; may pass 1440"
+        boolean entered_late "typed in, not tapped"
+    }
     tax_claim {
         serial id PK
         text user_id FK
@@ -190,6 +200,7 @@ deductions, employer shares). See `lib/schema.ts`.
 | `payrun` | One payroll month | Gaji → Mula | `draft` can be edited or restarted. `final` is locked |
 | `payslip` | One staff's pay for one month | Payroll run | All figures stored, so a final payslip never changes later |
 | `attendance` | Daily clock in/out, confirmed OT (`ot_min`) | CSV import, admin fixes and confirms OT | Times in minutes after midnight; `ot_min` null = no OT |
+| `skylift_session` | One skylift job's start and finish, per operator | Operator taps Mula/Tamat on /skylift, or types it in later; admin can too | One running job per operator (partial unique index). Merged into the attendance OT suggestion; a day with only skylift OT has an attendance row with no in/out |
 | `year_total` | Totals for months not run in the app | Admin → Borang EA | Used by Borang EA, CP8D and PCB year-to-date |
 | `tax_claim` | TP1 reliefs and zakat a staff declared, per deduction month | Admin → Cukai | Feeds PCB (ΣLP, LP1, Z) and the yearly tax estimate; locked once that month's payroll is final |
 | `setting` | Key/value settings | Admin | Company details, carry-over limit, late grace, deadline `done:` marks |

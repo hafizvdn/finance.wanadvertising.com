@@ -51,6 +51,11 @@ const ms: Guide = {
       "Waktu kerja: Ahad–Khamis 9:00–18:00, Sabtu 8:30–14:00, Jumaat rehat. Lewat dikira selepas tempoh ihsan.",
       "Hari yang dibetulkan secara manual tidak ditimpa oleh import seterusnya.",
     ] },
+    { title: "Skylift", steps: [
+      "Tandakan Operator skylift dalam profil staf. Operator dapat tab Skylift: tekan Mula di tapak dan Tamat bila siap.",
+      "Lupa tekan? Operator atau admin boleh tambah masa kemudian. Ia ditanda Diisi kemudian.",
+      "Masa skylift digabung dengan masa cap jari untuk cadangan OT di halaman Kehadiran, tanpa dikira dua kali. Sahkan OT seperti biasa.",
+    ] },
     { title: "Akhir tahun (EA, E, CP8D)", steps: [
       "Hujung Tahun → pilih tahun. Untuk bulan yang tidak dibayar melalui aplikasi, isi Jumlah luar aplikasi bagi setiap staf.",
       "Borang EA: beri kepada staf sebelum 28 Februari. Staf melihatnya sendiri selepas tahun tamat.",
@@ -108,6 +113,11 @@ const en: Guide = {
       "CSV format: username, date, time in, time out. Dates as YYYY-MM-DD or DD/MM/YYYY.",
       "Work hours: Sun–Thu 9:00–18:00, Sat 8:30–14:00, Friday rest. Lateness counts after the grace period.",
       "Days you fix by hand aren't overwritten by later imports.",
+    ] },
+    { title: "Skylift", steps: [
+      "Tick Skylift operator on the staff profile. Operators get a Skylift tab: tap Start at the site and Finish when done.",
+      "Forgot to tap? The operator or the admin can add the times later. They are marked Entered later.",
+      "Skylift times are merged with fingerprint times for the OT suggestion on the Attendance page, never counted twice. Confirm OT as usual.",
     ] },
     { title: "Year end (EA, E, CP8D)", steps: [
       "Year End → pick the year. For months not paid through the app, fill in Totals for months outside the app for each staff member.",

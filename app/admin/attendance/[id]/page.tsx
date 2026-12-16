@@ -7,6 +7,7 @@ import { user } from "@/lib/schema";
 import { monthAttendance } from "@/lib/attendance-data";
 import { saveDay, saveOt } from "@/lib/attendance-actions";
 import { fmtMin } from "@/lib/attendance";
+import { fmtDuration } from "@/lib/skylift";
 import { halfDaysToText } from "@/lib/leave";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
               <DayBadge status={d.status} t={t} />
               {d.late > 0 && <span className="text-sm text-amber-700">{t.attLateMin.replace("{n}", String(d.late))}</span>}
               {a?.edited.has(d.date) && <span className="text-xs text-stone-500">({t.attEdited})</span>}
+              {d.skyliftMin > 0 && <span className="text-sm text-sky-700">{t.skyOnDay.replace("{d}", fmtDuration(d.skyliftMin, lang))}</span>}
             </span>
             {(d.expected > 0 || d.record) && (
               <form action={saveDay} className="flex w-full items-center gap-2 sm:w-auto">
@@ -69,7 +71,7 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
                 <Button variant="outline">{t.save}</Button>
               </form>
             )}
-            {d.record && (d.otSuggest > 0 || d.ot > 0) && (
+            {(d.otSuggest > 0 || d.ot > 0) && (
               <form action={saveOt} className="flex w-full flex-wrap items-center gap-2">
                 <input type="hidden" name="userId" value={id} />
                 <input type="hidden" name="date" value={d.date} />

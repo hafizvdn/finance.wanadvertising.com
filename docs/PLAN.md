@@ -123,6 +123,9 @@ Decided while building (2026-12-13):
   daily ÷ 8: normal day 1.5×; rest day ½ day / 1 day (daily-rated 1 / 2 days) + 2× beyond 8 h; public holiday 2 days
   + 3× beyond 8 h. Applied to all staff (the Act requires it only up to RM4,000/month). OT is in gross, SOCSO, EIS,
   PCB and EA, but **not EPF wages** (the KWSP file, when built, must use gross − OT).
+- Skylift OT ✅ 2026-12-16 (`/skylift`): operators (staff profile tick) tap Mula/Tamat at the job, often after hours.
+  Finished jobs join the fingerprint span for the "OT?" suggestion (overlap counted once), and the admin confirms
+  as usual. A day with a skylift job but no punches can still get OT; it doesn't count as a day worked.
 
 ### Deductions (Employment Act, private sector)
 

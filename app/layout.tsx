@@ -33,6 +33,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const collapsed = jar.get("sidebar")?.value === "collapsed";
   const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
   const isAdmin = session?.user.role === "admin";
+  const isOperator = !!session?.user.skyliftOperator;
 
   const brand = (
     <Link href="/" aria-label={t.appName} className="flex min-h-11 min-w-0 items-center gap-2 font-bold text-stone-900">
@@ -93,12 +94,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               { href: "/", label: t.tabClaims, icon: "receipt" },
               { href: "/leave", label: t.tabLeave, icon: "calendar" },
               { href: "/payslips", label: t.tabPay, icon: "wallet" },
+              ...(isOperator ? [{ href: "/skylift", label: t.skylift, icon: "lift" as const }] : []),
               { href: "/guide", label: t.guide, icon: "book" },
             ]} admin={isAdmin ? [
               { href: "/manage", label: t.tabManage, icon: "grid" },
               { href: "/admin", label: t.allClaims, icon: "receipt" },
               { href: "/admin/leave", label: t.allLeave, icon: "calendar" },
               { href: "/admin/attendance", label: t.attendance, icon: "clock" },
+              ...(isOperator ? [] : [{ href: "/skylift", label: t.skylift, icon: "lift" as const }]),
               { href: "/admin/payroll", label: t.payroll, icon: "wallet" },
               { href: "/admin/tax", label: t.taxTitle, icon: "percent" },
               { href: "/admin/ea", label: t.yearEnd, icon: "receipt" },
@@ -120,7 +123,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </header>
           {session && (
             <div className="md:hidden">
-              <Nav isAdmin={isAdmin} labels={{ claims: t.tabClaims, leave: t.tabLeave, pay: t.tabPay, manage: t.tabManage }} />
+              <Nav isAdmin={isAdmin} skylift={isOperator} labels={{ claims: t.tabClaims, leave: t.tabLeave, pay: t.tabPay, manage: t.tabManage, skylift: t.skylift }} />
             </div>
           )}
           {/* Bottom padding keeps content clear of the phone tab bar. */}
@@ -130,7 +133,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               "/claims": t.tabClaims, "/claims/new": t.newClaim, "/leave": t.tabLeave, "/leave/new": t.applyLeave,
               "/payslips": t.tabPay, "/manage": t.tabManage, "/admin": t.allClaims, "/admin/leave": t.allLeave,
               "/admin/payroll": t.payroll, "/admin/staff": t.staff, "/admin/holidays": t.holidays,
-              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "/profile": t.myProfile, "/guide": t.guide, "/admin/ea": t.yearEnd, "/admin/tax": t.taxTitle, "/payslips/ea": t.borangEa, "*": t.crumbDetail,
+              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "/skylift": t.skylift, "/profile": t.myProfile, "/guide": t.guide, "/admin/ea": t.yearEnd, "/admin/tax": t.taxTitle, "/payslips/ea": t.borangEa, "*": t.crumbDetail,
             }} />}
             {children}
           </main>
