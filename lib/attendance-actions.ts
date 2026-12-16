@@ -74,7 +74,7 @@ export async function saveDay(fd: FormData) {
 }
 
 /**
- * Admin confirms overtime for one day, in hours ("2.5"); blank or 0 removes it.
+ * Admin decides one day's overtime, in hours ("2.5"). 0 = checked, no OT (Tolak); blank = not checked yet (reopen).
  * A day with no record (e.g. a skylift job on the rest day, no punches) gets one that holds only the OT;
  * edited stays false so a later import can still fill in its punches.
  */
@@ -84,14 +84,14 @@ export async function saveOt(fd: FormData) {
   const hours = Number(raw || 0);
   if (!isDate(date) || !Number.isInteger(hours * 2) || hours < 0 || hours > 24) return;
   const db = getDb();
-  const otMin = hours ? hours * 60 : null;
+  const otMin = raw === "" ? null : hours * 60;
   const [u] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId));
   if (!u) return;
   await db.insert(attendance).values({ userId, date, inMin: null, outMin: null, otMin })
     .onConflictDoUpdate({ target: [attendance.userId, attendance.date], set: { otMin } });
-  // An OT-only row with the OT removed means nothing; drop it so the day reads as before.
+  // An OT-only row that is reopened means nothing; drop it so the day reads as before.
   if (otMin === null) await db.delete(attendance).where(and(eq(attendance.userId, userId), eq(attendance.date, date), isNull(attendance.inMin), isNull(attendance.outMin)));
-  revalidatePath("/admin/attendance");
+  revalidatePath("/admin/attendance", "layout"); // the staff page and the reconciliation page
 }
 
 export async function setGrace(fd: FormData) {

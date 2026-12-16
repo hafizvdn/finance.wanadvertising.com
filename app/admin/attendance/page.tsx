@@ -33,7 +33,10 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">{t.attendance}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold">{t.attendance}</h1>
+        <Button asChild variant="outline"><Link href={`/admin/attendance/reconcile?month=${month}`}>{t.recOpen}</Link></Button>
+      </div>
       <Split aside={<>
         <Card className="px-4 text-base"><ImportForm t={t} /></Card>
         <Card className="px-4 text-base"><form action={setGrace} className="flex items-end gap-3">
@@ -63,7 +66,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
                     <span className="block font-medium">{s.name}</span>
                     <span className="block text-sm text-stone-500">
                       {t.workedDays}: {days(a.workedHalfDays)} · {t.absentDays}: <span className={a.absentHalfDays ? "font-medium text-red-700" : ""}>{days(a.absentHalfDays)}</span> · {t.lateMinutes}: <span className={a.lateMinutes ? "font-medium text-amber-700" : ""}>{a.lateMinutes}</span>
-                      {(() => { const n = a.days.filter((d) => d.otSuggest > 0 && !d.ot).length; return n > 0 && <> · <span className="font-medium text-amber-700">{t.otPending.replace("{n}", String(n))}</span></>; })()}
+                      {(() => { const n = a.days.filter((d) => d.otSuggest > 0 && !d.otDecided).length; return n > 0 && <> · <span className="font-medium text-amber-700">{t.otPending.replace("{n}", String(n))}</span></>; })()}
                     </span>
                   </span>
                   <Icon name="chevronRight" className="size-4 text-stone-400" />

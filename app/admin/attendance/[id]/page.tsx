@@ -71,18 +71,18 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
                 <Button variant="outline">{t.save}</Button>
               </form>
             )}
-            {(d.otSuggest > 0 || d.ot > 0) && (
+            {(d.otSuggest > 0 || d.otDecided) && (
               <form action={saveOt} className="flex w-full flex-wrap items-center gap-2">
                 <input type="hidden" name="userId" value={id} />
                 <input type="hidden" name="date" value={d.date} />
-                <span className={`flex-1 text-sm font-medium ${d.ot ? "text-emerald-700" : "text-amber-700"}`}>
-                  {d.ot ? t.otConfirmed.replace("{h}", hrs(d.ot)) : t.otSuggest.replace("{h}", hrs(d.otSuggest))}
+                <span className={`flex-1 text-sm font-medium ${d.otDecided ? "text-emerald-700" : "text-amber-700"}`}>
+                  {d.otDecided ? (d.ot ? t.otConfirmed.replace("{h}", hrs(d.ot)) : t.recRejected) : t.otSuggest.replace("{h}", hrs(d.otSuggest))}
                   <span className="font-normal text-stone-500"> · {rateLabel[d.otKind]}</span>
                 </span>
                 {/* key: React resets a server-action form after submit; a new key shows the saved value. */}
-                <Input key={d.ot} name="hours" type="number" inputMode="decimal" min="0" max="24" step="0.5" aria-label={`${t.otHours} ${d.date}`}
-                  defaultValue={hrs(d.ot || d.otSuggest)} className="w-20 px-2 text-sm" />
-                <Button variant={d.ot ? "outline" : "default"}>{t.otConfirm}</Button>
+                <Input key={`${d.otDecided}${d.ot}`} name="hours" type="number" inputMode="decimal" min="0" max="24" step="0.5" aria-label={`${t.otHours} ${d.date}`}
+                  defaultValue={hrs(d.otDecided ? d.ot : d.otSuggest)} className="w-20 px-2 text-sm" />
+                <Button variant={d.otDecided ? "outline" : "default"}>{t.otConfirm}</Button>
               </form>
             )}
           </div>

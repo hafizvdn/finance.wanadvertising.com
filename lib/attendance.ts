@@ -52,12 +52,13 @@ export type LeaveSpan = { type: LeaveType; startDate: string; endDate: string; h
 export type DayStatus = "rest" | "holiday" | "leave" | "present" | "late" | "absent" | "missing";
 /**
  * otSuggest: OT the punches and skylift jobs point to; ot: OT the admin confirmed (only this is paid).
+ * otDecided: the admin has checked the day (ot may be 0 = checked, no OT); false = still waiting for a check.
  * skyliftMin: time on skylift jobs that day. punched: the day has a clock-in or clock-out. A record with no punches
  * only holds confirmed OT (e.g. a skylift job on the rest day) and counts as no attendance.
  */
 export type Day = {
   date: string; expected: number; leave: number; paidLeave: number; record?: DayRecord; late: number; status: DayStatus;
-  otKind: OtKind; otSuggest: number; ot: number; skyliftMin: number; punched: boolean;
+  otKind: OtKind; otSuggest: number; ot: number; otDecided: boolean; skyliftMin: number; punched: boolean;
 };
 
 /**
@@ -90,7 +91,7 @@ export function summariseMonth(
     if (record?.inMin != null && record.outMin != null) spans.push([record.inMin, record.outMin < record.inMin ? record.outMin + 1440 : record.outMin]);
     const otSuggest = suggestOtFromSpans(otKind, CLOSE_MIN[dow], spans);
     const skyliftMin = jobs.reduce((n, [a, b]) => n + b - a, 0);
-    days.push({ date, expected, leave, paidLeave, record, late, status, otKind, otSuggest, ot: record?.otMin ?? 0, skyliftMin, punched });
+    days.push({ date, expected, leave, paidLeave, record, late, status, otKind, otSuggest, ot: record?.otMin ?? 0, otDecided: record?.otMin != null, skyliftMin, punched });
   }
   const workedHalfDays = days.filter((d) => d.punched && d.expected).reduce((n, d) => n + d.expected - d.leave, 0);
   const absentHalfDays = days.filter((d) => !d.punched).reduce((n, d) => n + d.expected - d.leave, 0);

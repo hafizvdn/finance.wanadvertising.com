@@ -55,6 +55,7 @@ const ms: Guide = {
       "Tandakan Operator skylift dalam profil staf. Operator dapat tab Skylift: tekan Mula di tapak dan Tamat bila siap.",
       "Lupa tekan? Operator atau admin boleh tambah masa kemudian. Ia ditanda Diisi kemudian.",
       "Masa skylift digabung dengan masa cap jari untuk cadangan OT di halaman Kehadiran, tanpa dikira dua kali. Sahkan OT seperti biasa.",
+      "Kehadiran → Semak padanan: cap jari di sebelah masa skylift, dengan tanda bila tak sama. Lulus, Ubah atau Tolak OT setiap hari sebelum Mula Gaji.",
     ] },
     { title: "Akhir tahun (EA, E, CP8D)", steps: [
       "Hujung Tahun → pilih tahun. Untuk bulan yang tidak dibayar melalui aplikasi, isi Jumlah luar aplikasi bagi setiap staf.",
@@ -118,6 +119,7 @@ const en: Guide = {
       "Tick Skylift operator on the staff profile. Operators get a Skylift tab: tap Start at the site and Finish when done.",
       "Forgot to tap? The operator or the admin can add the times later. They are marked Entered later.",
       "Skylift times are merged with fingerprint times for the OT suggestion on the Attendance page, never counted twice. Confirm OT as usual.",
+      "Attendance → Check matches: fingerprint beside skylift times, flagged where they differ. Approve, change or reject each day's OT before starting payroll.",
     ] },
     { title: "Year end (EA, E, CP8D)", steps: [
       "Year End → pick the year. For months not paid through the app, fill in Totals for months outside the app for each staff member.",

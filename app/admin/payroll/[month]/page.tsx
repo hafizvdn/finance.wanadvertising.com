@@ -9,6 +9,7 @@ import { formatRM } from "@/lib/money";
 import { finalisePayrun, restartPayrun, updatePayslip } from "@/lib/payroll-actions";
 import { getCompany } from "@/lib/payroll-data";
 import { perkesoRows } from "@/lib/perkeso-data";
+import { reconcileMonth } from "@/lib/reconcile-data";
 import { BackLink } from "../../../ui";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
   await requireAdmin();
   const { month } = await params;
   const db = getDb();
-  const [t, [run], slips, staff, company, perkeso] = await Promise.all([
+  const [t, [run], slips, staff, company, perkeso, rec] = await Promise.all([
     getT(),
     db.select().from(payrun).where(eq(payrun.month, month)),
     db.select({ p: payslip, name: user.name, birthDate: user.birthDate, bankName: user.bankName, bankAccount: user.bankAccount }).from(payslip)
@@ -31,7 +32,9 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
     db.select({ id: user.id, name: user.name, payType: user.payType, rateSen: user.rateSen }).from(user).where(and(eq(user.banned, false))),
     getCompany(),
     perkesoRows(month),
+    reconcileMonth(month),
   ]);
+  const unchecked = rec.filter((r) => r.state === "pending").length;
   const perkesoBlocked = !company.company_socso.trim() || perkeso.problems.length > 0;
   if (!run) notFound();
   const draft = run.status === "draft";
@@ -51,6 +54,14 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
           <AlertDescription className="text-amber-900">
             <p>{t.missingProfile}{" "}
               {missing.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Link href={`/admin/staff/${s.id}`} className="underline">{s.name}</Link></span>)}</p>
+          </AlertDescription>
+        </Alert>
+      )}
+      {draft && unchecked > 0 && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+          <AlertDescription className="text-amber-900">
+            <p>{t.recPayrollWarn.replace("{n}", String(unchecked))}{" "}
+              <Link href={`/admin/attendance/reconcile?month=${month}`} className="underline">{t.recOpen}</Link></p>
           </AlertDescription>
         </Alert>
       )}

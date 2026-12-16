@@ -133,7 +133,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               "/claims": t.tabClaims, "/claims/new": t.newClaim, "/leave": t.tabLeave, "/leave/new": t.applyLeave,
               "/payslips": t.tabPay, "/manage": t.tabManage, "/admin": t.allClaims, "/admin/leave": t.allLeave,
               "/admin/payroll": t.payroll, "/admin/staff": t.staff, "/admin/holidays": t.holidays,
-              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "/skylift": t.skylift, "/profile": t.myProfile, "/guide": t.guide, "/admin/ea": t.yearEnd, "/admin/tax": t.taxTitle, "/payslips/ea": t.borangEa, "*": t.crumbDetail,
+              "/admin/categories": t.categories, "/admin/attendance": t.attendance, "/admin/attendance/reconcile": t.recTitle, "/skylift": t.skylift, "/profile": t.myProfile, "/guide": t.guide, "/admin/ea": t.yearEnd, "/admin/tax": t.taxTitle, "/payslips/ea": t.borangEa, "*": t.crumbDetail,
             }} />}
             {children}
           </main>

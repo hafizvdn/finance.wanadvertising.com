@@ -199,7 +199,7 @@ deductions, employer shares). See `lib/schema.ts`.
 | `advance` | Salary advances | Admin → staff profile | Balance = amount − `advance_sen` on **final** payslips |
 | `payrun` | One payroll month | Gaji → Mula | `draft` can be edited or restarted. `final` is locked |
 | `payslip` | One staff's pay for one month | Payroll run | All figures stored, so a final payslip never changes later |
-| `attendance` | Daily clock in/out, confirmed OT (`ot_min`) | CSV import, admin fixes and confirms OT | Times in minutes after midnight; `ot_min` null = no OT |
+| `attendance` | Daily clock in/out, confirmed OT (`ot_min`) | CSV import, admin fixes and confirms OT | Times in minutes after midnight; `ot_min` null = not checked yet, 0 = checked, no OT (Tolak), > 0 = approved OT |
 | `skylift_session` | One skylift job's start and finish, per operator | Operator taps Mula/Tamat on /skylift, or types it in later; admin can too | One running job per operator (partial unique index). Merged into the attendance OT suggestion; a day with only skylift OT has an attendance row with no in/out |
 | `year_total` | Totals for months not run in the app | Admin → Borang EA | Used by Borang EA, CP8D and PCB year-to-date |
 | `tax_claim` | TP1 reliefs and zakat a staff declared, per deduction month | Admin → Cukai | Feeds PCB (ΣLP, LP1, Z) and the yearly tax estimate; locked once that month's payroll is final |
