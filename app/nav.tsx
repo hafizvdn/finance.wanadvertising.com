@@ -21,11 +21,11 @@ export function Nav({ labels, isAdmin, skylift }: { labels: { claims: string; le
   const current = at >= 0 ? tabs[at] : null;
   // The bar has a round notch cut into its top edge above the active tab; a filled circle with that tab's icon
   // pops up into the notch. --notch-x / --notch-r (registered in globals.css) slide and close the notch smoothly.
-  const notch = { "--notch-x": `${((Math.max(at, 0) + 0.5) / tabs.length) * 100}%`, "--notch-r": current ? "1.875rem" : "0rem" } as CSSProperties;
+  const notch = { "--notch-x": `${((Math.max(at, 0) + 0.5) / tabs.length) * 100}%`, "--notch-r": current ? "2rem" : "0rem" } as CSSProperties;
   return (
     <nav aria-label="Menu" style={notch}
       className="nav-float fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto h-16 max-w-md print:hidden">
-      <div aria-hidden="true" className="nav-bar absolute inset-0 rounded-[1.75rem] bg-card" />
+      <div aria-hidden="true" className="nav-bar absolute inset-0 rounded-[1.75rem]" />
       {current && (
         <span key={current.href} aria-hidden="true"
           className="nav-bubble pointer-events-none absolute top-0 z-10 grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-md">
