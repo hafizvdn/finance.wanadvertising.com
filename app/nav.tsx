@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { CSSProperties } from "react";
 import { Icon, type IconName } from "./icons";
 
 type Tab = { href: string; label: string; icon: IconName; match: (p: string) => boolean };
@@ -16,21 +17,38 @@ export function Nav({ labels, isAdmin, skylift }: { labels: { claims: string; le
     ...(skylift ? [{ href: "/skylift", label: labels.skylift, icon: "lift" as const, match: (p: string) => p.startsWith("/skylift") }] : []),
     ...(isAdmin ? [{ href: "/manage", label: labels.manage, icon: "grid" as const, match: (p: string) => p.startsWith("/manage") || p.startsWith("/admin") }] : []),
   ];
-  // Floating pill above the bottom edge; clears the iPhone home bar (viewportFit "cover" in layout).
-  // The active tab sits a notch higher and hops up when it becomes active (nav-hop in globals.css).
+  const at = tabs.findIndex((t) => t.match(path));
+  const current = at >= 0 ? tabs[at] : null;
+  // The bar has a round notch cut into its top edge above the active tab; a filled circle with that tab's icon
+  // pops up into the notch. --notch-x / --notch-r (registered in globals.css) slide and close the notch smoothly.
+  const notch = { "--notch-x": `${((Math.max(at, 0) + 0.5) / tabs.length) * 100}%`, "--notch-r": current ? "1.875rem" : "0rem" } as CSSProperties;
   return (
-    <nav aria-label="Menu"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-full border border-stone-200 bg-card/90 p-1.5 shadow-lg shadow-stone-900/10 backdrop-blur print:hidden">
-      <ul className="flex gap-1">
+    <nav aria-label="Menu" style={notch}
+      className="nav-float fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto h-16 max-w-md print:hidden">
+      <div aria-hidden="true" className="nav-bar absolute inset-0 rounded-[1.75rem] bg-card" />
+      {current && (
+        <span key={current.href} aria-hidden="true"
+          className="nav-bubble pointer-events-none absolute top-0 z-10 grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-md">
+          <span className="absolute inset-1 rounded-full border border-dashed border-current opacity-60" />
+          <Icon name={current.icon} className="size-5" />
+        </span>
+      )}
+      <ul className="relative flex h-full">
         {tabs.map((t) => {
-          const active = t.match(path);
+          const active = t === current;
           return (
             <li key={t.href} className="flex-1">
               <Link href={t.href} aria-current={active ? "page" : undefined}
-                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium leading-tight transition-[color,background-color,scale] active:scale-95 ${
-                  active ? "nav-hop -translate-y-1 bg-emerald-50 text-emerald-700 shadow-md shadow-emerald-900/15" : "text-stone-500 hover:text-stone-900 active:bg-stone-100"}`}>
-                <Icon name={t.icon} className="size-5" />
-                {t.label}
+                className={`flex h-full flex-col items-center justify-center transition-colors active:scale-95 ${
+                  active ? "justify-end pb-2.5 text-stone-900" : "text-stone-500 hover:text-stone-900"}`}>
+                {active ? (
+                  <span className="text-[10px] font-semibold tracking-[0.15em] uppercase">{t.label}</span>
+                ) : (
+                  <>
+                    <Icon name={t.icon} className="size-6" />
+                    <span className="sr-only">{t.label}</span>
+                  </>
+                )}
               </Link>
             </li>
           );

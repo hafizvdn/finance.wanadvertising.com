@@ -129,7 +129,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           )}
           {/* Bottom padding keeps content clear of the floating phone tab bar. */}
           {/* Signed in: pages fill the space beside the sidebar from md up (phones stay one narrow column). */}
-          <main id="main" className={`mx-auto max-w-3xl px-4 py-5 md:px-8 md:py-8 ${session ? "pb-[calc(7rem+env(safe-area-inset-bottom))] md:max-w-none md:pb-8" : ""}`}>
+          <main id="main" className={`mx-auto max-w-3xl px-4 py-5 md:px-8 md:py-8 ${session ? "pb-[calc(8rem+env(safe-area-inset-bottom))] md:max-w-none md:pb-8" : ""}`}>
             {session && <Breadcrumbs labels={{
               "/claims": t.tabClaims, "/claims/new": t.newClaim, "/leave": t.tabLeave, "/leave/new": t.applyLeave,
               "/payslips": t.tabPay, "/manage": t.tabManage, "/admin": t.allClaims, "/admin/leave": t.allLeave,
