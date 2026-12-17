@@ -87,12 +87,12 @@ export default async function PayslipPage({ params }: PageProps<"/payslips/[id]"
           </section>
           <section>
             <h2 className="mb-1 border-b border-stone-200 font-semibold">Terkumpul {y} / Year to Date</h2>
-            <Row label="Gaji Kasar / Gross" sen={ytd.gross} />
-            <Row label="KWSP / EPF" sen={ytd.epf} />
-            <Row label="PERKESO + SKBBK" sen={ytd.socso} />
-            <Row label="SIP / EIS" sen={ytd.eis} />
-            <Row label="PCB / MTD" sen={ytd.pcb} />
-            <Row label="Gaji Bersih / Net" sen={ytd.net} />
+            <Row label="Gaji Kasar / Gross" sen={ytd.grossSen} />
+            <Row label="KWSP / EPF" sen={ytd.epfSen} />
+            <Row label="PERKESO + SKBBK" sen={ytd.socsoSen} />
+            <Row label="SIP / EIS" sen={ytd.eisSen} />
+            <Row label="PCB / MTD" sen={ytd.pcbSen} />
+            <Row label="Gaji Bersih / Net" sen={ytd.netSen} />
           </section>
         </div>
         <p className="text-center text-xs text-stone-400">Slip ini dijana oleh komputer. / This payslip is computer generated.</p>

@@ -8,6 +8,7 @@ import { attendance, setting, user } from "./schema";
 import { getT } from "./i18n";
 import { parseAttendanceCsv, toMin } from "./attendance";
 import { GRACE_KEY } from "./attendance-data";
+import { recalcDraftForDay } from "./payroll-data";
 import type { FormState } from "./actions";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -91,6 +92,9 @@ export async function saveOt(fd: FormData) {
     .onConflictDoUpdate({ target: [attendance.userId, attendance.date], set: { otMin } });
   // An OT-only row that is reopened means nothing; drop it so the day reads as before.
   if (otMin === null) await db.delete(attendance).where(and(eq(attendance.userId, userId), eq(attendance.date, date), isNull(attendance.inMin), isNull(attendance.outMin)));
+  // A draft run for that month picks the decision up straight away; the admin's typed values on the row are kept.
+  const month = await recalcDraftForDay(userId, date);
+  if (month) revalidatePath(`/admin/payroll/${month}`);
   revalidatePath("/admin/attendance", "layout"); // the staff page and the reconciliation page
 }
 

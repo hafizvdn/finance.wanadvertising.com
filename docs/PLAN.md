@@ -119,7 +119,9 @@ Decided while building (2026-12-13):
 - Tuntutan / claims (non-taxable, outside gross)
 - OT ✅ 2026-12-14 (`lib/overtime.ts`): closing Sun-Thu 18:00, Sat 13:30, Fri rest day. Late sign-outs are only
   **suggested** ("OT?", whole half-hours, sign-out after midnight counts for the same day); the admin confirms real OT
-  per day on the staff's attendance page (staff tell her), and only confirmed OT is paid. Employment Act rates, hourly =
+  per day on the staff's attendance page (staff tell her), and only confirmed OT is paid. A decision made while that
+  month's payroll is a draft recalculates the staff's draft payslip at once (typed values on the row are kept); saving
+  a draft row also takes OT fresh from attendance. Final runs never change. Employment Act rates, hourly =
   daily ÷ 8: normal day 1.5×; rest day ½ day / 1 day (daily-rated 1 / 2 days) + 2× beyond 8 h; public holiday 2 days
   + 3× beyond 8 h. Applied to all staff (the Act requires it only up to RM4,000/month). OT is in gross, SOCSO, EIS,
   PCB and EA, but **not EPF wages** (the KWSP file, when built, must use gross − OT).
@@ -173,6 +175,9 @@ Built decisions:
   Not modelled (override instead): D1b Umrah levy, disability reliefs, higher child reliefs,
   bonus/additional remuneration, previous employer's YTD, non-residents (30% flat).
   Months must be finalised in order, or the next month's YTD is short.
+  Year-to-date is added up in one place (`lib/ea-data.ts` `yearTotals`) for PCB, payslips, EA/E and the tax estimate.
+  `year_total` (months outside the app) is one row per staff per year and always counts whole, so it must only
+  cover months before the first month run in the app (true for 2026 → app from January 2027).
 - Days worked (daily-rated), absence and late minutes are typed in on the payroll screen
   until the fingerprint import exists. Unpaid leave comes from approved leave automatically.
 - Lateness uses 8 working hours per day (`HOURS_PER_DAY` in `lib/payroll.ts`).

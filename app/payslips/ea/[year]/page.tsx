@@ -44,7 +44,7 @@ export default async function EaPage({ params, searchParams }: PageProps<"/paysl
 
   const [[u], totals, c] = await Promise.all([
     getDb().select().from(user).where(eq(user.id, userId)),
-    yearTotals(year, userId),
+    yearTotals(year, { userId }),
     getCompany(),
   ]);
   const x = totals.get(userId)?.total;

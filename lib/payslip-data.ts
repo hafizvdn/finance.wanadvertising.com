@@ -1,6 +1,8 @@
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getDb } from "./db";
-import { payrun, payslip, user, yearTotal } from "./schema";
+import { payrun, payslip, user } from "./schema";
+import { yearTotals } from "./ea-data";
+import { ZERO } from "./ea";
 import { formatRM } from "./money";
 import { getCompany } from "./payroll-data";
 
@@ -21,23 +23,8 @@ export async function loadPayslip(id: number, viewer: { id: string; role?: strin
   const { p, u } = row;
   const [y, m] = p.month.split("-");
 
-  const [ytd] = await db.select({
-    gross: sql<number>`sum(${payslip.grossSen})::int`,
-    epf: sql<number>`sum(${payslip.epfEe})::int`,
-    socso: sql<number>`sum(${payslip.socsoEe} + ${payslip.skbbkEe})::int`,
-    eis: sql<number>`sum(${payslip.eisEe})::int`,
-    pcb: sql<number>`sum(${payslip.pcbSen})::int`,
-    net: sql<number>`sum(${payslip.netSen})::int`,
-  }).from(payslip).innerJoin(payrun, eq(payslip.month, payrun.month)).where(and(
-    eq(payslip.userId, p.userId), gte(payslip.month, `${y}-01`), lte(payslip.month, p.month),
-    // Include this payslip even while draft, so admin previews show the right YTD.
-    sql`(${payrun.status} = 'final' or ${payslip.id} = ${p.id})`,
-  ));
-  // Months run outside the app (admin-entered) count towards YTD too, as they do for PCB.
-  const [manual] = await db.select().from(yearTotal).where(and(eq(yearTotal.userId, p.userId), eq(yearTotal.year, Number(y))));
-  if (manual) {
-    ytd.gross += manual.grossSen; ytd.epf += manual.epfSen; ytd.socso += manual.socsoSen; ytd.eis += manual.eisSen; ytd.pcb += manual.pcbSen;
-  }
+  // Include this payslip even while draft, so admin previews show the right YTD.
+  const ytd = (await yearTotals(Number(y), { userId: p.userId, through: p.month, includeSlipId: p.id })).get(p.userId)?.total ?? ZERO;
   const c = await getCompany();
 
   const earnings: Line[] = [

@@ -33,7 +33,7 @@ export async function yearEstimates(year: number, todayIso: string, userId?: str
   const db = getDb();
   const [staff, totals, claims, slips] = await Promise.all([
     db.select({ id: user.id, pcbCategory: user.pcbCategory, children: user.children }).from(user).where(userId ? eq(user.id, userId) : undefined),
-    yearTotals(year, userId),
+    yearTotals(year, { userId }),
     taxClaims(year, userId),
     db.select().from(payslip).innerJoin(payrun, eq(payrun.month, payslip.month))
       .where(and(eq(payrun.status, "final"), gte(payslip.month, `${year}-01`), lte(payslip.month, `${year}-12`), userId ? eq(payslip.userId, userId) : undefined))

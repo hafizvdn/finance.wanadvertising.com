@@ -1,10 +1,16 @@
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { and, eq, gte, lt, lte, or, sql } from "drizzle-orm";
 import { getDb } from "./db";
 import { payrun, payslip, yearTotal } from "./schema";
-import { addTotals, type Totals } from "./ea";
+import { mergeYear } from "./ea";
 
-/** Per staff for one year: final payslips, manual totals (months outside the app), and their sum. */
-export async function yearTotals(year: number, userId?: string) {
+/**
+ * Year-to-date per staff: final payslips plus manual totals (months outside the app), and their sum.
+ * The one place YTD is added up: PCB, payslips, Borang EA / E, CP8D and the tax estimate all use it.
+ * - before: only months earlier than this one (PCB); through: up to and including this month (payslip YTD).
+ * - includeSlipId: count this payslip even while its run is a draft (admin preview).
+ */
+export async function yearTotals(year: number, opts: { userId?: string; before?: string; through?: string; includeSlipId?: number } = {}) {
+  const { userId, before, through, includeSlipId } = opts;
   const db = getDb();
   const [slips, manual] = await Promise.all([
     db.select({
@@ -14,17 +20,15 @@ export async function yearTotals(year: number, userId?: string) {
       socsoSen: sql<number>`sum(${payslip.socsoEe} + ${payslip.skbbkEe})::int`,
       eisSen: sql<number>`sum(${payslip.eisEe})::int`,
       pcbSen: sql<number>`sum(${payslip.pcbSen})::int`,
+      netSen: sql<number>`sum(${payslip.netSen})::int`,
     }).from(payslip).innerJoin(payrun, eq(payslip.month, payrun.month))
-      .where(and(eq(payrun.status, "final"), gte(payslip.month, `${year}-01`), lte(payslip.month, `${year}-12`),
+      .where(and(
+        includeSlipId === undefined ? eq(payrun.status, "final") : or(eq(payrun.status, "final"), eq(payslip.id, includeSlipId)),
+        gte(payslip.month, `${year}-01`), lte(payslip.month, through ?? `${year}-12`),
+        before ? lt(payslip.month, before) : undefined,
         userId ? eq(payslip.userId, userId) : undefined))
       .groupBy(payslip.userId),
     db.select().from(yearTotal).where(and(eq(yearTotal.year, year), userId ? eq(yearTotal.userId, userId) : undefined)),
   ]);
-  const ids = new Set([...slips.map((s) => s.userId), ...manual.map((m) => m.userId)]);
-  return new Map([...ids].map((id) => {
-    const fromSlips = addTotals(slips.find((s) => s.userId === id));
-    const m = manual.find((x) => x.userId === id);
-    const fromManual: Totals | null = m ? addTotals(m) : null;
-    return [id, { fromSlips, manual: fromManual, total: addTotals(fromSlips, fromManual) }];
-  }));
+  return mergeYear(slips, manual);
 }

@@ -122,9 +122,9 @@ export async function payslipPdf(d: PayslipData): Promise<Uint8Array> {
   if (c.company_epf) { text(`No. majikan KWSP: ${c.company_epf}`, M, erY, 8, font, GREY); erY -= 11; }
   if (c.company_socso) { text(`No. majikan PERKESO: ${c.company_socso}`, M, erY, 8, font, GREY); erY -= 11; }
   const yt = column(M + COL + GAP, y, `Terkumpul ${d.year} / Year to Date`, [
-    { label: "Gaji Kasar / Gross", sen: ytd.gross }, { label: "KWSP / EPF", sen: ytd.epf },
-    { label: "PERKESO + SKBBK", sen: ytd.socso }, { label: "SIP / EIS", sen: ytd.eis },
-    { label: "PCB / MTD", sen: ytd.pcb }, { label: "Gaji Bersih / Net", sen: ytd.net },
+    { label: "Gaji Kasar / Gross", sen: ytd.grossSen }, { label: "KWSP / EPF", sen: ytd.epfSen },
+    { label: "PERKESO + SKBBK", sen: ytd.socsoSen }, { label: "SIP / EIS", sen: ytd.eisSen },
+    { label: "PCB / MTD", sen: ytd.pcbSen }, { label: "Gaji Bersih / Net", sen: ytd.netSen },
   ]);
   y = Math.min(erY, yt) - 24;
 
