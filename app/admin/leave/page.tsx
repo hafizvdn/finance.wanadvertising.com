@@ -14,6 +14,7 @@ import { FormSelect } from "../../form-select";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Split } from "../../ui";
+import { SubmitButton } from "../../submit-button";
 
 const STATUSES: LeaveStatus[] = ["pending", "approved", "rejected"];
 
@@ -55,7 +56,7 @@ export default async function AdminLeavePage({ searchParams }: PageProps<"/admin
           <Label className="mb-2" htmlFor="adj-note">{t.note}</Label>
           <Input id="adj-note" name="note" placeholder="Baki 2026" maxLength={200}  required />
         </div>
-        <Button className="@sm:col-span-2">{t.save}</Button>
+        <SubmitButton className="@sm:col-span-2">{t.save}</SubmitButton>
       </form></Card>
       }>
       <section className="space-y-3">

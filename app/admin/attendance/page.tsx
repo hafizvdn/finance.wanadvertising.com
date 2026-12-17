@@ -16,6 +16,7 @@ import { EmptyState, Split } from "../../ui";
 import { Icon } from "../../icons";
 import { ImportForm } from "./import-form";
 import { UserAvatar } from "../../avatar";
+import { SubmitButton } from "../../submit-button";
 
 const isMonth = (s: string | undefined): s is string => !!s && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 
@@ -44,7 +45,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
             <Label className="mb-2" htmlFor="grace">{t.attGrace}</Label>
             <Input id="grace" name="grace" type="number" min={0} max={120} defaultValue={grace} required />
           </div>
-          <Button variant="outline">{t.save}</Button>
+          <SubmitButton variant="outline">{t.save}</SubmitButton>
         </form></Card>
       </>}>
         <Card className="px-4 text-base"><form className="flex flex-wrap items-end gap-3">

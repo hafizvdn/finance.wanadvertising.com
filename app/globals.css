@@ -238,3 +238,10 @@
 
 /* Scrolls (wheel, touch, keyboard) but shows no scrollbar. */
 @utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* SubmitButton: after a save the label swaps to "Saved" for ~2.5 s, then comes back.
+   Opacity only (no movement), so it keeps its timing under reduced motion. */
+@keyframes submit-saved { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes submit-label { 0%, 75% { opacity: 0; } 100% { opacity: 1; } }
+.submit-saved { animation: submit-saved 2.5s ease-in forwards !important; pointer-events: none; }
+.submit-label { animation: submit-label 2.5s ease-in forwards !important; }

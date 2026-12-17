@@ -13,6 +13,7 @@ import { Breadcrumbs } from "./breadcrumbs";
 import { UserAvatar } from "./avatar";
 import { Icon } from "./icons";
 import { Button } from "@/components/ui/button";
+import { SubmitLabels } from "./submit-button";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -135,7 +136,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               "/admin/payroll": t.payroll, "/admin/staff": t.staff, "/admin/holidays": t.holidays,
               "/admin/categories": t.categories, "/admin/attendance": t.attendance, "/admin/attendance/reconcile": t.recTitle, "/skylift": t.skylift, "/profile": t.myProfile, "/guide": t.guide, "/admin/ea": t.yearEnd, "/admin/tax": t.taxTitle, "/payslips/ea": t.borangEa, "*": t.crumbDetail,
             }} />}
-            {children}
+            <SubmitLabels saving={t.saving} saved={t.saved}>{children}</SubmitLabels>
           </main>
         </div>
       </body>

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Split } from "../../ui";
 import { UserAvatar } from "../../avatar";
+import { SubmitButton } from "../../submit-button";
 
 const rm = (sen: number) => (sen ? (sen / 100).toFixed(2) : "");
 
@@ -87,7 +88,7 @@ export default async function YearEndPage({ searchParams }: PageProps<"/admin/ea
                         <Input id={`${k}-${s.id}`} name={k} inputMode="decimal" defaultValue={rm(manual[key])} className="tabular-nums" />
                       </div>
                     ))}
-                    <Button variant="outline" className="self-end">{t.save}</Button>
+                    <SubmitButton variant="outline" className="self-end">{t.save}</SubmitButton>
                     <p className="col-span-full text-xs text-stone-500">{t.manualHint}{x?.manual ? ` ${t.fromPayslips}: ${formatRM(x.fromSlips.grossSen)}.` : ""}</p>
                   </form>
                 </details>

@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { BackLink, EmptyState } from "../../../ui";
 import { MonthSelect } from "../../../month-select";
+import { SubmitButton } from "../../../submit-button";
 
 const isMonth = (s: unknown): s is string => typeof s === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 const hrs = (min: number) => String(min / 60);
@@ -98,12 +99,12 @@ export default async function ReconcilePage({ searchParams }: PageProps<"/admin/
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {r.state === "decided" ? (
-            <form action={saveOt}>{hidden}<input type="hidden" name="hours" value="" /><Button variant="outline">{t.recReopen}</Button></form>
+            <form action={saveOt}>{hidden}<input type="hidden" name="hours" value="" /><SubmitButton variant="outline">{t.recReopen}</SubmitButton></form>
           ) : <>
             {day.otSuggest > 0 && (
-              <form action={saveOt}>{hidden}<input type="hidden" name="hours" value={hrs(day.otSuggest)} /><Button>{t.recApprove.replace("{h}", hrs(day.otSuggest))}</Button></form>
+              <form action={saveOt}>{hidden}<input type="hidden" name="hours" value={hrs(day.otSuggest)} /><SubmitButton>{t.recApprove.replace("{h}", hrs(day.otSuggest))}</SubmitButton></form>
             )}
-            <form action={saveOt}>{hidden}<input type="hidden" name="hours" value="0" /><Button variant="outline">{t.recReject}</Button></form>
+            <form action={saveOt}>{hidden}<input type="hidden" name="hours" value="0" /><SubmitButton variant="outline">{t.recReject}</SubmitButton></form>
           </>}
           <details className="w-full sm:w-auto">
             <summary className="inline-flex min-h-11 cursor-pointer items-center px-2 text-sm font-medium text-stone-700">{t.recEdit}</summary>
@@ -111,7 +112,7 @@ export default async function ReconcilePage({ searchParams }: PageProps<"/admin/
               {hidden}
               <Input name="hours" type="number" inputMode="decimal" min="0" max="24" step="0.5" required aria-label={`${t.otHours} ${day.date}`}
                 defaultValue={hrs(r.state === "decided" ? day.ot : day.otSuggest)} className="w-24 px-2 text-sm" />
-              <Button variant="outline">{t.save}</Button>
+              <SubmitButton variant="outline">{t.save}</SubmitButton>
             </form>
           </details>
           <Link href={`/admin/attendance/${r.userId}?month=${month}`} className="ml-auto inline-flex min-h-11 items-center px-2 text-sm text-stone-600 underline">{t.recFixTimes}</Link>

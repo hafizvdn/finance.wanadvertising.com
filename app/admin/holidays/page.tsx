@@ -7,10 +7,10 @@ import { getCarryMax } from "@/lib/leave-data";
 import { addHoliday, removeHoliday, setCarryMax } from "@/lib/leave-actions";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Split } from "../../ui";
 import { DateField } from "../../date-field";
+import { SubmitButton } from "../../submit-button";
 
 export default async function HolidaysPage() {
   await requireAdmin();
@@ -34,14 +34,14 @@ export default async function HolidaysPage() {
           <Label className="mb-2" htmlFor="h-name">{t.name}</Label>
           <Input id="h-name" name="name" maxLength={100} placeholder="Hari Raya Aidilfitri"  required />
         </div>
-        <Button>{t.addHoliday}</Button>
+        <SubmitButton>{t.addHoliday}</SubmitButton>
       </form></Card>
       <Card className="px-4 text-base"><form action={setCarryMax} className="flex flex-wrap items-end gap-3">
         <div>
           <Label className="mb-2" htmlFor="carry">{t.carryMax}</Label>
           <Input id="carry" name="days" type="number" min={0} max={60} defaultValue={carryMax} className="w-32" required />
         </div>
-        <Button variant="outline">{t.save}</Button>
+        <SubmitButton variant="outline">{t.save}</SubmitButton>
       </form></Card>
       </>}>
       <Card className="py-0 text-base gap-0 divide-y divide-border">
@@ -51,7 +51,7 @@ export default async function HolidaysPage() {
             <input type="hidden" name="date" value={h.date} />
             <span className="w-28 tabular-nums text-stone-500">{h.date}</span>
             <span className="flex-1">{h.name}</span>
-            <Button variant="ghost" size="sm" className="text-destructive">{t.remove}</Button>
+            <SubmitButton variant="ghost" size="sm" className="text-destructive">{t.remove}</SubmitButton>
           </form>
         ))}
       </Card>

@@ -6,10 +6,10 @@ import { claimCategory } from "@/lib/schema";
 import { addCategory, toggleCategory } from "@/lib/actions";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Split } from "../../ui";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SubmitButton } from "../../submit-button";
 
 export default async function CategoriesPage() {
   await requireAdmin();
@@ -23,8 +23,8 @@ export default async function CategoriesPage() {
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="field" value={field} />
       <input type="hidden" name="value" value={String(value)} />
-      <Button size="sm" variant={value ? "secondary" : "outline"} className={`rounded-full ${value ? "bg-emerald-100 text-emerald-800" : "text-muted-foreground line-through"}`}
-        aria-pressed={value}>{label}</Button>
+      <SubmitButton size="sm" variant={value ? "secondary" : "outline"} className={`rounded-full ${value ? "bg-emerald-100 text-emerald-800" : "text-muted-foreground line-through"}`}
+        aria-pressed={value}>{label}</SubmitButton>
     </form>
   );
 
@@ -41,7 +41,7 @@ export default async function CategoriesPage() {
           <Checkbox id="receiptRequired" name="receiptRequired" defaultChecked />
           <Label htmlFor="receiptRequired">{t.receiptRequired}</Label>
         </div>
-        <Button>{t.addCategory}</Button>
+        <SubmitButton>{t.addCategory}</SubmitButton>
       </form></Card>
       }>
       <Card className="py-0 text-base gap-0 divide-y divide-border">

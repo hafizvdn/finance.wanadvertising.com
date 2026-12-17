@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SubmitButton } from "../../submit-button";
 
 export default async function LeavePage({ params, searchParams }: PageProps<"/leave/[id]">) {
   const me = await requireUser();
@@ -75,8 +76,8 @@ export default async function LeavePage({ params, searchParams }: PageProps<"/le
           <Label className="mb-2" htmlFor="note">{t.note}</Label>
           <Textarea id="note" name="note" rows={2} placeholder={t.rejectNoteHint} />
           <div className="flex gap-2">
-            <Button name="action" value="approve" className="flex-1">{t.approve}</Button>
-            <Button name="action" value="reject" variant="destructive" className="flex-1">{t.reject}</Button>
+            <SubmitButton name="action" value="approve" className="flex-1">{t.approve}</SubmitButton>
+            <SubmitButton name="action" value="reject" variant="destructive" className="flex-1">{t.reject}</SubmitButton>
           </div>
         </form></Card>
       )}
@@ -84,7 +85,7 @@ export default async function LeavePage({ params, searchParams }: PageProps<"/le
       {isOwner && l.status === "pending" && (
         <form action={cancelLeave}>
           <input type="hidden" name="id" value={l.id} />
-          <Button variant="destructive" className="w-full">{t.cancelLeave}</Button>
+          <SubmitButton variant="destructive" className="w-full">{t.cancelLeave}</SubmitButton>
         </form>
       )}
     </div>

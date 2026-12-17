@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { SubmitButton } from "../../../submit-button";
 
 const days = (half: number) => (half ? String(half / 2) : "");
 const rm = (sen: number) => (sen ? (sen / 100).toFixed(2) : "");
@@ -99,7 +100,7 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
               <Num name="pcb" label={t.pcb} value={p.pcbManual ? (p.pcbSen / 100).toFixed(2) : ""} step="0.01"
                 placeholder={p.pcbManual ? undefined : `${t.pcbAuto} ${(p.pcbSen / 100).toFixed(2)}`} />
               <Num name="advance" label={t.advanceRepay} value={rm(p.advanceSen)} step="0.01" />
-              <Button variant="outline" className="self-end">{t.recalc}</Button>
+              <SubmitButton variant="outline" className="self-end">{t.recalc}</SubmitButton>
             </form>
           )}
         </Card>
@@ -164,12 +165,12 @@ export default async function PayrunPage({ params }: PageProps<"/admin/payroll/[
           <Card className="px-4 text-base"><form action={finalisePayrun} className="space-y-2">
             <input type="hidden" name="month" value={month} />
             <p className="text-xs text-stone-500">{t.finaliseHint}</p>
-            <Button className="w-full" disabled={slips.length === 0}>{t.finalise}</Button>
+            <SubmitButton className="w-full" disabled={slips.length === 0}>{t.finalise}</SubmitButton>
           </form></Card>
           <Card className="px-4 text-base"><form action={restartPayrun} className="space-y-2">
             <input type="hidden" name="month" value={month} />
             <p className="text-xs text-stone-500">{t.restartHint}</p>
-            <Button variant="destructive" className="w-full">{t.restart}</Button>
+            <SubmitButton variant="destructive" className="w-full">{t.restart}</SubmitButton>
           </form></Card>
         </div>
       )}

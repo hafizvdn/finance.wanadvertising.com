@@ -11,11 +11,11 @@ import { yearEstimates } from "@/lib/tax-data";
 import { addTaxClaim, deleteTaxClaim } from "@/lib/tax-actions";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { BackLink, Split } from "../../../ui";
 import { FormSelect } from "../../../form-select";
 import { MonthSelect, monthLabel } from "../../../month-select";
+import { SubmitButton } from "../../../submit-button";
 
 /** One staff's TP1 claims for a year, and how their yearly tax works out against PCB. */
 export default async function StaffTaxPage({ params, searchParams }: PageProps<"/admin/tax/[id]">) {
@@ -74,7 +74,7 @@ export default async function StaffTaxPage({ params, searchParams }: PageProps<"
               <Label className="mb-2" htmlFor="note">{t.note}</Label>
               <Input id="note" name="note" maxLength={200} />
             </div>
-            <Button variant="outline">{t.taxAddClaim}</Button>
+            <SubmitButton variant="outline">{t.taxAddClaim}</SubmitButton>
           </form>
           <p className="text-xs text-stone-500">{t.taxMonthHint}</p>
           <p className="text-xs text-stone-500">{t.taxLimitHint}</p>
@@ -119,7 +119,7 @@ export default async function StaffTaxPage({ params, searchParams }: PageProps<"
                   {!locked.has(c.month) && (
                     <form action={deleteTaxClaim}>
                       <input type="hidden" name="id" value={c.id} />
-                      <Button variant="ghost" size="sm" className="text-destructive">{t.remove}</Button>
+                      <SubmitButton variant="ghost" size="sm" className="text-destructive">{t.remove}</SubmitButton>
                     </form>
                   )}
                 </li>

@@ -12,10 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { FormSelect } from "../../../form-select";
 import { DateField } from "../../../date-field";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AvatarForm } from "../../../avatar-form";
+import { SubmitButton } from "../../../submit-button";
 
 const rm = (sen: number | null) => (sen ? (sen / 100).toFixed(2) : "");
 
@@ -79,7 +79,7 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
             <Label className="mb-2" htmlFor="adv-note">{t.note}</Label>
             <Input id="adv-note" name="note" maxLength={200} />
           </div>
-          <Button variant="outline" className="@sm:col-span-2">{t.addAdvance}</Button>
+          <SubmitButton variant="outline" className="@sm:col-span-2">{t.addAdvance}</SubmitButton>
         </form>
       </Card>
       </>
@@ -140,7 +140,7 @@ export default async function StaffProfilePage({ params }: PageProps<"/admin/sta
             {t.skyOperatorLabel}<span className="block text-xs font-normal text-muted-foreground">{t.skyOperatorHint}</span>
           </Label>
         </div>
-        <Button className="sm:col-span-2">{t.save}</Button>
+        <SubmitButton className="sm:col-span-2">{t.save}</SubmitButton>
       </form></Card>
 
       </Split>

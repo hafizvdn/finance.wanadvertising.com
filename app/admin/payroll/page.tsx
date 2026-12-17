@@ -9,10 +9,10 @@ import { saveCompany, startPayrun } from "@/lib/payroll-actions";
 import { COMPANY_KEYS, getCompany, lastMonth } from "@/lib/payroll-data";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Split } from "../../ui";
+import { SubmitButton } from "../../submit-button";
 
 export default async function PayrollPage() {
   await requireAdmin();
@@ -36,7 +36,7 @@ export default async function PayrollPage() {
             <Input id={k} name={k} defaultValue={company[k]} maxLength={300} />
           </div>
         ))}
-        <Button variant="outline" className="@sm:col-span-2">{t.save}</Button>
+        <SubmitButton variant="outline" className="@sm:col-span-2">{t.save}</SubmitButton>
       </form></Card>
       }>
       <Card className="px-4 text-base"><form action={startPayrun} className="flex flex-wrap items-end gap-3">
@@ -44,7 +44,7 @@ export default async function PayrollPage() {
           <Label className="mb-2" htmlFor="month">{t.month}</Label>
           <MonthSelect id="month" name="month" value={lastMonth()} lang={lang} required />
         </div>
-        <Button>{t.startPayroll}</Button>
+        <SubmitButton>{t.startPayroll}</SubmitButton>
       </form></Card>
       <Card className="py-0 text-base gap-0 divide-y divide-border">
         {runs.length === 0 && <p className="px-4 py-3 text-center text-stone-500">{t.noPayroll}</p>}

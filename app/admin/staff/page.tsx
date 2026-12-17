@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SubmitButton } from "../../submit-button";
 
 export default async function StaffPage() {
   const me = await requireAdmin();
@@ -45,7 +46,7 @@ export default async function StaffPage() {
                 <form action={toggleStaff}>
                   <input type="hidden" name="userId" value={s.id} />
                   <input type="hidden" name="banned" value={String(!!s.banned)} />
-                  <Button variant={s.banned ? "outline" : "destructive"}>{s.banned ? t.enable : t.disable}</Button>
+                  <SubmitButton variant={s.banned ? "outline" : "destructive"}>{s.banned ? t.enable : t.disable}</SubmitButton>
                 </form>
               )}
             </div>
@@ -53,7 +54,7 @@ export default async function StaffPage() {
               <input type="hidden" name="userId" value={s.id} />
               <Input name="password" type="password" minLength={8} required placeholder={t.newPassword}
                 aria-label={`${t.resetPassword}: ${s.name}`} className="min-w-0 flex-1 sm:w-48 sm:flex-none" autoComplete="new-password" />
-              <Button variant="outline">{t.resetPassword}</Button>
+              <SubmitButton variant="outline">{t.resetPassword}</SubmitButton>
             </form>
           </div>
         ))}

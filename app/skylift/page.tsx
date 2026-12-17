@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { EmptyState, Split } from "../ui";
 import { MonthSelect, monthLabel } from "../month-select";
 import { AddJob, FinishFor, StartFinish } from "./forms";
+import { SubmitButton } from "../submit-button";
 
 const isMonth = (s: unknown): s is string => typeof s === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 
@@ -117,7 +118,7 @@ export default async function SkyliftPage({ searchParams }: PageProps<"/skylift"
                     <summary className="cursor-pointer py-2 text-stone-500">{t.skyDelete}</summary>
                     <form action={deleteJob} className="pt-1">
                       <input type="hidden" name="id" value={j.id} />
-                      <Button variant="destructive" size="sm">{t.skyDeleteSure}</Button>
+                      <SubmitButton variant="destructive" size="sm">{t.skyDeleteSure}</SubmitButton>
                     </form>
                   </details>
                 )}

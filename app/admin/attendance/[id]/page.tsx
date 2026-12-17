@@ -10,11 +10,11 @@ import { fmtMin } from "@/lib/attendance";
 import { fmtDuration } from "@/lib/skylift";
 import { halfDaysToText } from "@/lib/leave";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { BackLink } from "../../../ui";
 import { DayBadge } from "../status";
 import { UserAvatar } from "../../../avatar";
+import { SubmitButton } from "../../../submit-button";
 
 /** One staff's month, day by day. Admin fixes missing clock-ins here; edited days survive a re-import. */
 export default async function StaffAttendancePage({ params, searchParams }: PageProps<"/admin/attendance/[id]">) {
@@ -68,7 +68,7 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
                 <input type="hidden" name="date" value={d.date} />
                 <Input name="in" type="time" aria-label={`${t.attIn} ${d.date}`} defaultValue={fmtMin(d.record?.inMin ?? null)} className="min-w-0 flex-1 px-2 text-sm sm:w-32" />
                 <Input name="out" type="time" aria-label={`${t.attOut} ${d.date}`} defaultValue={fmtMin(d.record?.outMin ?? null)} className="min-w-0 flex-1 px-2 text-sm sm:w-32" />
-                <Button variant="outline">{t.save}</Button>
+                <SubmitButton variant="outline">{t.save}</SubmitButton>
               </form>
             )}
             {(d.otSuggest > 0 || d.otDecided) && (
@@ -82,7 +82,7 @@ export default async function StaffAttendancePage({ params, searchParams }: Page
                 {/* key: React resets a server-action form after submit; a new key shows the saved value. */}
                 <Input key={`${d.otDecided}${d.ot}`} name="hours" type="number" inputMode="decimal" min="0" max="24" step="0.5" aria-label={`${t.otHours} ${d.date}`}
                   defaultValue={hrs(d.otDecided ? d.ot : d.otSuggest)} className="w-20 px-2 text-sm" />
-                <Button variant={d.otDecided ? "outline" : "default"}>{t.otConfirm}</Button>
+                <SubmitButton variant={d.otDecided ? "outline" : "default"}>{t.otConfirm}</SubmitButton>
               </form>
             )}
           </div>

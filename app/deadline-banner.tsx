@@ -6,6 +6,7 @@ import { formatDay, type DeadlineKind, type DueDeadline } from "@/lib/deadlines"
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "./submit-button";
 
 const LABEL: Record<DeadlineKind, { what: keyof Dict; where: keyof Dict }> = {
   wages: { what: "dlWages", where: "dlWhereWages" },
@@ -47,7 +48,7 @@ export async function DeadlineBanner() {
                 )}
                 <form action={markDeadlineDone} className="flex-1 sm:flex-none">
                   <input type="hidden" name="key" value={d.key} />
-                  <Button variant="outline" className="w-full">{t.dlMarkDone}</Button>
+                  <SubmitButton variant="outline" className="w-full">{t.dlMarkDone}</SubmitButton>
                 </form>
               </div>
             </li>
